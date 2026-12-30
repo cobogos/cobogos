@@ -4,11 +4,11 @@ Where the work stands and what to do next, in order. Read this first when pickin
 
 ## Where the work stands
 
-Nothing is public. Two repositories exist, both private for now, in the `cobogos` organization on GitHub:
+Two repositories exist, in the `cobogos` organization on GitHub:
 
-| Repository | Holds | Will be |
+| Repository | Holds | Visibility |
 |---|---|---|
-| `cobogos` | The specification, the Brise Tokens and their generator, the brand files, and the Brise prototype | Public |
+| `cobogos` | The specification, the Brise Tokens and their generator, the brand files, and the Brise prototype | Public since 2026-12-30 |
 | `website` | The single-page site for `cobogos.org` | Private |
 
 The three steps that come before the first version number are done at working level (see [roadmap.md](./roadmap.md)): the brand identity, the Brise prototype, which the maintainer closed on 2026-12-30, and the website. There is no Android code yet.
@@ -20,9 +20,8 @@ These need the maintainer's own hands or judgment. An agent prepares them and st
 1. **Keep tuning the motions.** The maintainer watched the prototype and accepted the values in [brise/motion.md](./brise/motion.md) for the first version. They are adjusted little by little from here, and on a real device at 0.3 Home.
 2. **Read the website's words.** They are in `js/site.js` of the website repository, in English and Portuguese.
 3. **Decide the copyright holder** named in notices: the maintainer's name, or "the CobogOS contributors".
-4. **Decide when to go public**, and make the `cobogos` repository public. Until then the website's GitHub button leads nowhere.
-5. **Upload the organization's avatar** on GitHub, from `brand/avatar-512.png`. This cannot be done from the command line.
-6. **Request the bootloader unlock** of the Redmi 12 once the phone is at hand. It must happen before milestone 0.5; the manufacturer's process can take weeks and wipes the phone.
+4. **Upload the organization's avatar** on GitHub, from `brand/avatar-512.png`. This cannot be done from the command line.
+5. **Request the bootloader unlock** of the Redmi 12 once the phone is at hand. It must happen before milestone 0.5; the manufacturer's process can take weeks and wipes the phone.
 
 ## Next, in order
 
@@ -30,7 +29,7 @@ These need the maintainer's own hands or judgment. An agent prepares them and st
 
 - It is hosted on Cloudflare Workers, as static files. `cobogos.org` is the official address, and `cobogos.dev` redirects to it. The maintainer owns both. The configuration and the steps are in the website repository's README.
 - The deploy itself waits for the maintainer's yes.
-- The site's GitHub button points at `https://github.com/cobogos/cobogos`, which must be public by then.
+- The prototype is served with it, at `cobogos.org/prototype/`, with no link to it from the site.
 
 ### 2. Milestone 0.1, Foundation
 
