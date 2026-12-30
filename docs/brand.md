@@ -121,5 +121,6 @@ The three modules turn over one after another, 180 ms apart, in a loop of 1.8 s.
 ### Rules
 
 - With reduced motion requested, nothing animates and the mark is shown complete.
+- The boot screen is black in both themes, with the mark in Cobogó and the name in the off-white, whatever Accent the user has chosen.
 - The length of the sequence, of the loading loop, and of the delay between modules are Brise Tokens. The prototype plays both, one after the other: the loading modules turn away, and the boot sequence begins.
 - The files are in [`brand/`](../brand/README.md). The Android boot animation, which the platform plays as a sequence of frames, is rendered from the same sequence at the system image milestone.

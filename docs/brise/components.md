@@ -82,7 +82,7 @@ An icon with no box, in the primary text color, and the app's name in the Title 
 
 ## Multitasking card
 
-A thumbnail of the app's screen, 228 wide, with a hairline border and the Surface radius. The app's icon and name sit above it in the Caption role.
+A thumbnail of the app's screen, 228 wide, with a hairline border and the Surface radius. The app's icon and name sit above it in the Caption role. Held, it is lifted and outlined like a held Tile, and the other cards recede.
 
 ## System navigation
 

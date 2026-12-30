@@ -11,7 +11,7 @@ Nothing is public. Two repositories exist, both private for now, in the `cobogos
 | `cobogos` | The specification, the Brise Tokens and their generator, the brand files, and the Brise prototype | Public |
 | `website` | The single-page site for `cobogos.org` | Private |
 
-The three steps that come before the first version number are done at working level (see [roadmap.md](./roadmap.md)): the brand identity, the Brise prototype, and the website. There is no Android code yet.
+The three steps that come before the first version number are done at working level (see [roadmap.md](./roadmap.md)): the brand identity, the Brise prototype, which the maintainer closed on 2026-12-30, and the website. There is no Android code yet.
 
 ## What only the maintainer can do
 
@@ -26,17 +26,13 @@ These need the maintainer's own hands or judgment. An agent prepares them and st
 
 ## Next, in order
 
-### 1. Close the prototype
-
-Every decision the prototype was waiting for is made and built. What is left is for the maintainer to use it and say it is closed.
-
-### 2. Put the website online
+### 1. Put the website online
 
 - Choose where to host it. The website repository is private, and on GitHub's free plan GitHub Pages publishes only from public repositories, as far as was known when this was written. Check the current plans of GitHub Pages, Cloudflare Pages, Netlify, and Vercel before recommending one.
 - Point `cobogos.org` at it. The maintainer owns `cobogos.org` and `cobogos.dev`.
 - The site's GitHub button points at `https://github.com/cobogos/cobogos`, which must be public by then.
 
-### 3. Milestone 0.1, Foundation
+### 2. Milestone 0.1, Foundation
 
 See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The first tasks:
 

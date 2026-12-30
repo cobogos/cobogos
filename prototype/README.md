@@ -65,4 +65,6 @@ The tests fail if the generated file is out of date, if a token breaks the forma
 
 Hold a Tile to enter arrangement mode. The held Tile gains Unpin and Resize at its corners, and the Command Bar offers Color, Icon, Static, and Hide. Drag a Tile to move it. Tap another Tile to select it, and tap outside the Tiles or press back to finish. From the keyboard: Space on a focused Tile selects it, Escape finishes, Enter opens its app.
 
+Cards in multitasking are held the same way, by pointer or with Space, and Escape finishes. Delete closes a card.
+
 The arrangement is kept in the browser. "Reset the tiles" in the panel restores the starting grid.

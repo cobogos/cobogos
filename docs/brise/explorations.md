@@ -219,6 +219,13 @@ Decisions that changed once they could be seen and touched. Each records what it
 | Small tile with a value, at Grid Density six | The value | The icon | No size in the type scale fits 47 dp |
 | Wallpaper pattern | Dense, two layers | Sparse, one layer | It competed with the content of the Tiles |
 | Page title | The Display size, cut when too long | Steps down until the whole word shows | A title is never cut at the edge |
+| Dismissing notifications | One card at a time, or all of them | Also a whole app at once, by swiping its heading | Asked for: one app can fill the list |
+| Replying to a notification | A reply action with nowhere to write | The field takes the place of the actions, on the card itself | The message being answered stays in view |
+| After a reply is sent | Undecided | The card leaves | The conversation has been dealt with, as when it is marked as read |
+| Name of a quick control | One word on one line | One or two words, broken into two lines when needed | "Do not disturb" left its Tile |
+| Multitasking with a mouse | The row moved only by touch or trackpad | It can also be dragged with a mouse | Dragging to choose another app did nothing |
+| Starting the phone | The prototype opened on Home | It can be restarted: the mark loads and assembles, then the lock screen, then the Tiles arrive | Asked for, to see the whole sequence |
+| Changing a preference in Settings | The section went back to its top | It stays where it was scrolled to | Comparing the Pivot titles showed it |
 | Notifications and Tiles | Separate | A Tile's count follows the app's notifications, and falls back to the icon at zero | They are two views of the same thing |
 
 ### Defects that looking caught and measuring did not

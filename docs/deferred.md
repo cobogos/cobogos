@@ -28,4 +28,5 @@ These are not deferred. They are decided against, and are not candidates for the
 | Android app widgets on the Tile Grid | They draw themselves, which breaks the screen that most defines the project (ADR-0003) |
 | A free slider for corner radius, or a free color picker for the Accent | Closed, validated presets guarantee that no combination is ugly or illegible, and keep verification finite. Tile Opacity is the one deliberate exception: it is a slider, as in Windows 10 Mobile. |
 | Guessing a brand color for a Derived Tile from the app's icon | It would turn the Tile Grid into a rainbow |
+| Dragging the pages of Home and the Pivot sideways with a mouse, in the prototype | The system is used by touch, and the maintainer used the prototype on a phone. With a mouse, the icons under the Tiles and the sections of the Pivot reach the same places. |
 | Assets, typefaces, or names from Windows Phone or Windows 10 Mobile | They belong to Microsoft |
