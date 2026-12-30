@@ -54,7 +54,7 @@ A threshold exists and is mandatory. Its value is fixed at the first milestone t
 
 ## What exists today
 
-- **Token tests** (`tools/tokens/test_brise_tokens.py`), part of layer 3. They check that the token files follow the Design Tokens format, that every context of every preference resolves, that text is legible on every Accent in both themes, that the semantic colors are legible and the error red is more vivid than Cobogó and Urucum, that the Radius Scale never grows inwards, and that the generated file is up to date with its source.
+- **Token tests** (`tools/tokens/test_brise_tokens.py`), part of layer 3. They check that the token files follow the Design Tokens format, that every context of every preference resolves, that text is legible on every Accent in both themes, that the semantic colors are legible and the error red is more vivid than Cobogó and Urucum, that the Radius Scale never grows inwards, that the generated files are up to date with their source, and that the Kotlin is written as intended. They do not compile the Kotlin: the app build will. Until it exists, compile the generated file against Compose by hand after changing the Kotlin output.
 - **The prototype** has no automated tests of its own. It was verified by driving it with scripted pointer and click events in a headless browser, and by looking at screenshots of the result.
 
 ### A check that passes is not a screen that was seen

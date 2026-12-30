@@ -29,7 +29,7 @@ The order is identity, then prototype, then website: the prototype uses the mark
 
 | Milestone | Delivers | Done when |
 |---|---|---|
-| 0.1 Foundation | Repositories, contribution rules, basic CI, the Compose and XML outputs of the Brise Token generator (the source and its CSS output already exist), the remaining Brise values, the base icon set, the Surface Inventory format | A token changed at the source shows up in Compose and in XML; an unmodified LineageOS 24 builds from the `manifest` and boots on the emulator |
+| 0.1 Foundation | Repositories, contribution rules, basic CI, the Compose and XML outputs of the Brise Token generator (the source and its CSS and Compose outputs already exist), the remaining Brise values, the base icon set, the Surface Inventory format | A token changed at the source shows up in Compose and in XML; an unmodified LineageOS 24 builds from the `manifest` and boots on the emulator |
 | 0.2 Brise library | Components: Pivot, Command Bar, lists, buttons, dialogs, controls | All pass the screenshot matrix (three Corner Styles, two themes) and the token analysis |
 | 0.3 Home | Tile Grid with the four Tile Sizes, Grid Density, and arrangement by holding and dragging, with each Tile configured in place; App List; Shelf with search; full-screen wallpaper mode; multitasking as a row of cards | Runs as an ordinary app on unmodified Android; multitasking is drawn and navigable, with the platform service behind an interface until the system image exists |
 | 0.4 Live tiles | Tile service, Derived Tiles from the three sources, Tile Actions, the initial public tile API, wallpaper seen through the tiles | The media tile controls playback; a sample app publishes through the API |

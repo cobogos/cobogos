@@ -27,6 +27,15 @@ python3 tools/tokens/brise_tokens.py check
 python3 tools/tokens/brise_tokens.py build
 ```
 
+It writes two files, both kept in the repository:
+
+| File | For |
+|---|---|
+| `prototype/generated/tokens.css` | The prototype: custom properties, with one data attribute per preference |
+| `brise/library/src/main/kotlin/org/cobogos/brise/BriseTokens.kt` | Compose: the class `BriseTokens`, which takes the preferences and gives every token as a property |
+
+`BriseTokens` also takes what a closed set cannot give: the font, which the caller loads, and Tile Opacity, whose factory value is the default.
+
 The generator is in [`tools/tokens/`](../../tools/tokens/), with its tests beside it. It implements the part of the specification Brise uses and has no dependencies outside the Python standard library.
 
 ## One note on the specification

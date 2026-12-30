@@ -157,6 +157,91 @@ class CssTest(unittest.TestCase):
             self.assertNotIn('data-corner="round"', css)
 
 
+class KotlinTest(unittest.TestCase):
+    def kotlin(self, base, modifiers=None, files=None):
+        with tempfile.TemporaryDirectory() as folder:
+            helper = ResolveTest()
+            helper.write(folder, "base.tokens.json", base)
+            for name, data in (files or {}).items():
+                helper.write(folder, f"{name}.tokens.json", data)
+            return bt.to_kotlin(bt.load(helper.resolver(folder, modifiers)))
+
+    def test_each_type_becomes_its_compose_type(self):
+        kotlin = self.kotlin({
+            "c": {"$type": "color", "$value": color("#ff0000", [1, 0, 0])},
+            "veil": {"$type": "color", "$value": {**color("#ff0000", [1, 0, 0]), "alpha": 0.5}},
+            "d": {"$type": "dimension", "$value": px(12)},
+            "t": {"$type": "duration", "$value": {"value": 0.5, "unit": "s"}},
+            "n": {"$type": "number", "$value": 4},
+            "e": {"$type": "cubicBezier", "$value": [0.2, 0.8, 0.2, 1]}})
+        for line in ("val c: Color = Color(0xFFFF0000)", "val veil: Color = Color(0x80FF0000)",
+                     "val d: Dp = 12f.dp", "val t: Int = 500", "val n: Float = 4f",
+                     "val e: CubicBezierEasing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)"):
+            with self.subTest(line=line):
+                self.assertIn(f"    {line}\n", kotlin)
+
+    def test_type_role_uses_sp_and_takes_the_font_from_the_caller(self):
+        kotlin = self.kotlin({
+            "font": {"$type": "fontFamily", "brise": {"$value": ["Source Sans 3"]}},
+            "type": {"$type": "typography", "body": {"$value": {
+                "fontFamily": "{font.brise}", "fontSize": px(16), "fontWeight": 400,
+                "letterSpacing": px(0), "lineHeight": 1.4}}}})
+        self.assertIn("    val fontBrise: FontFamily,\n", kotlin)
+        self.assertIn("fontFamily = fontBrise", kotlin)
+        self.assertIn("fontSize = 16f.sp", kotlin)
+        self.assertIn("lineHeight = 1.4f.em", kotlin)
+
+    def test_preference_becomes_an_enum_and_an_alias_follows_it(self):
+        kotlin = self.kotlin(
+            {"radius": {"$type": "dimension", "card": {"$value": "{radius.big}"}}},
+            {"corner": {"contexts": {"round": [{"$ref": "round.tokens.json"}],
+                                     "sharp": [{"$ref": "sharp.tokens.json"}]}, "default": "round"}},
+            {"round": {"radius": {"$type": "dimension", "big": {"$value": px(12)}}},
+             "sharp": {"radius": {"$type": "dimension", "big": {"$value": px(0)}}}})
+        self.assertIn("enum class CornerStyle { Round, Sharp }", kotlin)
+        self.assertIn("val corner: CornerStyle = CornerStyle.Round,", kotlin)
+        self.assertIn("CornerStyle.Sharp -> 0f.dp", kotlin)
+        self.assertIn("val radiusCard: Dp = radiusBig\n", kotlin)
+        self.assertLess(kotlin.index("val radiusBig"), kotlin.index("val radiusCard"),
+                        "Kotlin initializes properties in order")
+
+    def test_context_that_lacks_a_token_falls_back_to_the_base(self):
+        kotlin = self.kotlin(
+            {"n": {"$type": "number", "a": {"$value": 1}, "b": {"$value": 5}}},
+            {"m": {"contexts": {"one": [{"$ref": "one.tokens.json"}], "two": [{"$ref": "two.tokens.json"}]},
+                   "default": "one"}},
+            {"one": {"n": {"$type": "number", "a": {"$value": 2}}},
+             "two": {"n": {"$type": "number", "b": {"$value": 6}}}})
+        self.assertIn("M.One -> 2f\n        M.Two -> 1f", kotlin)
+        self.assertIn("M.One -> 5f\n        M.Two -> 6f", kotlin)
+
+    def test_context_that_lacks_a_token_with_no_base_is_an_error(self):
+        with self.assertRaises(bt.TokenError):
+            self.kotlin({"n": {"$type": "number", "$value": 1}},
+                        {"m": {"contexts": {"one": [{"$ref": "one.tokens.json"}], "two": [{"$ref": "two.tokens.json"}]},
+                               "default": "one"}},
+                        {"one": {"a": {"$type": "number", "$value": 2}}, "two": {}})
+
+    def test_token_set_by_two_preferences_is_an_error(self):
+        one = {"contexts": {"only": [{"$ref": "one.tokens.json"}]}, "default": "only"}
+        with self.assertRaises(bt.TokenError):
+            self.kotlin({"b": {"$type": "number", "$value": 1}}, {"m": one, "o": one},
+                        {"one": {"a": {"$type": "number", "$value": 2}}})
+
+    def test_token_named_like_a_preference_does_not_collide_with_it(self):
+        files = {"full": {"motion": {"$type": "number", "level": {"$value": 1}}}}
+        modifier = {"contexts": {"full": [{"$ref": "full.tokens.json"}]}, "default": "full"}
+        kotlin = self.kotlin({"n": {"$type": "number", "$value": 1}}, {"motion": modifier}, files)
+        self.assertIn("val motion: MotionLevel = MotionLevel.Full,", kotlin)
+        self.assertIn("val motionLevel: Float = when (motion) {", kotlin)
+        with self.assertRaises(bt.TokenError):
+            self.kotlin({"motion": {"$type": "number", "$value": 1}}, {"motion": modifier}, files)
+
+    def test_two_tokens_with_the_same_kotlin_name_are_an_error(self):
+        with self.assertRaises(bt.TokenError):
+            self.kotlin({"a": {"$type": "number", "bC": {"$value": 1}, "b": {"c": {"$value": 2}}}})
+
+
 class BriseTokensTest(unittest.TestCase):
     """The real token files of the project."""
 
@@ -230,6 +315,13 @@ class BriseTokensTest(unittest.TestCase):
         generated = REPO / "prototype" / "generated" / "tokens.css"
         self.assertEqual(generated.read_text(), bt.to_css(self.doc),
                          "Regenerate with: python3 tools/tokens/brise_tokens.py build")
+
+    def test_generated_kotlin_in_the_repository_is_up_to_date(self):
+        self.assertEqual(bt.DEFAULT_KOTLIN.read_text(), bt.to_kotlin(self.doc),
+                         "Regenerate with: python3 tools/tokens/brise_tokens.py build")
+
+    def test_tile_opacity_is_given_at_runtime(self):
+        self.assertIn("    val tileOpacity: Float = 0.85f,\n", bt.to_kotlin(self.doc))
 
 
 if __name__ == "__main__":

@@ -3,7 +3,8 @@
 
 Reads the Brise token files, written in the Design Tokens format (W3C Design
 Tokens Community Group, version 2025.10: Format, Color, and Resolver modules),
-and writes what each technology consumes. Today that is CSS custom properties.
+and writes what each technology consumes: CSS custom properties for the prototype,
+and Kotlin for Jetpack Compose.
 
 It implements the part of the specification Brise uses: groups with inherited
 $type, curly-brace aliases, and a resolver document with sets and modifiers.
@@ -25,6 +26,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_RESOLVER = REPO / "brise" / "tokens" / "brise.resolver.json"
 DEFAULT_CSS = REPO / "prototype" / "generated" / "tokens.css"
+DEFAULT_KOTLIN = REPO / "brise" / "library" / "src" / "main" / "kotlin" / "org" / "cobogos" / "brise" / "BriseTokens.kt"
 
 # The specification states both dates for the resolver version; accept either.
 RESOLVER_VERSIONS = {"2025-10-01", "2025-11-01"}
@@ -359,6 +361,170 @@ def to_css(doc):
     return "\n".join(out) + "\n"
 
 
+# ---------------------------------------------------------------- Kotlin
+
+KOTLIN_TYPES = {"color": "Color", "dimension": "Dp", "duration": "Int", "number": "Float",
+                "fontFamily": "FontFamily", "fontWeight": "FontWeight", "cubicBezier": "CubicBezierEasing",
+                "typography": "TextStyle"}
+# The preferences by their names in CONTEXT.md, where the modifier's own name is shorter.
+KOTLIN_PREFERENCES = {"corner": "CornerStyle", "density": "GridDensity", "motion": "MotionLevel"}
+# Preferences that are not closed sets: the source holds the factory value, the caller may give another.
+RUNTIME_TOKENS = {"tile.opacity"}
+
+
+def kotlin_name(path):
+    first, *rest = path.split(".")
+    return first + "".join(part[0].upper() + part[1:] for part in rest)
+
+
+def capitalized(name):
+    return name[0].upper() + name[1:]
+
+
+def kotlin_float(value):
+    return f"{css_number(value)}f"
+
+
+def kotlin_value(type_name, value):
+    target = alias_target(value)
+    if target is not None:
+        return kotlin_name(target)
+    if type_name == "color":
+        return f"Color(0x{round(value.get('alpha', 1) * 255):02X}{to_hex(value)[1:].upper()})"
+    if type_name == "dimension":
+        if value["unit"] != "px":
+            raise TokenError(f"a length in {value['unit']} has no Compose equivalent")
+        return f"{kotlin_float(value['value'])}.dp"
+    if type_name == "duration":
+        return str(round(value["value"] * (1000 if value["unit"] == "s" else 1)))
+    if type_name == "number":
+        return kotlin_float(value)
+    if type_name == "fontWeight":
+        return f"FontWeight({FONT_WEIGHT_NAMES.get(value, value)})"
+    if type_name == "cubicBezier":
+        return f"CubicBezierEasing({', '.join(kotlin_float(v) for v in value)})"
+    if type_name == "typography":
+        def text_size(part):
+            if alias_target(value[part]) is not None:
+                raise TokenError(f"{part} of a typography value cannot be an alias in Kotlin")
+            return kotlin_value("dimension", value[part]).removesuffix(".dp") + ".sp"
+        if alias_target(value["fontFamily"]) is None:
+            raise TokenError("the fontFamily of a typography value must be an alias to a fontFamily token")
+        return (f"TextStyle(fontFamily = {kotlin_value('fontFamily', value['fontFamily'])}, "
+                f"fontSize = {text_size('fontSize')}, "
+                f"fontWeight = {kotlin_value('fontWeight', value['fontWeight'])}, "
+                f"letterSpacing = {text_size('letterSpacing')}, "
+                f"lineHeight = {kotlin_value('number', value['lineHeight'])}.em)")
+    raise TokenError(f"type {type_name!r} has no Kotlin form")
+
+
+def aliases_in(value):
+    if isinstance(value, dict):
+        return {target for inner in value.values() for target in aliases_in(inner)}
+    target = alias_target(value)
+    return {target} if target else set()
+
+
+def to_kotlin(doc):
+    """One immutable class: preferences go in, every token comes out as a property.
+
+    An alias is written as a reference to the other property, so it follows the
+    preferences as var() does in CSS. Kotlin initializes properties in order, so a
+    property is written after the ones it refers to.
+    """
+    for inputs in [{}] + [{name: context} for name, modifier in doc.modifiers.items() for context in modifier.contexts]:
+        resolve(doc, inputs)                                    # every context must resolve
+    default = choose(doc, {})
+    base, by_preference = {}, {}                                # path: Token; path: (modifier, {context: Token})
+    for kind, name in doc.order:
+        if kind == "set":
+            base.update(doc.sets[name])
+            continue
+        contexts = doc.modifiers[name].contexts
+        for path in dict.fromkeys(path for tokens in contexts.values() for path in tokens):
+            if path in by_preference:
+                raise TokenError(f"{path}: set by both {by_preference[path][0]} and {name}")
+            values = {context: tokens.get(path, base.get(path)) for context, tokens in contexts.items()}
+            missing = [context for context, token in values.items() if token is None]
+            if missing:
+                raise TokenError(f"{path}: {name}/{missing[0]} does not set it and the base has no value")
+            by_preference[path] = (name, values)
+
+    options = {path: [token] for path, token in base.items()}
+    options.update({path: list(values.values()) for path, (_, values) in by_preference.items()})
+
+    def type_of(path):
+        for token in options[path]:
+            if token.type:
+                return token.type
+        return type_of(alias_target(options[path][0].value))
+
+    names = {name: f"preference {name}" for name in doc.modifiers}
+    for path in options:
+        other = names.setdefault(kotlin_name(path), path)
+        if other != path:
+            raise TokenError(f"{path} and {other} have the same Kotlin name")
+
+    given = [path for path in options if type_of(path) == "fontFamily" or path in RUNTIME_TOKENS]
+    ordered = []
+
+    def place(path):
+        if path in ordered:
+            return
+        for token in options[path]:
+            for target in sorted(aliases_in(token.value)):
+                place(target)
+        ordered.append(path)
+
+    for path in options:
+        place(path)
+
+    def preference(name):
+        return KOTLIN_PREFERENCES.get(name, capitalized(name))
+
+    out = ["// Generated by tools/tokens/brise_tokens.py from brise/tokens/. Do not edit.", "",
+           "package org.cobogos.brise", "",
+           "import androidx.compose.animation.core.CubicBezierEasing",
+           "import androidx.compose.runtime.Immutable",
+           "import androidx.compose.ui.graphics.Color",
+           "import androidx.compose.ui.text.TextStyle",
+           "import androidx.compose.ui.text.font.FontFamily",
+           "import androidx.compose.ui.text.font.FontWeight",
+           "import androidx.compose.ui.unit.Dp",
+           "import androidx.compose.ui.unit.dp",
+           "import androidx.compose.ui.unit.em",
+           "import androidx.compose.ui.unit.sp", ""]
+    for name, modifier in doc.modifiers.items():
+        out.append(f"enum class {preference(name)} {{ {', '.join(capitalized(c) for c in modifier.contexts)} }}")
+    out += ["", "/** Every Brise Token, resolved for one choice of the user's preferences. Durations are in milliseconds. */",
+            "@Immutable", "class BriseTokens("]
+    for path in given:
+        type_name, token = type_of(path), options[path][0]
+        if type_name == "fontFamily":
+            names_in_source = token.value if isinstance(token.value, list) else [token.value]
+            out += [f"    /** {', '.join(names_in_source)}. */", f"    val {kotlin_name(path)}: FontFamily,"]
+        else:
+            out.append(f"    val {kotlin_name(path)}: {KOTLIN_TYPES[type_name]} = {kotlin_value(type_name, token.value)},")
+    for name in doc.modifiers:
+        out.append(f"    val {name}: {preference(name)} = {preference(name)}.{capitalized(default[name])},")
+    out.append(") {")
+    for path in ordered:
+        if path in given:
+            continue
+        type_name = type_of(path)
+        head = f"    val {kotlin_name(path)}: {KOTLIN_TYPES[type_name]} = "
+        if path not in by_preference:
+            out.append(head + kotlin_value(type_name, options[path][0].value))
+            continue
+        name, values = by_preference[path]
+        out.append(f"{head}when ({name}) {{")
+        out += [f"        {preference(name)}.{capitalized(context)} -> {kotlin_value(type_name, token.value)}"
+                for context, token in values.items()]
+        out.append("    }")
+    out.append("}")
+    return "\n".join(out) + "\n"
+
+
 # ---------------------------------------------------------------- command line
 
 
@@ -367,17 +533,19 @@ def main(argv=None):
     parser.add_argument("command", choices=["check", "build"])
     parser.add_argument("--resolver", type=Path, default=DEFAULT_RESOLVER)
     parser.add_argument("--css", type=Path, default=DEFAULT_CSS)
+    parser.add_argument("--kotlin", type=Path, default=DEFAULT_KOTLIN)
     args = parser.parse_args(argv)
     try:
         doc = load(args.resolver)
-        css = to_css(doc)
+        outputs = {args.css: to_css(doc), args.kotlin: to_kotlin(doc)}
     except TokenError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     if args.command == "build":
-        args.css.parent.mkdir(parents=True, exist_ok=True)
-        args.css.write_text(css, encoding="utf-8")
-        print(f"wrote {args.css.relative_to(REPO) if args.css.is_relative_to(REPO) else args.css}")
+        for path, content in outputs.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+            print(f"wrote {path.relative_to(REPO) if path.is_relative_to(REPO) else path}")
     else:
         contexts = sum(len(m.contexts) for m in doc.modifiers.values())
         print(f"ok: {len(merged(doc, {}))} tokens, {len(doc.modifiers)} modifiers, {contexts} contexts")
