@@ -24,7 +24,6 @@ Nothing here blocks the specification. Each item is assigned to the [roadmap](./
 |---|---|
 | A version of the mark drawn for the pixel grid at 16 px | Brand identity, when a designer refines the mark |
 | The Android boot animation rendered as frames from the boot sequence | 0.5 System image |
-| The gray steps for surfaces, borders, and secondary text, and the semantic colors (error, warning, success) | Brise prototype, before it is closed |
 | How the platform's recents service works in the current LineageOS branch, to size Home providing multitasking | 0.1 Foundation |
 | The options shown when a card is held in multitasking | Brise prototype, before it is closed |
 | How a notification's own actions (reply, mark as read) are shown | Brise prototype, before it is closed |

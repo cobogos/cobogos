@@ -28,7 +28,9 @@ The warm white is the softest tone that passes 4.5:1 on every Accent with margin
 
 The background is the warm white, surfaces are the off-white, and text is near-black `#0B0B0D`. The warm white is the background because all twelve Accent fills read as text on it (at least 4.6:1); on the off-white the Cobogó fill does not (4.3:1). In the light theme Accent-colored text therefore uses the fill itself.
 
-The gray steps for surfaces, borders, and secondary text are in the token files and remain provisional.
+### Grays
+
+The grays for surfaces, borders, and secondary text are warm, of the same family as the light tones. Their values are in the token files. Neutral and cool grays were compared with them at the same luminance (see [Explorations](./explorations.md)).
 
 ## Accent
 
@@ -78,7 +80,15 @@ Red, yellow, and green exist only for error, warning, and success.
 - The error red must be clearly more vivid than the Cobogó and Urucum accents, so an error is never mistaken for an ordinary element.
 - State is never conveyed by color alone: it always comes with an icon and text.
 
-The semantic values are still to be defined.
+| State | Dark theme | Light theme |
+|---|---|---|
+| Error | `#FF4545` | `#CC0022` |
+| Warning | `#FFC21A` | `#805300` |
+| Success | `#2ECC5A` | `#00752B` |
+
+They are used for icons, text, and borders. Each reaches at least 4.5:1 on the background and on the surface color. On the raised surface the error red does not (4.3 in the dark theme, 4.0 in the light), nor does the light theme's success green (4.0), so small text there does not take them.
+
+In the light theme the error red is only slightly more vivid than Urucum, because it has to be dark enough to read. There the icon and the text carry the difference.
 
 ## Rules
 

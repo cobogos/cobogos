@@ -29,7 +29,7 @@ Mock-ups and the Brise prototype are written in English. Layouts must also hold 
 |---|---|
 | [Shape](./shape.md) | Decided |
 | [Typography](./typography.md) | Decided |
-| [Color](./color.md) | Decided, except the gray steps and the semantic values |
+| [Color](./color.md) | Decided |
 | [Tile Grid](./tile-grid.md) | Decided |
 | [Navigation](./navigation.md) | Decided |
 | [Status bar, action center, and notifications](./status-and-actions.md) | Decided and built in the prototype; notification actions open |

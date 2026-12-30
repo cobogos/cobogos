@@ -28,6 +28,15 @@
       "text": {
         "$value": "{color.accent.onDark}"
       }
+    },
+    "error": {
+      "$value": "{color.semantic.error.onDark}"
+    },
+    "warning": {
+      "$value": "{color.semantic.warning.onDark}"
+    },
+    "success": {
+      "$value": "{color.semantic.success.onDark}"
     }
   }
 }

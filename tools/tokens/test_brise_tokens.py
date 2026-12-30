@@ -19,6 +19,16 @@ def color(hex_value, components):
     return {"colorSpace": "srgb", "components": components, "hex": hex_value}
 
 
+def chroma(value):
+    """How vivid a resolved color is: its chroma in the OKLab color space."""
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in value["components"])
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    return ((1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s) ** 2
+            + (0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s) ** 2) ** 0.5
+
+
 class FlattenTest(unittest.TestCase):
     def test_token_inherits_type_from_closest_group(self):
         tokens = bt.flatten({"space": {"$type": "dimension", "small": {"$value": px(4)}}})
@@ -192,6 +202,21 @@ class BriseTokensTest(unittest.TestCase):
                 for ground in ("color.background", "color.surface"):
                     with self.subTest(text=text, ground=ground, **inputs):
                         self.assertGreaterEqual(bt.contrast(tokens[text], tokens[ground]), 4.5)
+
+    def test_semantic_colors_are_legible_on_background_and_surface(self):
+        for inputs in self.every_combination_of("theme"):
+            tokens = bt.resolve(self.doc, inputs)
+            for state in ("error", "warning", "success"):
+                for ground in ("color.background", "color.surface"):
+                    with self.subTest(state=state, ground=ground, **inputs):
+                        self.assertGreaterEqual(bt.contrast(tokens[f"color.{state}"], tokens[ground]), 4.5)
+
+    def test_error_is_more_vivid_than_the_reddish_accents(self):
+        for inputs in self.every_combination_of("theme"):
+            tokens = bt.resolve(self.doc, inputs)
+            for accent in ("cobogo", "urucum"):
+                with self.subTest(accent=accent, **inputs):
+                    self.assertGreater(chroma(tokens["color.error"]), chroma(tokens[f"color.palette.{accent}.fill"]))
 
     def test_radius_scale_never_grows_inwards(self):
         for inputs in self.every_combination_of("corner"):

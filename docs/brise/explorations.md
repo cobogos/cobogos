@@ -100,6 +100,26 @@ The same screen three times, changing only the color of light text over the blac
 
 Tones between the off-white and pure white were tested against all twelve Accents. `#F4F2EF` is the softest that passes 4.5:1 on every one with margin.
 
+## Grays
+
+The action center and Settings, in both themes, changing only the temperature of the grays. Every option has the same luminance, so contrast does not change. The light theme's surfaces were already warm and are the same in all three.
+
+| Option | Surface, dark theme | Secondary text, dark theme | Outcome |
+|---|---|---|---|
+| Cool | `#1C1E22` | `#A9AEB6` | Rejected: the first values, bluish beside the warm light tones |
+| Neutral | `#1E1E1E` | `#AEAEAE` | Rejected: safe with every Accent, but not of the same family as the text |
+| Warm | `#1F1E1C` | `#B5ADA0` | Chosen: the same family as the off-white text and the Cobogó Accent |
+
+## Semantic colors
+
+The same notifications and the same field in error, in both themes, beside a Cobogó and an Urucum button.
+
+| Option | Error, dark and light theme | Outcome |
+|---|---|---|
+| Vivid | `#FF4545`, `#CC0022` | Chosen: the most vivid red of the three, clearly apart from the Accents |
+| Soft | `#FF7A70`, `#B8323A` | Rejected: less vivid than Urucum, so an error could pass for an ordinary element |
+| Warm | `#FF5233`, `#CC1500` | Rejected: the red leans to orange, close to Cobogó |
+
 ## Multitasking icon
 
 Five drawings in the stroke style of the other icons, each shown enlarged and in the navigation bar beside the back arrow and the mark.

@@ -28,6 +28,15 @@
       "text": {
         "$value": "{color.accent.fill}"
       }
+    },
+    "error": {
+      "$value": "{color.semantic.error.onLight}"
+    },
+    "warning": {
+      "$value": "{color.semantic.warning.onLight}"
+    },
+    "success": {
+      "$value": "{color.semantic.success.onLight}"
     }
   }
 }
