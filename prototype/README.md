@@ -1,0 +1,66 @@
+# Brise prototype
+
+An HTML prototype of the first version of Brise. It is specification you can touch: every value on the phone comes from a Brise Token, and the six user preferences are the real ones.
+
+Open `index.html` in a browser. Nothing needs to be installed or built to look at it.
+
+## What is here
+
+| Path | What it is |
+|---|---|
+| `index.html` | The phone, and the panel with the six preferences |
+| `generated/tokens.css` | The Brise Tokens as CSS custom properties. Generated; never edited. |
+| `css/brise.css` | The Brise components. It may use only tokens. |
+| `css/shell.css` | The prototype's own chrome: the page, the device frame, the panel. Not part of Brise. |
+| `js/preferences.js` | Sets one data attribute on the page per preference |
+| `js/multitasking.js` | Which surface is on screen, the navigation buttons, and multitasking |
+| `js/home.js` | The Tile Grid: drawing each Tile from data, live content, and arrangement |
+| `js/home-pages.js` | The Shelf and the App List, and paging between the three pages of Home |
+| `js/action-center.js` | The status bar, quick controls, and notifications |
+| `js/lock.js` | The lock screen |
+| `js/settings.js` | Settings, the Pivot, and the system dialog |
+| `fonts/` | Source Sans 3 by Adobe, under the SIL Open Font License (`fonts/LICENSE.md`) |
+
+## How a preference works
+
+Each preference is a data attribute on the page: `data-corner`, `data-theme`, `data-accent`, `data-density`, `data-motion`. The system navigation setting, buttons or gestures, works the same way through `data-navigation`. Tile Opacity is a slider, so it sets the value of its token directly. The generated token file defines the default values on `:root` and each other choice under its attribute. Nothing else in the prototype knows which choice is active.
+
+## Changing a value
+
+Edit the token files in [`brise/tokens/`](../brise/tokens/), then regenerate:
+
+```
+python3 tools/tokens/brise_tokens.py build
+python3 -m unittest discover tools/tokens
+```
+
+The tests fail if the generated file is out of date, if a token breaks the format, or if a color combination is not legible.
+
+## Checking a change
+
+`tools/prototype/drive.sh <name> '<javascript>'` opens the prototype in headless Chrome, runs the JavaScript in the page, and writes a screenshot. Its header explains what a screenshot can and cannot show.
+
+## Surfaces
+
+| Surface | State |
+|---|---|
+| Sample: type, list, tiles, toggle, dialog | Built, as the first slice |
+| System navigation: back, home, and multitasking buttons, or a gesture handle | Built |
+| Status bar: signal, Wi-Fi, battery, and the clock | Built |
+| Action center: quick controls that expand and reorder by holding and dragging, brightness, notifications grouped by app, clear all | Built. The shortcut to Settings is to come with Settings. |
+| Notifications tied to the Tiles: dismissing one lowers the Tile's count | Built |
+| Lock screen: time, date, next event, and a count per app; swipe up to unlock | Built. "Lock the phone" in the panel shows it. |
+| Home: the Tile Grid, with the eight Tile Templates in the four Tile Sizes, both Grid Densities, full-screen wallpaper, live content (a timer counting, text turning over with Flip, media and workout actions), and arrangement by holding and dragging | Built |
+| Opening an app from a Tile, with Turnstile | Built |
+| Home: the Shelf, searching apps, people, and settings together | Built |
+| Home: the App List, with holding an app to pin or unpin it | Built |
+| Settings: a root of categories with search; Personalization as a Pivot of four sections, whose controls are the real preferences | Built. The other categories are placeholders. |
+| System dialog: asked before the Tile Grid is reset, from Settings | Built |
+| Multitasking: row of cards, open, swipe up to close, close all, Shrink | Built. Holding a card for its options is to come. |
+| Sample apps (Sample, Messages, Music, Notes) | Built, only to give Home and multitasking something to open |
+
+## Arranging the Tile Grid
+
+Hold a Tile to enter arrangement mode. The held Tile gains Unpin and Resize at its corners, and the Command Bar offers Color, Icon, Static, and Hide. Drag a Tile to move it. Tap another Tile to select it, and tap outside the Tiles or press back to finish. From the keyboard: Space on a focused Tile selects it, Escape finishes, Enter opens its app.
+
+The arrangement is kept in the browser. "Reset the tiles" in the panel restores the starting grid.

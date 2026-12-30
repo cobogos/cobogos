@@ -1,0 +1,45 @@
+/* The prototype's own chrome: the page, the device frame, and the preference panel.
+   None of this is part of Brise or of the system. */
+
+html, body { margin: 0; height: 100%; }
+[hidden] { display: none !important; }
+body {
+  background: #0e0f11;
+  color: #eae6df;
+  font: 15px/1.4 "Source Sans 3", system-ui, sans-serif;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 48px;
+  padding: 32px 24px 64px;
+  box-sizing: border-box;
+}
+
+.device { flex: none; width: 380px; padding: 10px; border-radius: 44px; background: #26282c; box-sizing: border-box; }
+.device__screen { position: relative; width: 360px; height: 760px; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; }
+.surface { flex: 1; min-height: 0; overflow-y: auto; padding: 44px var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); scrollbar-width: none; }
+.surface::-webkit-scrollbar { display: none; }
+
+.panel { flex: 0 1 380px; display: flex; flex-direction: column; gap: 28px; }
+.panel h1 { margin: 0; font-size: 34px; font-weight: 300; }
+.panel p { margin: 6px 0 0; color: #a9aeb6; }
+.panel fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.panel legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+
+.options { display: flex; flex-wrap: wrap; gap: 6px; }
+.options label { position: relative; }
+.options input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.options span { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid #55595f; cursor: pointer; }
+.options input:checked + span { border-color: #eae6df; background: #eae6df; color: #0b0b0d; }
+.options input:focus-visible + span { outline: 2px solid #eae6df; outline-offset: 2px; }
+
+.swatches span { width: 44px; padding: 0; border-color: transparent; background: var(--swatch); }
+.swatches input:checked + span { background: var(--swatch); box-shadow: 0 0 0 2px #0e0f11, 0 0 0 4px #eae6df; border-color: transparent; }
+.swatches .follow { width: auto; padding: 0 16px; background: transparent; border-color: #55595f; }
+
+.panel output { color: #a9aeb6; }
+
+.reset { font: inherit; color: #eae6df; background: transparent; border: 2px solid #55595f; min-height: 44px; padding: 0 16px; cursor: pointer; }
+.reset:hover { border-color: #eae6df; }
+.range { width: 100%; height: 44px; margin: 0; accent-color: #eae6df; cursor: pointer; }

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-corner="modern" data-accent="cobogo" data-density="four" data-motion="full" data-navigation="buttons">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brise prototype · CobogOS</title>
+<link rel="icon" href="../brand/favicon.svg">
+<link rel="stylesheet" href="generated/tokens.css">
+<link rel="stylesheet" href="css/brise.css">
+<link rel="stylesheet" href="css/shell.css">
+</head>
+<body>
+
+<div class="device">
+  <div class="device__screen brise">
+    <button class="status-bar" type="button" id="status-bar" aria-label="Open the action center" aria-expanded="false">
+      <span class="status-bar__icons" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20v-3M9 20v-7M14 20V9M19 20V4"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h16v8H3zM21 11v2"/><path d="M6 11v2M9 11v2M12 11v2"/></svg>
+      </span>
+      <span class="status-bar__clock type-caption" id="status-clock"></span>
+    </button>
+    <section class="lock wallpaper" id="lock" aria-label="Lock screen" tabindex="0" hidden>
+      <div class="lock__content">
+        <p class="type-display lock__clock" id="lock-clock"></p>
+        <p class="type-title" id="lock-date"></p>
+        <p class="type-caption" id="lock-event">Design review<br>2 to 3 pm</p>
+        <div class="lock__counts" id="lock-counts"></div>
+      </div>
+      <p class="type-caption text-secondary lock__hint">Swipe up to unlock</p>
+    </section>
+    <section class="action-center" id="action-center" aria-label="Action center" hidden>
+      <div class="action-center__scroll">
+        <div class="action-center__header">
+          <p class="type-overline" id="action-date"></p>
+          <button class="icon-button" type="button" id="controls-expand" aria-label="Show all controls" aria-expanded="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="tile-grid quick-controls" id="quick-controls"></div>
+        <label class="slider">
+          <span class="type-caption text-secondary">Brightness</span>
+          <input type="range" id="brightness" min="40" max="100" value="100">
+        </label>
+        <div class="notifications" id="notifications"></div>
+      </div>
+      <div class="command-bar">
+        <button class="command-bar__action" type="button" id="clear-notifications">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          Clear all
+        </button>
+      </div>
+    </section>
+    <section class="home wallpaper" data-surface="home" aria-label="Home">
+      <div class="home__pages" id="home-pages">
+        <div class="home__page shelf" id="shelf" aria-label="Shelf">
+          <label class="type-overline" for="shelf-search">Search</label>
+          <input class="field" id="shelf-search" type="search" placeholder="Apps, people, settings" autocomplete="off">
+          <div class="shelf__results" id="shelf-results"></div>
+        </div>
+        <div class="home__page" aria-label="Tile Grid">
+          <div class="home__scroll">
+            <div class="tile-grid" id="tile-grid"></div>
+            <div class="home__pager">
+              <button class="icon-button" type="button" data-page="0" aria-label="Search">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+              </button>
+              <button class="icon-button" type="button" data-page="2" aria-label="All apps">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5l7 7-7 7M20 12H4"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="home__page app-list" aria-label="App List">
+          <div class="app-list__scroll" id="app-list">
+          </div>
+          <div class="app-list__rail" id="app-rail" role="group" aria-label="Jump to a letter"></div>
+        </div>
+      </div>
+      <div class="swatch-strip" id="tile-colors" hidden></div>
+      <div class="command-bar command-bar--stacked" id="tile-commands" hidden>
+        <button class="command-bar__action" type="button" data-tile-action="color"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/></svg>Color</button>
+        <button class="command-bar__action" type="button" data-tile-action="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 13h7v7h-7zM4 13h7v7H4z"/><circle cx="16.5" cy="7.5" r="3.5"/></svg>Icon</button>
+        <button class="command-bar__action" type="button" data-tile-action="static"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span data-label>Static</span></button>
+        <button class="command-bar__action" type="button" data-tile-action="hide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16"/></svg><span data-label>Hide</span></button>
+      </div>
+      <div class="command-bar" id="app-commands" hidden>
+        <button class="command-bar__action" type="button" data-app-action="pin">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>
+          <span data-label>Pin to Tile Grid</span>
+        </button>
+      </div>
+    </section>
+
+    <main class="surface app" data-app="sample" data-name="Sample" aria-label="Sample" hidden>
+      <header>
+        <p class="type-overline">Sample</p>
+        <h1 class="type-display">brise</h1>
+      </header>
+
+      <ul class="list">
+        <li class="list-item"><span class="type-title">Brightness</span><span class="type-caption text-secondary">Automatic, 64%</span></li>
+        <li class="list-item"><span class="type-title">Corner style</span><span class="type-caption text-accent">Change in the panel</span></li>
+      </ul>
+
+      <div class="tile-grid">
+        <button class="tile tile--medium" type="button">
+          <span class="type-caption">Ana: be there in ten minutes</span>
+          <span class="tile__footer"><span class="type-caption">Messages</span><span class="tile__count">3</span></span>
+        </button>
+        <button class="tile tile--small" type="button" aria-label="Phone">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+        </button>
+        <button class="tile tile--small" type="button" aria-label="Camera">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </button>
+        <button class="tile tile--small tile--static" type="button" aria-label="Settings">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+        </button>
+        <button class="tile tile--small" type="button">
+          <span class="type-title">04:32</span>
+          <span class="type-caption">Timer</span>
+        </button>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" checked>
+        <span class="toggle__track"><span class="toggle__thumb"></span></span>
+        <span>Wi-Fi</span>
+      </label>
+
+      <section class="dialog" aria-label="Dialog">
+        <h2 class="type-title">Allow Camera to use your location?</h2>
+        <div class="dialog__actions">
+          <button class="button" type="button">Allow</button>
+          <button class="button button--outlined" type="button">Deny</button>
+        </div>
+      </section>
+    </main>
+
+    <main class="surface app" data-app="messages" data-name="Messages" aria-label="Messages" hidden>
+      <header>
+        <p class="type-overline">Messages</p>
+        <h1 class="type-display">inbox</h1>
+      </header>
+      <ul class="list">
+        <li class="list-item"><span class="type-title">Ana</span><span class="type-caption text-secondary">Be there in ten minutes</span></li>
+        <li class="list-item"><span class="type-title">Bruno</span><span class="type-caption text-secondary">Did you see the new build?</span></li>
+        <li class="list-item"><span class="type-title">Family</span><span class="type-caption text-secondary">Lunch on Sunday, then</span></li>
+        <li class="list-item"><span class="type-title">Carla</span><span class="type-caption text-accent">2 new messages</span></li>
+      </ul>
+    </main>
+
+    <main class="surface app" data-app="music" data-name="Music" aria-label="Music" hidden>
+      <header>
+        <p class="type-overline">Music</p>
+        <h1 class="type-display">playing</h1>
+      </header>
+      <div class="tile-grid">
+        <div class="tile tile--large" aria-hidden="true"></div>
+      </div>
+      <div>
+        <p class="type-title">Meant to Live</p>
+        <p class="type-caption text-secondary">Switchfoot</p>
+      </div>
+      <div class="dialog__actions">
+        <button class="button button--outlined" type="button">Previous</button>
+        <button class="button" type="button">Pause</button>
+        <button class="button button--outlined" type="button">Next</button>
+      </div>
+    </main>
+
+    <main class="surface app" data-app="notes" data-name="Notes" aria-label="Notes" hidden>
+      <header>
+        <p class="type-overline">Notes</p>
+        <h1 class="type-display">notes</h1>
+      </header>
+      <ul class="list">
+        <li class="list-item"><span class="type-title">Olinda</span><span class="type-caption text-secondary">Things to settle before 1.0</span></li>
+        <li class="list-item"><span class="type-title">Groceries</span><span class="type-caption text-secondary">Coffee, bread, limes</span></li>
+        <li class="list-item"><span class="type-title">Ideas</span><span class="type-caption text-secondary">A tile for the bus stop</span></li>
+      </ul>
+    </main>
+
+    <main class="surface app settings" data-app="settings" data-name="Settings" aria-label="Settings" hidden></main>
+
+    <section class="multitask" aria-label="Recent apps" hidden>
+      <div class="multitask__row"></div>
+      <div class="command-bar">
+        <button class="command-bar__action" type="button" data-action="close-all">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          Close all
+        </button>
+      </div>
+    </section>
+    <div class="scrim" id="dialog-scrim" hidden>
+      <section class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title">
+        <h2 class="type-title" id="dialog-title"></h2>
+        <p class="type-body text-secondary" id="dialog-text"></p>
+        <div class="dialog__actions">
+          <button class="button" type="button" id="dialog-confirm"></button>
+          <button class="button button--outlined" type="button" id="dialog-cancel">Cancel</button>
+        </div>
+      </section>
+    </div>
+    <nav class="system-nav" aria-label="System navigation">
+      <span class="system-nav__handle" aria-hidden="true"></span>
+      <div class="system-nav__buttons">
+        <button class="system-nav__button" type="button" aria-label="Back" data-action="back">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>
+        </button>
+        <button class="system-nav__button" type="button" aria-label="Home" data-action="home">
+          <svg aria-hidden="true" viewBox="0 0 96 96" fill="currentColor"><path d="M0 0h96v44H0zM0 52h44v44H0zM52 52h44a44 44 0 0 1-44 44z"/></svg>
+        </button>
+        <button class="system-nav__button" type="button" aria-label="Recent apps" data-action="recents">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="12" height="12" rx="1.5"/><path d="M8 8V5.5A1.5 1.5 0 0 1 9.5 4h9A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H16"/></svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<form class="panel" aria-label="Preferences">
+  <div>
+    <h1>Brise prototype</h1>
+    <p>Change a preference and the whole system follows. Every value on the phone comes from a Brise Token.</p>
+  </div>
+
+  <fieldset>
+    <legend>Corner Style</legend>
+    <div class="options">
+      <label><input type="radio" name="corner" value="classic"><span>Classic</span></label>
+      <label><input type="radio" name="corner" value="soft"><span>Soft</span></label>
+      <label><input type="radio" name="corner" value="modern" checked><span>Modern</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Theme</legend>
+    <div class="options">
+      <label><input type="radio" name="theme" value="dark" checked><span>Dark</span></label>
+      <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Accent · <output id="accent-name"></output></legend>
+    <div class="options swatches">
+      <label><input type="radio" name="accent" value="cobogo" data-label="Cobogó" checked><span style="--swatch: var(--color-palette-cobogo-fill)" title="Cobogó"></span></label>
+      <label><input type="radio" name="accent" value="cobalto" data-label="Cobalto"><span style="--swatch: var(--color-palette-cobalto-fill)" title="Cobalto"></span></label>
+      <label><input type="radio" name="accent" value="anil" data-label="Anil"><span style="--swatch: var(--color-palette-anil-fill)" title="Anil"></span></label>
+      <label><input type="radio" name="accent" value="acai" data-label="Açaí"><span style="--swatch: var(--color-palette-acai-fill)" title="Açaí"></span></label>
+      <label><input type="radio" name="accent" value="pitanga" data-label="Pitanga"><span style="--swatch: var(--color-palette-pitanga-fill)" title="Pitanga"></span></label>
+      <label><input type="radio" name="accent" value="urucum" data-label="Urucum"><span style="--swatch: var(--color-palette-urucum-fill)" title="Urucum"></span></label>
+      <label><input type="radio" name="accent" value="caramelo" data-label="Caramelo"><span style="--swatch: var(--color-palette-caramelo-fill)" title="Caramelo"></span></label>
+      <label><input type="radio" name="accent" value="ipe" data-label="Ipê"><span style="--swatch: var(--color-palette-ipe-fill)" title="Ipê"></span></label>
+      <label><input type="radio" name="accent" value="mata" data-label="Mata"><span style="--swatch: var(--color-palette-mata-fill)" title="Mata"></span></label>
+      <label><input type="radio" name="accent" value="jade" data-label="Jade"><span style="--swatch: var(--color-palette-jade-fill)" title="Jade"></span></label>
+      <label><input type="radio" name="accent" value="mare" data-label="Maré"><span style="--swatch: var(--color-palette-mare-fill)" title="Maré"></span></label>
+      <label><input type="radio" name="accent" value="grafite" data-label="Grafite"><span style="--swatch: var(--color-palette-grafite-fill)" title="Grafite"></span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Grid Density</legend>
+    <div class="options">
+      <label><input type="radio" name="density" value="four" checked><span>Four</span></label>
+      <label><input type="radio" name="density" value="six"><span>Six</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Tile Opacity · <output id="opacity-value"></output></legend>
+    <input class="range" type="range" id="opacity" min="0" max="100" step="1" value="85" aria-label="Tile Opacity">
+  </fieldset>
+
+  <fieldset>
+    <legend>System navigation</legend>
+    <div class="options">
+      <label><input type="radio" name="navigation" value="buttons" checked><span>Buttons</span></label>
+      <label><input type="radio" name="navigation" value="gestures"><span>Gestures</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Motion Level</legend>
+    <div class="options">
+      <label><input type="radio" name="motion" value="full" checked><span>Full</span></label>
+      <label><input type="radio" name="motion" value="reduced"><span>Reduced</span></label>
+    </div>
+  </fieldset>
+
+  <div>
+    <button class="reset" type="button" id="lock-phone">Lock the phone</button>
+    <button class="reset" type="button" id="reset-tiles">Reset the tiles</button>
+    <p>Hold a tile to arrange the grid: drag to move, resize and unpin on the tile, the rest in the bar. Swipe sideways, or use the two buttons under the tiles, for search and the list of apps.</p>
+  </div>
+</form>
+
+<script src="js/preferences.js"></script>
+<script src="js/multitasking.js"></script>
+<script src="js/home.js"></script>
+<script src="js/home-pages.js"></script>
+<script src="js/action-center.js"></script>
+<script src="js/lock.js"></script>
+<script src="js/settings.js"></script>
+</body>
+</html>

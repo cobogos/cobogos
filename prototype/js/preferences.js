@@ -1,0 +1,64 @@
+// The preferences of Brise, and the system navigation setting. Those that are
+// closed sets are a data attribute on <html>, and the generated token file does the
+// rest. Tile Opacity is a slider, so it sets the token's value directly.
+
+const PREFERENCES = ["corner", "theme", "accent", "density", "motion", "navigation"];
+const KEY = "cobogos.prototype.preferences";
+const root = document.documentElement;
+
+function stored() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function apply(name, value) {
+  root.dataset[name] = value;
+  const saved = stored();
+  saved[name] = value;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(saved));
+  } catch {
+    // Storage may be unavailable; the choice still applies to this visit.
+  }
+}
+
+const saved = stored();
+for (const name of PREFERENCES) {
+  const inputs = document.querySelectorAll(`input[name="${name}"]`);
+  const known = [...inputs].map((input) => input.value);
+  const initial = known.includes(saved[name]) ? saved[name] : [...inputs].find((input) => input.checked)?.value;
+  for (const input of inputs) {
+    input.checked = input.value === initial;
+    input.addEventListener("change", () => apply(name, input.value));
+  }
+  if (initial) root.dataset[name] = initial;
+}
+
+const accentName = document.querySelector("#accent-name");
+function showAccentName() {
+  const checked = document.querySelector('input[name="accent"]:checked');
+  if (accentName && checked) accentName.textContent = checked.dataset.label;
+}
+document.querySelectorAll('input[name="accent"]').forEach((input) => input.addEventListener("change", showAccentName));
+showAccentName();
+
+
+// Tile Opacity: a slider, as it was in Windows 10 Mobile. Without a saved value
+// the factory value from the token file applies.
+const opacity = document.querySelector("#opacity");
+const opacityValue = document.querySelector("#opacity-value");
+function showOpacity(percent, store) {
+  root.style.setProperty("--tile-opacity", String(percent / 100));
+  opacityValue.textContent = `${percent}%`;
+  if (store) apply("opacity", String(percent));
+}
+if (opacity) {
+  const savedOpacity = Number(stored().opacity);
+  const factory = Math.round(parseFloat(getComputedStyle(root).getPropertyValue("--tile-opacity")) * 100);
+  opacity.value = Number.isFinite(savedOpacity) && stored().opacity !== undefined ? savedOpacity : factory;
+  showOpacity(Number(opacity.value), false);
+  opacity.addEventListener("input", () => showOpacity(Number(opacity.value), true));
+}
