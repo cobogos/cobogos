@@ -68,7 +68,7 @@ Over whatever is on screen, which steps back behind a scrim of the background co
 
 ## Quick control
 
-A Small tile holding an icon and a one-word label. On: the Accent. Off: the raised surface color with the primary text color.
+A Small tile holding an icon and a label of one or two words. A longer name breaks into two lines and never leaves the tile. On: the Accent. Off: the raised surface color with the primary text color.
 
 ## Notification
 

@@ -56,7 +56,7 @@ The tests fail if the generated file is out of date, if a token breaks the forma
 | Home: the App List, with holding an app to pin or unpin it | Built |
 | Settings: a root of categories with search; Personalization as a Pivot of four sections, whose controls are the real preferences | Built. The other categories are placeholders. |
 | System dialog: asked before the Tile Grid is reset, from Settings | Built |
-| Multitasking: row of cards, open, swipe up to close, close all, Shrink | Built. Holding a card for its options is to come. |
+| Multitasking: row of cards, swiped by finger or dragged with a mouse, open, swipe up to close, close all, Shrink | Built. Holding a card for its options is to come. |
 | Sample apps (Sample, Messages, Music, Notes) | Built, only to give Home and multitasking something to open |
 
 ## Arranging the Tile Grid

@@ -144,11 +144,58 @@ window.brise = (() => {
     return task;
   }
 
+  const isSideways = (dx, dy) => Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy);
+
+  // A finger scrolls the row natively. A mouse does not, so dragging with it is done
+  // here: the row follows the pointer and settles on the card nearest to the center.
+  let drag = null;
+  row.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button === 0) drag = { x: event.clientX, y: event.clientY, left: row.scrollLeft, moving: false };
+  });
+  row.addEventListener("pointermove", (event) => {
+    if (!drag) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moving) {
+      if (row.querySelector(".task__card[data-dragged]")) { drag = null; return; }   // the card is being swiped up
+      if (!isSideways(dx, dy)) return;
+      drag.moving = true;
+      row.setPointerCapture(event.pointerId);     // the click that ends a drag no longer reaches the card
+      row.style.scrollSnapType = "none";
+    }
+    row.scrollLeft = drag.left - dx;
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const { moving, left } = drag;
+    drag = null;
+    if (!moving) return;
+    const tasks = [...row.querySelectorAll(".task")];
+    const place = (task) => task.offsetLeft - (row.clientWidth - task.offsetWidth) / 2;
+    const nearest = (at) => tasks.reduce((best, task, index) => (Math.abs(place(task) - at) < Math.abs(place(tasks[best]) - at) ? index : best), 0);
+    const from = nearest(left);
+    let to = nearest(row.scrollLeft);
+    // A short but clear drag moves one card, as a flick of the finger does.
+    const moved = row.scrollLeft - left;
+    if (to === from && Math.abs(moved) > 40) to = Math.max(0, Math.min(tasks.length - 1, from + Math.sign(moved)));
+    const settle = () => { if (!drag) row.style.scrollSnapType = ""; };
+    if (motionAllowed()) {
+      row.addEventListener("scrollend", settle, { once: true });
+      setTimeout(settle, duration("--motion-duration-shrink") * 2);
+      row.scrollTo({ left: place(tasks[to]), behavior: "smooth" });
+    } else { row.scrollTo({ left: place(tasks[to]), behavior: "auto" }); settle(); }
+  };
+  row.addEventListener("pointerup", endDrag);
+  row.addEventListener("pointercancel", endDrag);
+
   function swipeUpToClose(card, id) {
+    let startX = 0;
     let startY = null;
-    card.addEventListener("pointerdown", (event) => { startY = event.clientY; delete card.dataset.dragged; });
+    card.addEventListener("pointerdown", (event) => { startX = event.clientX; startY = event.clientY; delete card.dataset.dragged; });
     card.addEventListener("pointermove", (event) => {
       if (startY === null) return;
+      // A sideways drag belongs to the row, not to the card.
+      if (!card.dataset.dragged && isSideways(event.clientX - startX, event.clientY - startY)) { startY = null; return; }
       const dy = Math.min(0, event.clientY - startY);
       if (dy < -6) { card.dataset.dragged = "1"; card.setPointerCapture(event.pointerId); }
       if (card.dataset.dragged) card.style.transform = `translateY(${dy}px)`;
