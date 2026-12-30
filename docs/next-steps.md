@@ -28,8 +28,8 @@ These need the maintainer's own hands or judgment. An agent prepares them and st
 
 ### 1. Put the website online
 
-- Choose where to host it. The website repository is private, and on GitHub's free plan GitHub Pages publishes only from public repositories, as far as was known when this was written. Check the current plans of GitHub Pages, Cloudflare Pages, Netlify, and Vercel before recommending one.
-- Point `cobogos.org` at it. The maintainer owns `cobogos.org` and `cobogos.dev`.
+- It is hosted on Cloudflare Workers, as static files. `cobogos.org` is the official address, and `cobogos.dev` redirects to it. The maintainer owns both. The configuration and the steps are in the website repository's README.
+- The deploy itself waits for the maintainer's yes.
 - The site's GitHub button points at `https://github.com/cobogos/cobogos`, which must be public by then.
 
 ### 2. Milestone 0.1, Foundation
