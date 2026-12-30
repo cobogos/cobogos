@@ -25,13 +25,9 @@ These need the maintainer's own hands or judgment. An agent prepares them and st
 
 ## Next, in order
 
-### 1. Finish the website's addresses
+### 1. Confirm the contact address
 
-The site is online at `cobogos.org`, on Cloudflare Workers. The prototype is served with it, at `cobogos.org/prototype/`, with no link to it from the site. What is left is done in the Cloudflare dashboard, with the steps in the website repository's README:
-
-- `cobogos.dev` and `www.cobogos.org` redirecting to `cobogos.org`;
-- plain HTTP redirecting to HTTPS;
-- mail for `contato@cobogos.org`, the address the contribution files give, which has no mail server yet.
+The website is online at `cobogos.org`. `cobogos.dev`, `www.cobogos.dev`, and `www.cobogos.org` redirect to it, and so does plain HTTP. Mail for `contato@cobogos.org`, the address the contribution files give, is routed by Cloudflare: send it a message from another account and confirm that it arrives.
 
 ### 2. Milestone 0.1, Foundation
 
