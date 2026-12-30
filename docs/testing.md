@@ -1,0 +1,64 @@
+# Test strategy
+
+## Four layers
+
+| Layer | Verifies | Runs on | When |
+|---|---|---|---|
+| 1. Logic | Rules with no screen: how a Derived Tile is assembled from a notification, how the Tile Grid closes gaps, how a change of Grid Density reorganizes the layout | Any machine, no emulator | Every pull request |
+| 2. Appearance | A screenshot of each component and screen, compared with an approved reference image, across the full matrix: three Corner Styles, two themes | Any machine, no emulator | Every pull request |
+| 3. Brise rules | Static analysis that fails a color, radius, type size, or duration written by hand instead of coming from a Brise Token | Any machine | Every pull request |
+| 4. System | The full image boots on the emulator, reaches Home, and a script opens every surface in the Surface Inventory and captures it | The system-tier build machine | Every full build |
+
+Layers 1 to 3 fit GitHub-hosted runners.
+
+## Unit and integration tests
+
+**Unit tests** cover logic in isolation and belong to layer 1.
+
+- New behavior arrives with a test. For logic, the test is written first.
+- A bug fix arrives with a regression test that fails before the fix.
+- A test depends on nothing outside itself: no network, no real clock, no device state.
+
+**Integration tests** cover the places where components meet, wherever such a seam exists.
+
+| Seam | What the test proves |
+|---|---|
+| Tile API ↔ Home | An app publishing through the public tile API gets the Tile it described, in every Tile Size |
+| Notifications, media session, live progress → Derived Tile | Each platform source, replaced by a test implementation, produces the expected Derived Tile |
+| Preference → Brise Tokens | Changing Corner Style, theme, Accent, or Motion Level changes the resolved tokens in Compose and in XML alike |
+| Token source → generated files | The generator's output matches the single source for every technology |
+
+Privileged platform features (reading the media session, listening to notifications) sit behind an interface with a test implementation, so components run and are tested as ordinary apps on unmodified Android.
+
+## The Surface Inventory is data
+
+The Surface Inventory is a structured file in the repository. Each System Surface has an identifier, how to open it automatically, its state (Native, Adapted, or Leak), and the state of its icons.
+
+- The layer-4 script reads it to know what to capture.
+- A generated gallery shows every surface in the three Corner Styles and two themes, which is how a person spots a Leak at a glance.
+- The first-version exit criterion (zero Leaks) is a query against the file.
+
+## Performance
+
+Smoothness is an acceptance criterion (see [Brise motion](./brise/motion.md)). Tile Grid scrolling and the Turnstile are measured with Android's own frame-timing tooling in two places:
+
+- On the emulator, on every full build, only to detect regressions between versions. Emulator numbers are not absolute.
+- On the reference device, by hand, before every release. This is where the threshold applies.
+
+A threshold exists and is mandatory. Its value is fixed at the first milestone that has something to measure, against the reference device's verified refresh rate.
+
+## What stays manual
+
+- Real-device testing before each release, following a checklist: calls, camera, sensors, battery.
+- Judging whether a screen looks like Brise. The machine detects change and values outside the tokens; whether the design is good remains a human call.
+
+## What exists today
+
+- **Token tests** (`tools/tokens/test_brise_tokens.py`), part of layer 3. They check that the token files follow the Design Tokens format, that every context of every preference resolves, that text is legible on every Accent in both themes, that the Radius Scale never grows inwards, and that the generated file is up to date with its source.
+- **The prototype** has no automated tests of its own. It was verified by driving it with scripted pointer and click events in a headless browser, and by looking at screenshots of the result.
+
+### A check that passes is not a screen that was seen
+
+Building the prototype showed this more than once: assertions about a surface's contents passed while the surface was drawn in the wrong place, or with the wrong alignment. Each was caught only by looking at a screenshot. This is why layer 2 compares images, and why a change to a System Surface is not verified until someone, or some test, has looked at it.
+
+Motion is the part no screenshot verifies. Positions can be measured at a frozen instant, but whether a movement feels right is judged by a person watching it, on a real device.

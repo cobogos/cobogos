@@ -1,0 +1,74 @@
+# Motion
+
+Motion is one of the four things that carry Brise's identity, and it weighs heavily on how the system is perceived. Brise keeps the motion vocabulary of Windows Phone, adds one motion of its own (Shrink), and gives it all a different rhythm: shorter, interruptible, and driven by spring physics rather than fixed curves. The intended feeling is "it is that, only fast".
+
+## Vocabulary
+
+| Motion | What it is | Where |
+|---|---|---|
+| Turnstile | The whole screen rotates like a door hinged on its left edge | Opening an app from a Tile, and returning |
+| Feather | Items enter in a cascade, one just after another | Lists and the Tile Grid appearing; the other apps arriving from the left in multitasking |
+| Tilt | The touched element leans towards the finger, as if physically pressed | Tiles, list items, buttons |
+| Flip | A Tile turns over or slides to show new content | Live content changing on a Tile |
+| Shrink | A whole screen shrinks into its card, and a card grows into a whole screen | Entering multitasking and choosing an app there |
+
+## Arriving at the Tile Grid
+
+Going to the Tile Grid plays the classic arrival: every Tile turns in from the left edge of the screen, like the Turnstile, one just after another, like the Feather. Tiles nearest the top and the left come first.
+
+Opening an app from a Tile is the same in reverse, and the Tile that was tapped lingers: it is the last to leave.
+
+Only the Tiles on screen take part, so the length of the grid does not lengthen the motion.
+
+## Motion Level
+
+A user preference with two closed values.
+
+| Motion Level | Behavior |
+|---|---|
+| Full (factory default) | The whole vocabulary |
+| Reduced | Rotations and cascades are replaced by simple opacity transitions |
+
+Reduced is also selected automatically when Android's accessibility setting to reduce motion is on.
+
+## Rules
+
+- Every duration and spring parameter is a Brise Token. No animation has a time written by hand, so the rhythm of the whole system is tuned in one place.
+- Every animation is interruptible: a touch during an animation is answered at once.
+- Smoothness is an acceptance criterion. An animation that drops frames on the reference device is a bug, not polish. The measured threshold is set in the test strategy.
+- Each animation is tuned on a real device, not only on the emulator.
+
+## Other motions
+
+| Where | What moves |
+|---|---|
+| Action center | Slides down from the top of the screen, and back up on closing |
+| Lock screen | Follows the finger upwards; released past a third of the way it leaves, otherwise it settles back |
+| Dismissing a notification | The card leaves to the side it was swiped to |
+| Closing an app in multitasking | The card leaves upwards |
+| Toggle | The thumb settles with a slight overshoot |
+
+## Token values
+
+These are the values in the prototype. They are provisional until tuned by eye on a real device.
+
+| Token | Value | Used by |
+|---|---|---|
+| Tilt | 120 ms | Pressing any component |
+| Flip | 280 ms | A Tile's content changing; a card leaving |
+| Panel | 280 ms | The action center; the lock screen settling |
+| Turnstile | 320 ms | A screen turning; each Tile arriving |
+| Shrink | 320 ms | Entering and leaving multitasking |
+| Feather step | 40 ms | The delay between one item and the next |
+| Hold | 450 ms | How long a press lasts before it becomes a hold |
+| Turnstile angle | 70° | How far a screen or Tile turns |
+| Arrival distance | 72 | How far a card travels when it arrives |
+| Standard easing | 0.2, 0.8, 0.2, 1 | Almost everything |
+| Settle easing | 0.34, 1.56, 0.64, 1 | Movements that overshoot and settle |
+
+The prototype uses easing curves. Spring physics, which the rhythm of Brise calls for, comes with the Compose implementation.
+
+## Open
+
+- Tuning every value above by eye.
+- How the Pivot title shrinks as content scrolls.

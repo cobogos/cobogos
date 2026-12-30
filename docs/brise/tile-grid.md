@@ -1,0 +1,112 @@
+# Tile Grid
+
+The Tile Grid is built from one basic unit, the Small tile. Every other Tile Size is a multiple of it.
+
+## Tile Sizes
+
+| Tile Size | Units | Holds |
+|---|---|---|
+| Small | 1 × 1 | An icon, or a single piece of live data (a timer, a count). Always a shortcut: it never has Tile Actions. |
+| Medium | 2 × 2 | Icon, count, and two lines of text |
+| Wide | 4 × 2 | Image with text and actions; the size of the media tile |
+| Large | 4 × 4 | A list, a large image, long text |
+
+All four sizes are part of the first version.
+
+## Tile Templates
+
+The system draws every Tile in one of eight Tile Templates. This set is the contract of the public tile API: an app picks a template and fills its fields. Templates are only ever added, never removed.
+
+| Tile Template | Shows | Small | Medium | Wide | Large | Tile Actions | Example |
+|---|---|---|---|---|---|---|---|
+| Icon | The app's icon and name | Icon only | Yes | Yes | Yes | None | Any app with no live content; what a static Tile uses |
+| Count | Icon and a count | Yes | Yes | Yes | No | None | Phone, with missed calls |
+| Text | Lines of text, name, and count | No | 2 lines | 3 lines | 5 lines | None | Messages, mail |
+| Value | One large value and a short label | Yes | Yes | Yes | No | Up to 1, from Medium up | Timer, temperature, battery |
+| Image | An image across the whole Tile, with the name over it | Yes | Yes | Yes | Yes | None | Photos, a contact |
+| Media | Artwork, track, artist | No | Artwork across the Tile and 1 action | Artwork, text, 3 actions | Large artwork, text, 3 actions | Up to 3 | Music, podcasts |
+| Progress | Label, current step, and a bar | No | Yes | Yes | No | Up to 2: the main action of the current step and a secondary one | A delivery, a ride, a workout in progress |
+| List | Several rows of title and detail | No | No | 2 rows | 4 or 5 rows | None | The day's agenda, the week's forecast |
+
+An app may change template as its state changes: a workout app shows Text before the session, Progress during it, and Value for the rest timer.
+
+A Tile Action is declared by the app as a short label or an icon, and drawn by the system in the fixed position of the template, as a target of at least 44 × 44. Tapping anywhere else on the Tile opens the app.
+
+### Derived Tiles
+
+| Source | Tile Template |
+|---|---|
+| Ordinary notifications | Count or Text, by Tile Size |
+| Media session | Media |
+| Live progress | Progress |
+| None of these | Icon |
+
+A Derived Tile takes its Tile Actions from the buttons the notification or media session already carries.
+
+### At Grid Density six
+
+At six units a Small tile is about 47 dp across, too small for a value in any role of the type scale.
+
+- A Small tile shows an icon, or an icon with a count. The Value template is not available on it; whoever wants the value makes the Tile Medium.
+- Every line limit above drops by one: Medium shows 1 line of text, Wide 2, Large 4.
+- Tile Actions drop by one as well: a Wide media Tile shows two actions instead of three.
+
+A smaller type size for this one case was rejected, because it would be a size outside the type scale.
+
+## Grid Density
+
+The width of the grid is a user preference with two closed values.
+
+| Grid Density | Units across | For |
+|---|---|---|
+| Four (factory default) | 4 | Legible live text on Medium tiles |
+| Six | 6 | More tiles per screen, with less text on each |
+
+Changing the Grid Density reorganizes the user's layout.
+
+## Tile Opacity
+
+How much of the wallpaper shows through the Tiles is a user preference set with a slider, as it was in Windows 10 Mobile. The factory value is 85%.
+
+This is the one preference that is not a closed set of values. The others (Corner Style, Accent, Grid Density, Motion Level) are closed so that no choice can be ugly or illegible; here the freedom of the original was preferred.
+
+The cost is legibility: the lower the value, the more a bright or busy wallpaper competes with a Tile's text. The slider's lowest allowed value, and whether the system darkens the wallpaper behind the grid at low values, are settled when wallpapers are real images.
+
+## Arrangement
+
+- The grid scrolls vertically. It has no pages.
+- Tiles move up by themselves to close gaps, so the grid always reads as a mosaic.
+- Tile folders are not part of the first version.
+
+## Arranging and configuring by hand
+
+Holding a Tile and dragging it are core to the system, not an extra. They are how the Tile Grid becomes the user's own, and they are built with the Tile Grid from its first version.
+
+### Holding a Tile
+
+Holding a Tile picks it up: it lifts slightly and gains an outline, and the other Tiles step back.
+
+| Where | Control |
+|---|---|
+| Top corner of the Tile | Unpin |
+| Bottom corner of the Tile | Change Tile Size: each tap moves to the next size the Tile's content accepts |
+| Command Bar, at the bottom of the screen | Color, icon, static, and hide content |
+
+Moving needs no control: the Tile is dragged, the other Tiles make room as it passes, and they close the gap it left.
+
+The two actions used most sit on the Tile, where the finger already is, and the rest sit in the Command Bar, which is where Brise puts actions. The Command Bar is only there while a Tile is held. A floating menu beside the Tile was rejected because it covers the neighboring Tiles, which are where the Tile would be dropped; controls all around the Tile were rejected because they cover its content and do not fit a Small tile.
+
+### Arrangement mode
+
+After a Tile is held, the Tile Grid stays in arrangement mode until the user leaves it, so the whole screen can be arranged in one pass.
+
+- Tapping another Tile moves the selection to it, with no need to hold again.
+- Dragging any Tile moves it.
+- Tapping outside the Tiles, or the back action, ends arrangement mode.
+
+## Per-tile controls
+
+- Its Tile Size.
+- Its color and its icon (see [Color](./color.md) and [Icons](./icons.md)).
+- Any Tile can be locked to static, which turns it into a plain shortcut.
+- A Tile showing derived notification text has a control to hide that content, and respects notifications marked sensitive.

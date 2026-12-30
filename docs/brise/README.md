@@ -1,0 +1,41 @@
+# Brise
+
+Brise is the design language of CobogOS. It descends from Windows Phone 8.1 and Windows 10 Mobile and is modernized; it reuses none of their assets, typefaces, or names.
+
+Every value here is a Brise Token: defined once, in [`brise/tokens/`](../../brise/tokens/README.md), and generated for each technology that consumes it (ADR-0007, ADR-0009). A color, radius, or type size that is not a token is an error.
+
+Brise can be tried in the [prototype](../../prototype/README.md), where every chapter below is built and the user preferences are the real ones.
+
+## What carries the identity
+
+With rounded corners as the factory default, Brise's identity rests on four things, and none of them is optional:
+
+- large, light typography as the primary element;
+- flat color, with no shadows and no gradients;
+- the Tile Grid and its closed set of Tile Sizes;
+- motion.
+
+## Little text
+
+A screen is understood at a glance. Labels are one or two words. Long explanatory text is an exception that needs a justification. Large type is used for hierarchy, never as a reason to put more words on screen.
+
+## Reference language
+
+Mock-ups and the Brise prototype are written in English. Layouts must also hold in pt-BR and in longer languages.
+
+## Chapters
+
+| Chapter | Status |
+|---|---|
+| [Shape](./shape.md) | Decided |
+| [Typography](./typography.md) | Decided |
+| [Color](./color.md) | Decided, except the gray steps and the semantic values |
+| [Tile Grid](./tile-grid.md) | Decided |
+| [Navigation](./navigation.md) | Decided |
+| [Status bar, action center, and notifications](./status-and-actions.md) | Decided and built in the prototype; notification actions open |
+| [Lock screen](./lock-screen.md) | Decided and built in the prototype; unlocking with a PIN and what it shows open |
+| [Motion](./motion.md) | Decided; values provisional until tuned by eye |
+| [Icons](./icons.md) | Decided, except the base set |
+| [Sound](./sound.md) | Decided, except the sounds themselves |
+| [Components](./components.md) | As built in the prototype |
+| [Explorations](./explorations.md) | The comparisons behind each decision, and what changed while the prototype was built |

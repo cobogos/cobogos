@@ -1,0 +1,52 @@
+# Status bar, action center, and notifications
+
+These three sit over every other surface of the system.
+
+## Status bar
+
+Discreet, as in Windows Phone. The clock is always visible, at the right. Signal, Wi-Fi, and battery sit at the left.
+
+Swiping down from the status bar, or tapping it, opens the action center. Swiping up on the action center, the back action, or the home action closes it.
+
+The status bar has no background of its own: it sits over whatever is on screen, so the wallpaper of Home runs behind it.
+
+## Action center
+
+One screen, opened by one swipe, as in Windows Phone 8.1 and Windows 10 Mobile. It is not split into two stages as in current Android.
+
+- A row of four quick controls at the top, which expands to show all of them.
+- The notifications below.
+- "Clear all" in the Command Bar at the bottom, where Brise puts actions.
+
+A quick control is a Small tile: on, it takes the Accent; off, it is neutral. The action center therefore uses the same component as the Tile Grid, not a new one.
+
+Putting the quick controls at the bottom, near the thumb, was considered and not chosen: the row at the top is what people recognize.
+
+## Notifications
+
+- Each is a card with the app's icon and name, a title, and one line of text.
+- Cards are grouped by app.
+- Swiping a card sideways dismisses it.
+- Tapping a card opens the app.
+- With nothing to show, the list is one line of text.
+
+Notifications and Tiles are two views of the same thing. A Derived Tile takes its count from the app's notifications: dismissing one lowers the count on the Tile, and with none left the Tile falls back to the Icon template.
+
+### Quick controls
+
+| Position | Control |
+|---|---|
+| 1 | Wi-Fi |
+| 2 | Bluetooth |
+| 3 | Do not disturb |
+| 4 | Torch |
+| On expanding | Mobile data, airplane mode, rotation, location, battery saver, hotspot, dark or light theme |
+
+- The first four are the factory row.
+- The user changes the order by holding a control and dragging it, the same gesture as on the Tile Grid.
+- Below the controls sits a brightness slider, and at the end of the row a shortcut to Settings.
+
+## Open
+
+- How a notification's own actions (reply, mark as read) are shown.
+- What the status bar shows on the lock screen and inside a full-screen app.
