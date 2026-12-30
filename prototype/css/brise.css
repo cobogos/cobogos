@@ -209,6 +209,12 @@
 .task__label { display: flex; align-items: center; gap: var(--space-2); }
 .task__icon { width: var(--space-5); height: var(--space-5); border-radius: var(--radius-inner); background: var(--color-accent-fill); }
 .task__card { position: relative; width: var(--size-task-card-width); padding: 0; border: var(--border-hairline) solid var(--color-border); border-radius: var(--radius-surface); overflow: hidden; background: var(--color-background); color: var(--color-text-primary); font: inherit; text-align: left; cursor: pointer; touch-action: pan-x; transform-origin: top left; }
+.task__card, .task__label { transition: opacity var(--motion-duration-tilt) var(--motion-easing-standard), scale var(--motion-duration-tilt) var(--motion-easing-standard); }
+/* A held card stands out as a held Tile does, and its options take the Command Bar. */
+.multitask__row[data-holding] .task:not([data-selected]) > * { opacity: var(--tile-receded); }
+.task[data-selected] .task__card { scale: var(--tile-lift); transform-origin: top center; outline: var(--border-width) solid var(--color-text-primary); outline-offset: var(--border-width); }
+.multitask:has(#task-commands:not([hidden])) .command-bar:not(#task-commands) { display: none; }
+.command-bar[hidden] { display: none; }
 .task__card:focus-visible { outline: var(--border-width) solid var(--color-text-primary); outline-offset: var(--border-width); }
 .task__thumb { position: absolute; top: 0; left: 0; transform-origin: top left; pointer-events: none; }
 

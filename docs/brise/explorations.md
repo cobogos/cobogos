@@ -168,6 +168,16 @@ The action center with the same notifications, in both themes, showing their act
 | On hold | Holding a card selects it, and its actions take the Command Bar | Rejected: nothing on screen says the actions exist |
 | Expanding | An arrow on each card shows them; the first card arrives expanded | Chosen: they can be found by looking, and the list stays compact |
 
+## A held multitasking card
+
+Multitasking with one card held, in both themes, showing its options in three places.
+
+| Option | What it is | Outcome |
+|---|---|---|
+| In the Command Bar | The options replace "Close all" while the card is held | Chosen: the card stays visible, the options sit within reach of the thumb, and it is how a held Tile works |
+| On the card | Buttons over the darkened card | Rejected: they hide the app being chosen |
+| A menu | A floating list over the card | Rejected: it covers part of the card and adds a component |
+
 ## App List
 
 The same apps in three drawings.

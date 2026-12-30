@@ -14,9 +14,12 @@ window.brise = (() => {
   const apps = [...document.querySelectorAll(".app")];
   const byId = Object.fromEntries(apps.map((app) => [app.dataset.app, app]));
   const backHandlers = [];
+  const taskCommands = document.querySelector("#task-commands");
 
   // Recent apps, oldest first. Home is never one of them.
   let recents = ["notes", "music", "messages", "sample"];
+  // The app whose card is held, with its options in the Command Bar.
+  let held = null;
   // What is on screen: "home", "overview", or an app id.
   let foreground = "home";
 
@@ -40,6 +43,7 @@ window.brise = (() => {
   }
 
   function show(id) {
+    hold(null);
     home.hidden = id !== "home";
     for (const app of apps) app.hidden = app.dataset.app !== id;
     overview.hidden = id !== "overview";
@@ -121,7 +125,7 @@ window.brise = (() => {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "task__card brise";
-    card.setAttribute("aria-label", `Open ${surface.dataset.name}. Swipe up, or press Delete, to close it.`);
+    card.setAttribute("aria-label", `Open ${surface.dataset.name}. Hold, or press Space, for its options. Swipe up, or press Delete, to close it.`);
     card.style.height = `${area.height * scale}px`;
 
     const thumb = surface.cloneNode(true);
@@ -136,20 +140,70 @@ window.brise = (() => {
     thumb.style.transform = `scale(${scale})`;
     card.append(thumb);
 
-    card.addEventListener("click", () => { if (!card.dataset.dragged) select(id); });
-    card.addEventListener("keydown", (event) => { if (event.key === "Delete") close(id); });
+    card.addEventListener("click", () => {
+      if (card.dataset.dragged) return;
+      if (card.dataset.justHeld) { delete card.dataset.justHeld; return; }   // the end of the hold, not a tap
+      // As on the Tile Grid: with one held, a tap on another holds that one instead.
+      if (held) hold(id); else select(id);
+    });
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Delete") close(id);
+      if (event.key === " ") { event.preventDefault(); if (!event.repeat) hold(held === id ? null : id); }
+    });
+    card.addEventListener("keyup", (event) => { if (event.key === " ") event.preventDefault(); });
     swipeUpToClose(card, id);
+    holdForOptions(card, id);
 
     task.append(label, card);
     return task;
   }
+
+  // ---- a held card and its options
+
+  function hold(id) {
+    held = id;
+    row.toggleAttribute("data-holding", Boolean(id));
+    for (const task of row.querySelectorAll(".task")) task.toggleAttribute("data-selected", task.dataset.app === id);
+    taskCommands.hidden = !id;
+    if (id) taskCommands.setAttribute("aria-label", `Options for ${byId[id].dataset.name}`);
+  }
+
+  function holdForOptions(card, id) {
+    let timer = null;
+    let start = null;
+    const cancel = () => { clearTimeout(timer); start = null; };
+    card.addEventListener("pointerdown", (event) => {
+      delete card.dataset.justHeld;
+      if (event.button !== 0) return;
+      start = { x: event.clientX, y: event.clientY };
+      clearTimeout(timer);
+      timer = setTimeout(() => { card.dataset.justHeld = ""; hold(id); }, duration("--motion-duration-hold"));
+    });
+    // Moving is a swipe, not a hold.
+    card.addEventListener("pointermove", (event) => { if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) cancel(); });
+    for (const type of ["pointerup", "pointercancel", "pointerleave"]) card.addEventListener(type, cancel);
+    card.addEventListener("contextmenu", (event) => event.preventDefault());   // the browser's own long press
+  }
+
+  // A tap outside the cards finishes, and so does Escape.
+  row.addEventListener("click", (event) => { if (!rowDragged && !event.target.closest(".task__card")) hold(null); });
+  overview.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !held) return;
+    const card = row.querySelector(".task[data-selected] .task__card");
+    hold(null);
+    card?.focus();
+  });
+  // App information and split screen have no screens in the prototype: choosing one only finishes.
+  taskCommands.addEventListener("click", (event) => { if (event.target.closest("[data-task-action]")) hold(null); });
 
   const isSideways = (dx, dy) => Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy);
 
   // A finger scrolls the row natively. A mouse does not, so dragging with it is done
   // here: the row follows the pointer and settles on the card nearest to the center.
   let drag = null;
+  let rowDragged = false;   // the click that ends a drag is not a tap outside the cards
   row.addEventListener("pointerdown", (event) => {
+    rowDragged = false;
     if (event.pointerType === "mouse" && event.button === 0) drag = { x: event.clientX, y: event.clientY, left: row.scrollLeft, moving: false };
   });
   row.addEventListener("pointermove", (event) => {
@@ -160,6 +214,7 @@ window.brise = (() => {
       if (row.querySelector(".task__card[data-dragged]")) { drag = null; return; }   // the card is being swiped up
       if (!isSideways(dx, dy)) return;
       drag.moving = true;
+      rowDragged = true;
       row.setPointerCapture(event.pointerId);     // the click that ends a drag no longer reaches the card
       row.style.scrollSnapType = "none";
     }
@@ -297,6 +352,7 @@ window.brise = (() => {
   }
 
   function close(id) {
+    if (held === id) hold(null);
     const task = row.querySelector(`.task[data-app="${id}"]`);
     recents = recents.filter((other) => other !== id);
     const finish = () => { task?.remove(); if (recents.length === 0) render(); };
@@ -314,6 +370,7 @@ window.brise = (() => {
 
   document.querySelector('[data-action="recents"]').addEventListener("click", () => (isOpen() ? leaveOverview() : openOverview()));
   document.querySelector('[data-action="back"]').addEventListener("click", () => {
+    if (held) { hold(null); return; }
     if (isOpen()) { leaveOverview(); return; }
     for (const handler of backHandlers) if (handler()) return;
     if (foreground !== "home") goHome();

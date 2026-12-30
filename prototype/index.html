@@ -205,6 +205,11 @@
           Close all
         </button>
       </div>
+      <!-- Takes the place of the bar above while a card is held. -->
+      <div class="command-bar" id="task-commands" role="group" hidden>
+        <button class="command-bar__action" type="button" data-task-action="info"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"/></svg>App info</button>
+        <button class="command-bar__action" type="button" data-task-action="split"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v7H4zM4 13h16v7H4z"/></svg>Split screen</button>
+      </div>
     </section>
     <div class="scrim" id="dialog-scrim" hidden>
       <section class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title">

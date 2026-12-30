@@ -107,6 +107,7 @@ Recent apps are a row of cards. One large card sits in the center with the edge 
 | See an app's options | Hold its card: app information, split screen. The same gesture as holding a Tile. |
 
 - Multitasking opens with the previous app in the center, not the current one. Entering it is almost always to switch, so opening it and tapping alternates between the last two apps.
+- While a card is held it stands out as a held Tile does, the others recede, and its options take the place of "Close all" in the Command Bar. Tapping another card holds that one instead. Tapping outside the cards or pressing back finishes, and "Close all" returns.
 - With no recent apps, the screen shows one line of text and nothing else.
 - The background is the system's own, with no wallpaper, so the cards hold the attention.
 - Opening multitasking shrinks the current screen into its card, and choosing a card grows it into the screen. This is the Shrink motion (see [Motion](./motion.md)).
