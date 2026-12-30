@@ -14,7 +14,7 @@ These three come first because they are quick to make and settle the look of eve
 |---|---|
 | Brand identity | Done at working level: mark, wordmark, lockups, avatars, covers, and the boot animation are in `brand/`. A designer's refinement is still to come. |
 | Brise prototype | Every surface is built and navigable, on the real token source. Closed by the maintainer on 2026-12-30, after using it on a phone. The motion values are accepted for the first version and keep being tuned. |
-| Website | Built, in its own repository beside this one (private): a single responsive page in English and Portuguese, light and dark, drawn with the Brise Tokens, with screens captured from the prototype in every Accent. Not yet online: the deploy waits for the maintainer. |
+| Website | Built, in its own repository beside this one (private): a single responsive page in English and Portuguese, light and dark, drawn with the Brise Tokens, with screens captured from the prototype in every Accent. Online at <https://cobogos.org> since 2026-12-30. |
 
 
 | Step | Delivers | Done when |

@@ -25,11 +25,13 @@ These need the maintainer's own hands or judgment. An agent prepares them and st
 
 ## Next, in order
 
-### 1. Put the website online
+### 1. Finish the website's addresses
 
-- It is hosted on Cloudflare Workers, as static files. `cobogos.org` is the official address, and `cobogos.dev` redirects to it. The maintainer owns both. The configuration and the steps are in the website repository's README.
-- The deploy itself waits for the maintainer's yes.
-- The prototype is served with it, at `cobogos.org/prototype/`, with no link to it from the site.
+The site is online at `cobogos.org`, on Cloudflare Workers. The prototype is served with it, at `cobogos.org/prototype/`, with no link to it from the site. What is left is done in the Cloudflare dashboard, with the steps in the website repository's README:
+
+- `cobogos.dev` and `www.cobogos.org` redirecting to `cobogos.org`;
+- plain HTTP redirecting to HTTPS;
+- mail for `contato@cobogos.org`, the address the contribution files give, which has no mail server yet.
 
 ### 2. Milestone 0.1, Foundation
 
