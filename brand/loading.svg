@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Loading">
+<style>
+  .m { fill: #B4491F; transform-box: fill-box; transform-origin: center; }
+  .temp { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wide { animation: turn 1.8s cubic-bezier(.4,0,.2,1) infinite; }
+    .sq   { animation: turn 1.8s cubic-bezier(.4,0,.2,1) .18s infinite; }
+    .arc  { animation: turn 1.8s cubic-bezier(.4,0,.2,1) .36s infinite; }
+  }
+  @keyframes turn {
+    0%, 55%, 100% { transform: scaleY(1); }
+    27% { transform: scaleY(0); }
+  }
+</style>
+  <g>
+    <rect class="m wide" width="96" height="44"/>
+    <rect class="m temp" x="52" width="44" height="44"/>
+    <rect class="m sq" y="52" width="44" height="44"/>
+    <path class="m arc" d="M52 52h44a44 44 0 0 1-44 44z"/>
+  </g>
+</svg>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CobogOS brand preview</title>
+<style>
+  body { margin: 0; background: #000; color: #EAE6DF; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 48px 24px 96px; }
+  h1 { font-weight: 300; font-size: 40px; margin: 0 0 8px; }
+  h2 { font-weight: 600; font-size: 18px; margin: 56px 0 4px; }
+  p { margin: 0 0 16px; color: #A9AEB6; }
+  .stage { background: #000; border: 1px solid #26282C; display: flex; align-items: center; justify-content: center; padding: 48px 24px; min-height: 160px; }
+  .stage.light { background: #EAE6DF; border-color: #EAE6DF; }
+  .row { display: flex; flex-wrap: wrap; gap: 16px; }
+  .row .stage { flex: 1 1 200px; }
+  button { font: inherit; color: #EAE6DF; background: transparent; border: 2px solid #8A9099; padding: 10px 20px; min-height: 44px; margin-top: 12px; cursor: pointer; }
+  button:hover { border-color: #EAE6DF; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <h1>brand preview</h1>
+  <p>Open this file in a browser to see the mark, its lockups, and its motion. With "reduce motion" on in the operating system, the animations show their final state.</p>
+
+  <h2>Intro</h2>
+  <p>The modules settle into the mark, then the wordmark arrives. For the website.</p>
+  <div class="stage"><img id="intro" src="intro.svg" alt="CobogOS" style="width: 520px"></div>
+  <button type="button" data-replay="intro">Replay</button>
+
+  <h2>Boot</h2>
+  <p>The mark assembles, then the name appears just below it. For the boot animation.</p>
+  <div class="stage"><img id="boot" src="boot.svg" alt="CobogOS" style="width: 200px"></div>
+  <button type="button" data-replay="boot">Replay</button>
+
+  <h2>Loading</h2>
+  <p>The modules turn over in a cascade, for as long as something loads.</p>
+  <div class="stage"><img src="loading.svg" alt="Loading" style="width: 72px"></div>
+
+  <h2>Lockups</h2>
+  <div class="row">
+    <div class="stage"><img src="lockup-on-dark.svg" alt="CobogOS" style="width: 320px"></div>
+    <div class="stage light"><img src="lockup-on-light.svg" alt="CobogOS" style="width: 320px"></div>
+  </div>
+
+  <div class="row" style="margin-top: 16px">
+    <div class="stage"><img src="lockup-stacked-on-dark.svg" alt="CobogOS" style="width: 180px"></div>
+    <div class="stage light"><img src="lockup-stacked-on-light.svg" alt="CobogOS" style="width: 180px"></div>
+  </div>
+
+  <h2>Avatars and icons</h2>
+  <div class="row">
+    <div class="stage"><img src="avatar.svg" alt="" style="width: 128px"></div>
+    <div class="stage"><img src="avatar-light.svg" alt="" style="width: 128px"></div>
+    <div class="stage"><img src="avatar-mono.svg" alt="" style="width: 128px"></div>
+    <div class="stage"><img src="favicon.svg" alt="" style="width: 32px"><img src="favicon.svg" alt="" style="width: 16px; margin-left: 24px"></div>
+  </div>
+
+  <h2>Covers</h2>
+  <div class="stage" style="padding: 0; margin-bottom: 16px"><img id="cover" src="cover-readme.svg" alt="CobogOS"></div>
+  <div class="stage" style="padding: 0"><img src="cover-github.png" alt="CobogOS"></div>
+</main>
+<script>
+  for (const b of document.querySelectorAll('[data-replay]')) {
+    b.addEventListener('click', () => {
+      const img = document.getElementById(b.dataset.replay);
+      img.src = img.src.split('?')[0] + '?r=' + Date.now();
+    });
+  }
+</script>
+</body>
+</html>
