@@ -273,7 +273,7 @@
 .action-center__header .icon-button { border-color: transparent; background: transparent; transition: transform var(--motion-duration-flip) var(--motion-easing-standard); }
 .action-center__header .icon-button[aria-expanded="true"] { transform: rotate(180deg); }
 .quick-controls { --grid-units: 4; --tile-opacity: 1; }
-.quick-controls .tile { align-items: center; justify-content: center; gap: var(--space-1); text-align: center; touch-action: none; }
+.quick-controls .tile { padding: var(--space-1); align-items: center; justify-content: center; gap: var(--space-1); text-align: center; touch-action: none; }
 /* A name too long for one line breaks into two, inside the tile. */
 .quick-controls .tile__name { max-width: 100%; white-space: normal; text-wrap: balance; }
 .quick-controls .tile[aria-pressed="false"] { --tile-fill: var(--color-surface-raised); color: var(--color-text-primary); }
