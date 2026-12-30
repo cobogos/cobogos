@@ -26,7 +26,7 @@ Nothing here blocks the specification. Each item is assigned to the [roadmap](./
 | The Android boot animation rendered as frames from the boot sequence | 0.5 System image |
 | How the platform's recents service works in the current LineageOS branch, to size Home providing multitasking | 0.1 Foundation |
 | The options shown when a card is held in multitasking | Brise prototype, before it is closed |
-| How a notification's own actions (reply, mark as read) are shown | Brise prototype, before it is closed |
+| Where a reply to a notification is written: on the card itself, or in the app | Brise prototype, before it is closed |
 | On the lock screen: the PIN and biometric step, whether notification content shows, who supplies the detail line, and media controls | 0.6 SystemUI |
 | The Settings categories other than Personalization | 0.7 Settings |
 | What the Shelf shows before a search, beyond recent apps | 0.3 Home |

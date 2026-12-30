@@ -44,7 +44,7 @@ Reduced is also selected automatically when Android's accessibility setting to r
 |---|---|
 | Action center | Slides down from the top of the screen, and back up on closing |
 | Lock screen | Follows the finger upwards; released past a third of the way it leaves, otherwise it settles back |
-| Dismissing a notification | The card leaves to the side it was swiped to |
+| Dismissing a notification | The card, or the whole group of an app, leaves to the side it was swiped to |
 | Closing an app in multitasking | The card leaves upwards |
 | Toggle | The thumb settles with a slight overshoot |
 

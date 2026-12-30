@@ -26,7 +26,9 @@ Putting the quick controls at the bottom, near the thumb, was considered and not
 
 - Each is a card with the app's icon and name, a title, and one line of text.
 - Cards are grouped by app.
-- Swiping a card sideways dismisses it.
+- Swiping a card sideways dismisses it. Swiping an app's heading sideways dismisses all of that app's notifications.
+- A card whose notification has actions (reply, mark as read) carries an arrow at its right that shows or hides them, as a row of buttons below the text. When the action center opens, the first card with actions is already expanded, so it is plain that cards have them.
+- Marking as read dismisses the notification.
 - Tapping a card opens the app.
 - With nothing to show, the list is one line of text.
 
@@ -48,5 +50,5 @@ Notifications and Tiles are two views of the same thing. A Derived Tile takes it
 
 ## Open
 
-- How a notification's own actions (reply, mark as read) are shown.
+- Where a reply is written: on the card itself, or in the app.
 - What the status bar shows on the lock screen and inside a full-screen app.

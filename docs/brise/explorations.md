@@ -158,6 +158,16 @@ The same six actions in three places, with the messages tile held.
 | A menu beside the Tile | A floating list of all six | Rejected: it covers the neighboring Tiles, where the Tile would be dropped, and puts six lines of text on screen |
 | Everything around the Tile | Six controls on the Tile's edges | Rejected: they cover the Tile's content, and six do not fit a Small tile |
 
+## A notification's actions
+
+The action center with the same notifications, in both themes, showing their actions in three ways.
+
+| Option | What it is | Outcome |
+|---|---|---|
+| Always visible | A row of buttons on every card | Rejected: only two whole cards fit on screen, and the same labels repeat down the list |
+| On hold | Holding a card selects it, and its actions take the Command Bar | Rejected: nothing on screen says the actions exist |
+| Expanding | An arrow on each card shows them; the first card arrives expanded | Chosen: they can be found by looking, and the list stays compact |
+
 ## App List
 
 The same apps in three drawings.

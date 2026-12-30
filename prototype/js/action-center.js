@@ -38,13 +38,16 @@
   let expanded = false;
   let selected = null;
   let notifications = [
-    { id: 1, app: "messages", appName: "Messages", icon: "message", title: "Ana", text: "Be there in ten minutes" },
-    { id: 2, app: "messages", appName: "Messages", icon: "message", title: "Bruno", text: "Did you see the new build?" },
-    { id: 3, app: "messages", appName: "Messages", icon: "message", title: "Carla", text: "2 new messages" },
-    { id: 4, app: "phone", appName: "Phone", icon: "phone", title: "Missed call", text: "Marina, 14:02" },
-    { id: 5, app: "phone", appName: "Phone", icon: "phone", title: "Missed call", text: "Unknown number, 11:40" },
+    { id: 1, app: "messages", appName: "Messages", icon: "message", title: "Ana", text: "Be there in ten minutes", actions: ["Reply", "Mark as read"] },
+    { id: 2, app: "messages", appName: "Messages", icon: "message", title: "Bruno", text: "Did you see the new build?", actions: ["Reply", "Mark as read"] },
+    { id: 3, app: "messages", appName: "Messages", icon: "message", title: "Carla", text: "2 new messages", actions: ["Reply", "Mark as read"] },
+    { id: 4, app: "phone", appName: "Phone", icon: "phone", title: "Missed call", text: "Marina, 14:02", actions: ["Call back", "Message"] },
+    { id: 5, app: "phone", appName: "Phone", icon: "phone", title: "Missed call", text: "Unknown number, 11:40", actions: ["Call back", "Message"] },
     { id: 6, app: "calendar", appName: "Calendar", icon: "calendar", title: "Design review", text: "In 30 minutes" },
   ];
+
+  // The cards whose actions are showing.
+  let expandedCards = new Set();
 
   function load() {
     try {
@@ -82,6 +85,8 @@
     if (isOpen()) return;
     panel.hidden = false;
     bar.setAttribute("aria-expanded", "true");
+    // The first card with actions arrives expanded, which shows that cards have them.
+    expandedCards = new Set(notifications.filter((item) => item.actions).slice(0, 1).map((item) => item.id));
     renderControls();
     renderNotifications();
     animate("action-center--arriving");
@@ -107,7 +112,7 @@
     if (isOpen() && moved <= 0) close(); else open();
   });
   let panelY = null;
-  panel.addEventListener("pointerdown", (event) => { if (!event.target.closest("button, input")) panelY = event.clientY; });
+  panel.addEventListener("pointerdown", (event) => { if (!event.target.closest("button, input, .notification")) panelY = event.clientY; });
   panel.addEventListener("pointerup", (event) => { if (panelY !== null && event.clientY - panelY < -60) close(); panelY = null; });
   bar.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (isOpen()) close(); else open(); } });
 
@@ -209,11 +214,51 @@
     screen.style.filter = event.target.value === "100" ? "" : `brightness(${event.target.value}%)`;
   });
 
-  // ---- notifications: cards grouped by app; swipe sideways to dismiss, tap to open
+  // ---- notifications: cards grouped by app. Tap a card to open its app, swipe it
+  // sideways to dismiss it, or swipe the app's heading to dismiss all of that app's.
 
   // A Derived Tile takes its count from the app's notifications.
   function syncTiles() {
     for (const app of ["messages", "phone"]) setCount(app, notifications.filter((item) => item.app === app).length);
+  }
+
+  const CHEVRON = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+
+  function button(className, label) {
+    const node = document.createElement("button");
+    node.type = "button";
+    node.className = className;
+    if (label) node.textContent = label;
+    return node;
+  }
+
+  function cardFor(item) {
+    const card = document.createElement("div");
+    card.className = "notification";
+    card.dataset.id = item.id;
+    const head = document.createElement("div");
+    head.className = "notification__head";
+    const body = button("notification__body");
+    body.setAttribute("aria-label", `${item.appName}: ${item.title}, ${item.text}. Swipe sideways, or press Delete, to dismiss.`);
+    body.innerHTML = '<span class="type-title"></span><span class="type-caption text-secondary"></span>';
+    body.children[0].textContent = item.title;
+    body.children[1].textContent = item.text;
+    head.append(body);
+    card.append(head);
+    if (item.actions) {
+      const open = expandedCards.has(item.id);
+      const toggleActions = button("icon-button notification__expand");
+      toggleActions.innerHTML = CHEVRON;
+      toggleActions.setAttribute("aria-label", `Actions for ${item.title}`);
+      toggleActions.setAttribute("aria-expanded", String(open));
+      const actions = document.createElement("div");
+      actions.className = "notification__actions";
+      actions.hidden = !open;
+      actions.append(...item.actions.map((label) => button("notification__action", label)));
+      head.append(toggleActions);
+      card.append(actions);
+    }
+    return card;
   }
 
   function renderNotifications() {
@@ -224,74 +269,91 @@
       empty.textContent = "No notifications";
       list.append(empty);
     }
-    let group = "";
+    let group = null;
     for (const item of notifications) {
-      if (item.app !== group) {
-        group = item.app;
+      if (item.app !== group?.dataset.app) {
+        group = document.createElement("section");
+        group.className = "notifications__app";
+        group.dataset.app = item.app;
         const heading = document.createElement("p");
         heading.className = "notifications__group type-overline";
+        heading.tabIndex = 0;
+        heading.setAttribute("aria-label", `${item.appName}. Swipe sideways, or press Delete, to dismiss all of its notifications.`);
         heading.innerHTML = icon(item.icon, "");
         heading.append(item.appName);
-        list.append(heading);
+        group.append(heading);
+        list.append(group);
       }
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "notification";
-      card.dataset.id = item.id;
-      card.setAttribute("aria-label", `${item.appName}: ${item.title}, ${item.text}. Swipe sideways, or press Delete, to dismiss.`);
-      card.innerHTML = '<span class="type-title"></span><span class="type-caption text-secondary"></span>';
-      card.children[0].textContent = item.title;
-      card.children[1].textContent = item.text;
-      list.append(card);
+      group.append(cardFor(item));
     }
     document.querySelector("#clear-notifications").disabled = notifications.length === 0;
   }
 
-  function dismiss(id, direction = 1) {
-    const card = list.querySelector(`.notification[data-id="${id}"]`);
-    notifications = notifications.filter((item) => item.id !== id);
+  // Removes the notifications a card, or a whole app's group, stands for.
+  function dismiss(node, direction = 1) {
+    const { id, app } = node.dataset;
+    notifications = notifications.filter((item) => (app ? item.app !== app : item.id !== Number(id)));
     syncTiles();
     const finish = () => renderNotifications();
-    if (card && motionAllowed()) {
-      card.animate([{ opacity: 1 }, { transform: `translateX(${direction * 100}%)`, opacity: 0 }],
-        { duration: duration("--motion-duration-flip"), easing: window.brise.token("--motion-easing-standard") }).finished.then(finish, finish);
+    if (motionAllowed()) {
+      const from = node.style.transform || "none";
+      node.animate([{ transform: from, opacity: 1 }, { transform: `translateX(${direction * 100}%)`, opacity: 0 }],
+        { duration: duration("--motion-duration-flip"), easing: window.brise.token("--motion-easing-standard"), fill: "forwards" }).finished.then(finish, finish);
     } else finish();
   }
 
+  // What a swipe or the Delete key acts on: the card, or the group when it starts on the heading.
+  const dismissable = (target) => target.closest(".notification") || target.closest(".notifications__group")?.parentNode;
+
   let swipe = null;
   list.addEventListener("pointerdown", (event) => {
-    const card = event.target.closest(".notification");
-    if (card) swipe = { card, id: Number(card.dataset.id), x: event.clientX, moved: false };
+    const node = dismissable(event.target);
+    if (node) swipe = { node, x: event.clientX, moved: false };
   });
   list.addEventListener("pointermove", (event) => {
     if (!swipe) return;
     const dx = event.clientX - swipe.x;
-    if (Math.abs(dx) > 8) { swipe.moved = true; swipe.card.setPointerCapture(event.pointerId); }
-    if (swipe.moved) swipe.card.style.transform = `translateX(${dx}px)`;
+    if (!swipe.moved && Math.abs(dx) > 8) { swipe.moved = true; swipe.node.setPointerCapture(event.pointerId); }
+    if (swipe.moved) swipe.node.style.transform = `translateX(${dx}px)`;
   });
   const endSwipe = (event) => {
     if (!swipe) return;
-    const { card, id, x, moved } = swipe;
+    const { node, x, moved } = swipe;
     const dx = event.clientX - x;
     swipe = null;
     if (!moved) return;
-    card.dataset.swiped = "1";
-    setTimeout(() => delete card.dataset.swiped, 0);
-    if (Math.abs(dx) > 90) dismiss(id, Math.sign(dx)); else card.style.transform = "";
+    list.dataset.swiped = "1";
+    setTimeout(() => delete list.dataset.swiped, 0);
+    if (event.type === "pointerup" && Math.abs(dx) > 90) dismiss(node, Math.sign(dx)); else node.style.transform = "";
   };
   list.addEventListener("pointerup", endSwipe);
   list.addEventListener("pointercancel", endSwipe);
   list.addEventListener("click", async (event) => {
     const card = event.target.closest(".notification");
-    if (!card || card.dataset.swiped) return;
+    if (!card || list.dataset.swiped) return;
     const item = notifications.find((candidate) => candidate.id === Number(card.dataset.id));
     if (!item) return;
+    const expandButton = event.target.closest(".notification__expand");
+    if (expandButton) {
+      const open = !expandedCards.has(item.id);
+      if (open) expandedCards.add(item.id); else expandedCards.delete(item.id);
+      expandButton.setAttribute("aria-expanded", String(open));
+      card.querySelector(".notification__actions").hidden = !open;
+      return;
+    }
+    const action = event.target.closest(".notification__action");
+    if (action) {
+      // Reply, Call back, and Message do nothing yet: where a reply is written is still open.
+      if (action.textContent === "Mark as read") dismiss(card);
+      return;
+    }
+    if (!event.target.closest(".notification__body")) return;
     await close();
     if (hasApp(item.app)) openApp(item.app);
   });
   list.addEventListener("keydown", (event) => {
-    const card = event.target.closest(".notification");
-    if (card && event.key === "Delete") dismiss(Number(card.dataset.id));
+    const node = event.key === "Delete" && dismissable(event.target);
+    if (node) dismiss(node);
   });
   document.querySelector("#clear-notifications").addEventListener("click", () => {
     notifications = [];

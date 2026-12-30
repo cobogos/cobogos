@@ -47,7 +47,7 @@ The tests fail if the generated file is out of date, if a token breaks the forma
 | Sample: type, list, tiles, toggle, dialog | Built, as the first slice |
 | System navigation: back, home, and multitasking buttons, or a gesture handle | Built |
 | Status bar: signal, Wi-Fi, battery, and the clock | Built |
-| Action center: quick controls that expand and reorder by holding and dragging, brightness, notifications grouped by app, clear all | Built. The shortcut to Settings is to come with Settings. |
+| Action center: quick controls that expand and reorder by holding and dragging, brightness, notifications grouped by app, dismissed one by one or a whole app at a time, their actions behind an arrow, clear all | Built. Reply, Call back, and Message do nothing yet. The shortcut to Settings is to come with Settings. |
 | Notifications tied to the Tiles: dismissing one lowers the Tile's count | Built |
 | Lock screen: time, date, next event, and a count per app; swipe up to unlock | Built. "Lock the phone" in the panel shows it. |
 | Home: the Tile Grid, with the eight Tile Templates in the four Tile Sizes, both Grid Densities, full-screen wallpaper, live content (a timer counting, text turning over with Flip, media and workout actions), and arrangement by holding and dragging | Built |
