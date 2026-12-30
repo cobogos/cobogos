@@ -48,6 +48,8 @@
 
   // The cards whose actions are showing.
   let expandedCards = new Set();
+  // The reply being written, if any: which notification it answers, and its text so far.
+  let reply = null;
 
   function load() {
     try {
@@ -95,12 +97,13 @@
   async function close() {
     if (!isOpen()) return false;
     selected = null;
+    reply = null;
     await animate("action-center--leaving");
     panel.hidden = true;
     bar.setAttribute("aria-expanded", "false");
     return true;
   }
-  onBack(() => { if (!isOpen()) return false; close(); return true; });
+  onBack(() => { if (!isOpen()) return false; if (reply) cancelReply(); else close(); return true; });
   document.querySelector('[data-action="recents"]').addEventListener("click", () => { if (isOpen()) { panel.hidden = true; bar.setAttribute("aria-expanded", "false"); } }, true);
 
   // A tap opens or closes it; so does a swipe down from the bar, or a swipe up on the panel.
@@ -232,6 +235,45 @@
     return node;
   }
 
+  const SEND = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg>';
+
+  function replyField(item) {
+    const field = document.createElement("input");
+    field.type = "text";
+    field.className = "field notification__reply";
+    field.placeholder = "Reply";
+    field.setAttribute("aria-label", `Reply to ${item.title}`);
+    field.value = reply.text;
+    const send = button("notification__send");
+    send.innerHTML = SEND;
+    send.setAttribute("aria-label", "Send");
+    send.disabled = !reply.text.trim();
+    field.addEventListener("input", () => { reply.text = field.value; send.disabled = !reply.text.trim(); });
+    return [field, send];
+  }
+
+  function startReply(id) {
+    reply = { id, text: "" };
+    renderNotifications();
+    const card = list.querySelector(`.notification[data-id="${id}"]`);
+    card.querySelector(".notification__reply").focus({ preventScroll: true });
+    card.scrollIntoView({ block: "center", behavior: motionAllowed() ? "smooth" : "auto" });
+  }
+
+  function cancelReply() {
+    const { id } = reply;
+    reply = null;
+    renderNotifications();
+    list.querySelector(`.notification[data-id="${id}"] .notification__action`)?.focus({ preventScroll: true });
+  }
+
+  // The prototype has nowhere to send a reply to: sending answers the notification, which leaves.
+  function sendReply(card) {
+    if (!reply?.text.trim()) return;
+    reply = null;
+    dismiss(card);
+  }
+
   function cardFor(item) {
     const card = document.createElement("div");
     card.className = "notification";
@@ -254,7 +296,8 @@
       const actions = document.createElement("div");
       actions.className = "notification__actions";
       actions.hidden = !open;
-      actions.append(...item.actions.map((label) => button("notification__action", label)));
+      if (reply?.id === item.id) actions.append(...replyField(item));
+      else actions.append(...item.actions.map((label) => button("notification__action", label)));
       head.append(toggleActions);
       card.append(actions);
     }
@@ -292,6 +335,7 @@
   // Removes the notifications a card, or a whole app's group, stands for.
   function dismiss(node, direction = 1) {
     const { id, app } = node.dataset;
+    if (reply && (app ? notifications.some((item) => item.id === reply.id && item.app === app) : reply.id === Number(id))) reply = null;
     notifications = notifications.filter((item) => (app ? item.app !== app : item.id !== Number(id)));
     syncTiles();
     const finish = () => renderNotifications();
@@ -307,7 +351,7 @@
 
   let swipe = null;
   list.addEventListener("pointerdown", (event) => {
-    const node = dismissable(event.target);
+    const node = !event.target.closest("input") && dismissable(event.target);
     if (node) swipe = { node, x: event.clientX, moved: false };
   });
   list.addEventListener("pointermove", (event) => {
@@ -343,20 +387,28 @@
     }
     const action = event.target.closest(".notification__action");
     if (action) {
-      // Reply, Call back, and Message do nothing yet: where a reply is written is still open.
+      // Call back and Message do nothing in the prototype.
+      if (action.textContent === "Reply") startReply(item.id);
       if (action.textContent === "Mark as read") dismiss(card);
       return;
     }
+    if (event.target.closest(".notification__send")) { sendReply(card); return; }
     if (!event.target.closest(".notification__body")) return;
     await close();
     if (hasApp(item.app)) openApp(item.app);
   });
   list.addEventListener("keydown", (event) => {
+    if (event.target.closest(".notification__reply")) {
+      if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); sendReply(event.target.closest(".notification")); }
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); cancelReply(); }
+      return;
+    }
     const node = event.key === "Delete" && dismissable(event.target);
     if (node) dismiss(node);
   });
   document.querySelector("#clear-notifications").addEventListener("click", () => {
     notifications = [];
+    reply = null;
     syncTiles();
     renderNotifications();
   });

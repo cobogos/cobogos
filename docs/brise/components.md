@@ -74,7 +74,7 @@ A Small tile holding an icon and a one-word label. On: the Accent. Off: the rais
 
 A card with the Surface radius on the surface color: a title in the Title role and one line in the Caption role. Cards of one app sit under a heading 44 tall with the app's icon and name in the Overline role.
 
-A card with actions has a 44 × 44 arrow at its right, with a 24 icon in the secondary color, which turns over when the card is expanded. The actions are a row of buttons below the text: 44 tall, Control radius, on the raised surface color, label in the Caption role.
+A card with actions has a 44 × 44 arrow at its right, with a 24 icon in the secondary color, which turns over when the card is expanded. The actions are a row of buttons below the text: 44 tall, Control radius, on the raised surface color, label in the Caption role. A reply replaces them with a Field and a 44 × 44 send button in the Accent, neutral until something is written.
 
 ## App row
 
