@@ -31,7 +31,6 @@ These need the maintainer's own hands or judgment. An agent prepares them and st
 The prototype is built but not closed. What is left is listed in [decisions.md](./decisions.md) under "Brise prototype, before it is closed":
 
 - the options shown when a card is held in multitasking;
-- what a notification shows once a reply to it is sent;
 - the motion values, once the maintainer has watched them.
 
 Each is a decision for the maintainer. Put the options and a recommendation, and show them: the maintainer decides best by seeing things side by side.
