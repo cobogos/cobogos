@@ -43,6 +43,7 @@ Reduced is also selected automatically when Android's accessibility setting to r
 | Where | What moves |
 |---|---|
 | Action center | Slides down from the top of the screen, and back up on closing |
+| The Pivot title | Shrinks with the scroll, following the finger, until it reaches the Pivot size, while the icons of the sections fade; all of it returns only when the content is back at its top. Reduced: it changes at once |
 | Starting the phone | The mark loads and assembles itself, the name rises below it, and the lock screen appears (see [Brand](../brand.md)) |
 | Lock screen | Follows the finger upwards; released past a third of the way it leaves, otherwise it settles back |
 | Dismissing a notification | The card, or the whole group of an app, leaves to the side it was swiped to |
@@ -78,4 +79,3 @@ The prototype uses easing curves. Spring physics, which the rhythm of Brise call
 ## Open
 
 - Fine-tuning the values above on a real device.
-- How the Pivot title shrinks as content scrolls.

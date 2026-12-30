@@ -7,11 +7,11 @@
 Sections of a screen are a Pivot. It keeps the large lowercase title and the sideways swipe of the Windows Phone 8.1 pivot, and removes its two real problems: not knowing how many sections exist, and being text only.
 
 - The page title is set in the Display role and always fits the screen; it is never cut at the edge. A title too long for the Display size steps down in size until the whole word shows, and never goes below the Pivot size.
-- Below it, every section is visible at once, each with an icon and a one-word label. The active section is marked with the Accent.
+- Below it, every section is visible at once, each with a one-word label and, at the top of the content, an icon. The active section is marked with the Accent.
 - Swiping sideways switches section.
 - A screen has at most four sections. A screen that needs more is split.
 
-How the title shrinks as content scrolls belongs to the motion chapter.
+As content scrolls, the title shrinks to the Pivot size, and the line above it and the icons of the sections fade. The labels stay, so where you are and where you can go are always on screen. At the top, everything is back. How it moves is in [Motion](./motion.md).
 
 ### Command Bar
 

@@ -138,6 +138,8 @@ window.brise = (() => {
     thumb.style.width = `${area.width}px`;
     thumb.style.height = `${area.height}px`;
     thumb.style.transform = `scale(${scale})`;
+    // The copy starts at the top of its content, so its title is at full size.
+    for (const part of thumb.querySelectorAll(".pivot-head, .pivot__pages")) part.style.setProperty("--collapse", "0");
     card.append(thumb);
 
     card.addEventListener("click", () => {

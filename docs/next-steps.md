@@ -28,11 +28,7 @@ These need the maintainer's own hands or judgment. An agent prepares them and st
 
 ### 1. Close the prototype
 
-The prototype is built but not closed. What is left is listed in [decisions.md](./decisions.md) under "Brise prototype, before it is closed":
-
-- how the Pivot title shrinks as content scrolls.
-
-Each is a decision for the maintainer. Put the options and a recommendation, and show them: the maintainer decides best by seeing things side by side.
+Every decision the prototype was waiting for is made and built. What is left is for the maintainer to use it and say it is closed.
 
 ### 2. Put the website online
 

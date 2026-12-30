@@ -52,7 +52,7 @@ A title in the Title role, with a value or description below it in the Caption r
 
 ## Pivot
 
-See [Navigation](./navigation.md). A page title in the Display role that always fits; below it, up to four sections in equal columns, each an icon above a one-word label; the active one in the primary color with a bar in the Accent below it. The pages are swiped sideways.
+See [Navigation](./navigation.md). A page title in the Display role that always fits; below it, up to four sections in equal columns, each an icon above a one-word label; the active one in the primary color with a bar in the Accent below it. The pages are swiped sideways. As a page scrolls, the title shrinks to the Pivot size and the icons leave, and only the labels and the bar stay below it.
 
 ## Command Bar
 

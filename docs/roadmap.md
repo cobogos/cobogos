@@ -13,7 +13,7 @@ These three come first because they are quick to make and settle the look of eve
 | Step | State |
 |---|---|
 | Brand identity | Done at working level: mark, wordmark, lockups, avatars, covers, and the boot animation are in `brand/`. A designer's refinement is still to come. |
-| Brise prototype | Every surface is built and navigable, on the real token source. Not closed: a few details are still open (see [decisions.md](./decisions.md)). |
+| Brise prototype | Every surface is built and navigable, on the real token source. Every decision it was waiting for is made; the maintainer has yet to declare it closed. |
 | Website | Built, in its own repository beside this one (private): a single responsive page in English and Portuguese, light and dark, drawn with the Brise Tokens, with screens captured from the prototype in every Accent. Not yet online: it needs somewhere to be hosted, and the public repository it links to. |
 
 

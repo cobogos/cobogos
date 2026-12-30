@@ -59,6 +59,16 @@ The same Settings screen, with the same four sections and the same list.
 
 The classic pivot's problems were the cut-off titles and the absence of icons, not the pattern itself. See [Navigation](./navigation.md).
 
+## The Pivot title as content scrolls
+
+The same Settings screen scrolled, in both themes, beside the screen at rest.
+
+| Option | What it is | Outcome |
+|---|---|---|
+| Only the title shrinks | The title goes down to the Pivot size and the line above it leaves; the sections stay whole | Rejected: the icons weigh more than the small title |
+| Title and sections shrink | The sections also lose their icons, and keep their labels | Chosen, after scrolling both: closest to the Windows Phone pivot, more room for the content, and the icons are back at the top |
+| The title leaves | Only the sections stay | Rejected: the most room, but nothing says which screen you are in |
+
 ## Mark
 
 Three symbols, each shown large, at 48, 24, and 16 px in one color, and as the home button in a navigation bar; and two wordmarks.

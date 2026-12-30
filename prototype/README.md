@@ -56,7 +56,7 @@ The tests fail if the generated file is out of date, if a token breaks the forma
 | Opening an app from a Tile, with Turnstile | Built |
 | Home: the Shelf, searching apps, people, and settings together | Built |
 | Home: the App List, with holding an app to pin or unpin it | Built |
-| Settings: a root of categories with search; Personalization as a Pivot of four sections, whose controls are the real preferences | Built. The other categories are placeholders. |
+| Settings: a root of categories with search; Personalization as a Pivot of four sections, whose controls are the real preferences; the title shrinks and the icons leave as a section scrolls | Built. Sounds is the section long enough to scroll, with sample content. The other categories are placeholders. |
 | System dialog: asked before the Tile Grid is reset, from Settings | Built |
 | Multitasking: row of cards, swiped by finger or dragged with a mouse, open, swipe up to close, close all, hold for a card's options, Shrink | Built. App information and split screen have no screens here: choosing one only puts the card back. |
 | Sample apps (Sample, Messages, Music, Notes) | Built, only to give Home and multitasking something to open |

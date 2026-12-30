@@ -69,6 +69,7 @@
   // ---- root: categories, with search
 
   function renderRoot(query = "") {
+    delete surface.dataset.category;
     surface.replaceChildren(
       el('<header><h1 class="type-display">settings</h1></header>'),
       el('<input class="field" type="search" placeholder="Search settings" autocomplete="off" aria-label="Search settings">'),
@@ -139,10 +140,12 @@
       });
       return [choiceGroup("Grid density", "density", [["four", "Four"], ["six", "Six"]]), opacity, reset];
     }],
+    // The sound of each app is sample content: it makes this section long enough to scroll.
     ["sound", "Sounds", () => [
       el('<div class="setting-group"><p class="type-title">Ringtone</p><p class="type-caption text-secondary">Brise</p></div>'),
       el('<div class="setting-group"><p class="type-title">Notification</p><p class="type-caption text-secondary">Brise</p></div>'),
       el('<div class="setting-group"><p class="type-title">Interface sounds</p><p class="type-caption text-secondary">On</p></div>'),
+      ...["Calendar", "Clock", "Mail", "Messages", "Music", "Phone", "Workout"].map((app) => el(`<div class="setting-group"><p class="type-title">${app}</p><p class="type-caption text-secondary">Brise</p></div>`)),
     ]],
   ];
 
@@ -159,13 +162,47 @@
     }
   }
 
+  // As a section scrolls, the title shrinks from its own size to the Pivot size and the line
+  // above it and the icons of the sections fade, following the finger. The full title is back when the section is at its top.
+  function shrinkTitle(head, pages) {
+    const token = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+    const title = head.querySelector("h1");
+    const size = parseFloat(getComputedStyle(title).fontSize);
+    const small = token("--type-pivot-font-size");
+    const line = small * token("--type-pivot-line-height");
+    const range = head.querySelector("header").offsetHeight + token("--space-5") - line - token("--space-2")
+      + head.querySelector(".pivot__tab svg").getBoundingClientRect().height + token("--space-1");   // the icons leave too
+    const set = (name, value) => { head.style.setProperty(name, value); pages.style.setProperty(name, value); };
+    set("--range", `${range}px`);
+    set("--rise", `${title.offsetTop - (line - small) / 2}px`);
+    set("--small", small / size);
+    const follow = () => {
+      const progress = (page) => {
+        const scrolled = Math.min(1, Math.max(0, (page?.scrollTop ?? 0) / range));
+        return motionAllowed() ? scrolled : Math.floor(scrolled);   // with reduced motion, all at once
+      };
+      // Between two sections, the title is between what each of them asks for.
+      const at = pages.scrollLeft / Math.max(1, pages.clientWidth);
+      const left = Math.floor(at);
+      const here = progress(pages.children[left]);
+      const next = progress(pages.children[left + 1]);
+      const between = motionAllowed() ? at - left : Math.round(at - left);
+      set("--collapse", here + (next - here) * between);
+    };
+    // A page's own scroll does not bubble, so it is caught on the way down.
+    pages.addEventListener("scroll", follow, { passive: true, capture: true });
+    follow();
+  }
+
   function renderCategory(id) {
     const [, name] = CATEGORIES.find(([key]) => key === id);
     const sections = id === "personal" ? PERSONAL : [["about", "General", () => [el('<p class="type-body text-secondary">This category is not part of the prototype.</p>')]]];
     section = Math.min(section, sections.length - 1);
+    // Changing a preference draws the category again: each section stays where it was scrolled to.
+    const scrolled = surface.dataset.category === id ? [...surface.querySelectorAll(".pivot__page")].map((page) => page.scrollTop) : [];
+    surface.dataset.category = id;
     surface.replaceChildren(
-      el('<header><p class="type-overline">Settings</p><h1 class="type-display"></h1></header>'),
-      el('<div class="pivot" role="tablist"></div>'),
+      el('<div class="pivot-head"><header><p class="type-overline">Settings</p><h1 class="type-display"></h1></header><div class="pivot" role="tablist"></div></div>'),
       el('<div class="pivot__pages"></div>'));
     const title = surface.querySelector("h1");
     title.textContent = name.toLowerCase();
@@ -190,6 +227,9 @@
       if (now !== section) { section = now; mark(); }
     }, { passive: true });
     pages.scrollTo({ left: section * pages.clientWidth, behavior: "auto" });
+    scrolled.forEach((top, index) => { pages.children[index].scrollTop = top; });
+    // Without a layout there is nothing to measure: showing Settings renders it again.
+    if (pages.clientWidth) shrinkTitle(surface.querySelector(".pivot-head"), pages);
   }
 
   function render() {

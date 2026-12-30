@@ -231,6 +231,16 @@
 .pivot__tab::after { content: ""; width: 100%; height: var(--size-slider); border-radius: var(--radius-inner); background: transparent; transition: background var(--motion-duration-tilt) var(--motion-easing-standard); }
 .pivot__tab[aria-selected="true"] { color: var(--color-text-primary); }
 .pivot__tab[aria-selected="true"]::after { background: var(--color-accent-fill); }
+/* The title follows the finger: --collapse goes from 0, at the top, to 1, when the title
+   has reached the Pivot size. --range is how far the head shortens, measured in settings.js.
+   The pages keep their size and lie under the head, so nothing reflows while scrolling. */
+.pivot-head { --collapse: 0; --range: 0px; --rise: 0px; --small: 1; flex: none; position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--space-5); pointer-events: none; }
+.pivot-head .pivot__tab { pointer-events: auto; }
+.pivot-head .type-overline, .pivot-head .pivot__tab svg { opacity: calc(1 - var(--collapse) * 2); }
+.pivot-head h1 { transform-origin: top left; transform: translateY(calc(var(--rise) * var(--collapse) * -1)) scale(calc(1 - (1 - var(--small)) * var(--collapse))); }
+.pivot-head .pivot { transform: translateY(calc(var(--range) * var(--collapse) * -1)); }
+.pivot-head + .pivot__pages { margin-top: calc((var(--space-5) + var(--range)) * -1); clip-path: inset(calc(var(--range) * (1 - var(--collapse)) + var(--space-5)) 0 0 0); }
+.pivot-head + .pivot__pages .pivot__page { padding-top: calc(var(--range) + var(--space-5) + var(--space-2)); scroll-padding-top: calc(var(--space-5) + var(--space-2)); }
 .pivot__pages { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(var(--space-5) * -1); }
 .pivot__pages::-webkit-scrollbar { display: none; }
 .pivot__page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; padding: var(--space-2) var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); scrollbar-width: none; }
