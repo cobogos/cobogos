@@ -1,0 +1,67 @@
+# Contributing to CobogOS
+
+Thank you for wanting to help. This page holds the rules; the reasons are in the documents it links to.
+
+By taking part you agree to the [Code of Conduct](./CODE_OF_CONDUCT.md). To report a problem under it, write to contato@cobogos.org.
+
+## Before you start
+
+| You want to | Read first |
+|---|---|
+| Understand how the system is put together | [Architecture](./docs/architecture.md) |
+| Change how something looks, moves, or sounds | The matching chapter of [Brise](./docs/brise/README.md) |
+| Propose a feature | [Deferred and out of scope](./docs/deferred.md): it may already be planned, or decided against |
+| Propose a different approach | The [decision records](./docs/adr/): it may already have been considered |
+| Name anything | The [glossary](./CONTEXT.md) |
+
+The project's language is English: code, commits, issues, pull requests, and documentation. The README and the install guide also exist in Brazilian Portuguese.
+
+## The rule every change is judged by
+
+**Full Immersion**: the user never sees a different system underneath. Every System Surface is Native, Adapted, or a Leak, and a Leak is a bug.
+
+A change to a System Surface is complete when:
+
+- it is verified in the three Corner Styles (Classic, Soft, Modern) and both themes;
+- its entry in the Surface Inventory is up to date;
+- its base-set icons are replaced by Brise-drawn ones, or a follow-up is opened and tracked against that surface.
+
+## Where code goes
+
+- New code lives in the `cobogos` repository, under the package prefix `org.cobogos`.
+- A patch to a fork of an upstream repository is a last resort. Each fork has a patch count tracked in CI, and raising it needs a justification in the pull request.
+- Forks are rebased onto upstream every week. Rebase onto a fork's CobogOS branch; never merge into it.
+
+## Brise Tokens
+
+Every color, radius, type size, spacing, and duration comes from a Brise Token. A value written by hand fails the automated checks. Generated token files are regenerated from the single source, never edited.
+
+## Commits
+
+- [Conventional Commits](https://www.conventionalcommits.org/), with a scope: `feat(tile-grid): close gaps after a tile is removed`.
+- In a fork, one commit per logical change.
+- Every commit is signed off under the [Developer Certificate of Origin](https://developercertificate.org/): `git commit -s`. There is no contributor license agreement.
+- The human who makes a commit is its only author. Commit messages and pull request descriptions carry no tool attribution.
+
+## Tests
+
+- New behavior arrives with a test. For logic, the test is written first.
+- A bug fix arrives with a regression test that fails before the fix.
+- Where two components meet, the seam is covered by an integration test.
+- A test depends on nothing outside itself: no network, no real clock, no device state.
+
+The full strategy is in [docs/testing.md](./docs/testing.md).
+
+## Pull requests
+
+- The main branch is protected. Everything lands by pull request, with the automated checks passing and one approval.
+- A pull request that contradicts a recorded decision brings a new decision record that supersedes the old one.
+- When something is postponed, it is added to [docs/deferred.md](./docs/deferred.md) with the reason and what brings it back.
+
+## Assets
+
+Every typeface, icon, sound, and image is original or freely licensed for redistribution, with its origin and license recorded beside it. Nothing comes from Windows Phone or Windows 10 Mobile: they are a reference for ideas only.
+
+## License
+
+By contributing you agree that your code is licensed under the [Apache License 2.0](./LICENSE) and your documentation under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The name and mark are covered by the [trademark policy](./TRADEMARKS.md).
