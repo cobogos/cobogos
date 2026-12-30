@@ -18,7 +18,7 @@ Name things with the terms in [CONTEXT.md](./CONTEXT.md), spelled exactly as the
 
 ## Where code goes
 
-New code lives in an `org.cobogos.*` repository of its own. A patch to a forked upstream repository raises that fork's patch count, and is justified in its pull request.
+New code lives in the `cobogos` repository, under the package prefix `org.cobogos`. A patch to a forked upstream repository raises that fork's patch count, and is justified in its pull request.
 
 ## Commits
 
