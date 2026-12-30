@@ -50,7 +50,7 @@ Reduced is also selected automatically when Android's accessibility setting to r
 
 ## Token values
 
-These are the values in the prototype. They are provisional until tuned by eye on a real device.
+These are the values in the prototype. The maintainer watched them there and accepted them for the first version. They are tuned further on a real device.
 
 | Token | Value | Used by |
 |---|---|---|
@@ -70,5 +70,5 @@ The prototype uses easing curves. Spring physics, which the rhythm of Brise call
 
 ## Open
 
-- Tuning every value above by eye.
+- Fine-tuning the values above on a real device.
 - How the Pivot title shrinks as content scrolls.

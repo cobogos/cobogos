@@ -17,7 +17,7 @@ The three steps that come before the first version number are done at working le
 
 These need the maintainer's own hands or judgment. An agent prepares them and stops.
 
-1. **Tune the motions by eye.** Every motion value in [brise/motion.md](./brise/motion.md) is provisional. They were measured at frozen instants and never watched. Open `prototype/index.html` and the website, watch the Turnstile, the arrival of the Tiles, Shrink, Flip, the action center, and the mark assembling, and say what to change.
+1. **Keep tuning the motions.** The maintainer watched the prototype and accepted the values in [brise/motion.md](./brise/motion.md) for the first version. They are adjusted little by little from here, and on a real device at 0.3 Home.
 2. **Read the website's words.** They are in `js/site.js` of the website repository, in English and Portuguese.
 3. **Decide the copyright holder** named in notices: the maintainer's name, or "the CobogOS contributors".
 4. **Decide when to go public**, and make the `cobogos` repository public. Until then the website's GitHub button leads nowhere.
@@ -31,7 +31,7 @@ These need the maintainer's own hands or judgment. An agent prepares them and st
 The prototype is built but not closed. What is left is listed in [decisions.md](./decisions.md) under "Brise prototype, before it is closed":
 
 - the options shown when a card is held in multitasking;
-- the motion values, once the maintainer has watched them.
+- how the Pivot title shrinks as content scrolls.
 
 Each is a decision for the maintainer. Put the options and a recommendation, and show them: the maintainer decides best by seeing things side by side.
 

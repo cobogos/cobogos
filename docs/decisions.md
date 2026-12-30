@@ -32,7 +32,8 @@ Nothing here blocks the specification. Each item is assigned to the [roadmap](./
 | The lowest value the Tile Opacity slider allows, and whether the wallpaper is darkened behind the grid at low values | 0.3 Home, with real wallpapers |
 | With gestures on, how the Pivot, Home, and multitasking behave when a sideways swipe starts at the screen edge | 0.3 Home |
 | The fields of each Tile Template as the API will expose them | 0.4 Live tiles |
-| Tuning the motion values by eye, and how the Pivot title shrinks on scroll | Brise prototype, before it is closed; again on a real device at 0.3 Home |
+| How the Pivot title shrinks on scroll | Brise prototype, before it is closed |
+| Fine-tuning the motion values, accepted for the first version, on a real device | 0.3 Home |
 | The base icon set. The prototype draws its own few icons by hand. | 0.1 Foundation |
 | Confirmation that Lawnicons may be bundled, after reading its license and usage policy | 0.1 Foundation |
 | The exact prefix that marks a CobogOS commit in a fork | 0.1 Foundation |
