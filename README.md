@@ -20,7 +20,7 @@ See the [roadmap](./docs/roadmap.md) for what comes first.
 
 - **Full Immersion.** You never see a different system underneath. A system screen outside Brise is treated as a bug.
 - **Live tiles for every app.** The system draws every tile. Apps can publish to their tile through a public API; for those that do not, the system builds the tile from what Android already exposes: notifications, what is playing, and live progress.
-- **Yours to shape, within a designed range.** Corner style, accent color, theme, grid density, tile opacity, and motion are choices with a few validated values each, so no combination is ugly or illegible. The corner style called Classic has no rounding at all, for those who want it exactly as it used to be.
+- **Yours to shape, within a designed range.** Corner style, accent color, theme, grid density, and motion are choices with a few validated values each, so none of them can make the system ugly or illegible. Tile opacity is a slider, as it was in Windows 10 Mobile. The corner style called Classic has no rounding at all, for those who want it exactly as it used to be.
 - **Three buttons at the bottom.** Back, home, and multitasking are there by default, as they were. Gestures are an option.
 - **Open.** Apache 2.0, built on LineageOS, made to run on many phones rather than one.
 
