@@ -1,0 +1,33 @@
+{
+  "color": {
+    "$type": "color",
+    "background": {
+      "$value": "{color.neutral.warmWhite}"
+    },
+    "surface": {
+      "$value": "{color.neutral.offWhite}"
+    },
+    "surfaceRaised": {
+      "$value": "{color.neutral.gray200}"
+    },
+    "border": {
+      "$value": "{color.neutral.gray600}"
+    },
+    "text": {
+      "primary": {
+        "$value": "{color.neutral.ink}"
+      },
+      "secondary": {
+        "$value": "{color.neutral.gray600}"
+      },
+      "onAccent": {
+        "$value": "{color.neutral.warmWhite}"
+      }
+    },
+    "accent": {
+      "text": {
+        "$value": "{color.accent.fill}"
+      }
+    }
+  }
+}

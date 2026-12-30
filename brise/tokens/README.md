@@ -1,0 +1,34 @@
+# Brise Tokens
+
+The single source of every value in Brise (ADR-0007). The files follow the Design Tokens format of the W3C Design Tokens Community Group, version 2025.10: the Format, Color, and Resolver modules.
+
+| File | Holds |
+|---|---|
+| `brise.resolver.json` | The resolver document: the base set, and one modifier per user preference |
+| `base.tokens.json` | Values that never change with a preference: the palette, neutrals, type roles, spacing, sizes, motion |
+| `theme.*.tokens.json` | Dark and light: background, surfaces, text |
+| `corner.*.tokens.json` | The Radius Scale of each Corner Style |
+| `accent.*.tokens.json` | One per Accent, pointing at its fill and its text form in the palette |
+| `density.*.tokens.json` | Grid Density |
+| `motion.*.tokens.json` | Motion Level |
+
+Tile Opacity is a slider, not a closed set, so it is not a modifier: `base.tokens.json` holds its factory value, and the system changes the value at runtime.
+
+## Conventions
+
+- Lengths are written in `px`, the unit the format allows, and stand for dp on Android. Type sizes stand for sp.
+- Colors are written in the `srgb` color space as components, with the `hex` field as a readable fallback. The two must agree.
+- A value that depends on a preference is an alias, so it follows whichever context is chosen.
+
+## Generating
+
+```
+python3 tools/tokens/brise_tokens.py check
+python3 tools/tokens/brise_tokens.py build
+```
+
+The generator is in [`tools/tokens/`](../../tools/tokens/), with its tests beside it. It implements the part of the specification Brise uses and has no dependencies outside the Python standard library.
+
+## One note on the specification
+
+The Resolver module states the required `version` as `2025-10-01` in one place and `2025-11-01` in another. These files use `2025-10-01`; the generator accepts both.

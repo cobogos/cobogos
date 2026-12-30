@@ -1,0 +1,830 @@
+{
+  "$description": "Brise base values. Lengths are in px and stand for dp on Android; type sizes stand for sp.",
+  "color": {
+    "$type": "color",
+    "neutral": {
+      "black": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hex": "#000000"
+        }
+      },
+      "ink": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0431,
+            0.0431,
+            0.051
+          ],
+          "hex": "#0b0b0d"
+        }
+      },
+      "offWhite": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9176,
+            0.902,
+            0.8745
+          ],
+          "hex": "#eae6df"
+        }
+      },
+      "warmWhite": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9569,
+            0.949,
+            0.9373
+          ],
+          "hex": "#f4f2ef"
+        }
+      },
+      "gray900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1098,
+            0.1176,
+            0.1333
+          ],
+          "hex": "#1c1e22"
+        }
+      },
+      "gray800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.149,
+            0.1569,
+            0.1725
+          ],
+          "hex": "#26282c"
+        }
+      },
+      "gray500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5412,
+            0.5647,
+            0.6
+          ],
+          "hex": "#8a9099"
+        }
+      },
+      "gray400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6627,
+            0.6824,
+            0.7137
+          ],
+          "hex": "#a9aeb6"
+        }
+      },
+      "gray600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3333,
+            0.349,
+            0.3725
+          ],
+          "hex": "#55595f"
+        }
+      },
+      "gray200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.851,
+            0.8353,
+            0.8078
+          ],
+          "hex": "#d9d5ce"
+        }
+      }
+    },
+    "palette": {
+      "cobogo": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7059,
+              0.2863,
+              0.1216
+            ],
+            "hex": "#b4491f"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7569,
+              0.4235,
+              0.2941
+            ],
+            "hex": "#c16c4b"
+          }
+        }
+      },
+      "cobalto": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.3882,
+              0.6941
+            ],
+            "hex": "#0063b1"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2471,
+              0.5333,
+              0.7569
+            ],
+            "hex": "#3f88c1"
+          }
+        }
+      },
+      "anil": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2235,
+              0.2863,
+              0.6706
+            ],
+            "hex": "#3949ab"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4588,
+              0.498,
+              0.7569
+            ],
+            "hex": "#757fc1"
+          }
+        }
+      },
+      "acai": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4196,
+              0.2471,
+              0.6275
+            ],
+            "hex": "#6b3fa0"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5843,
+              0.4627,
+              0.7216
+            ],
+            "hex": "#9576b8"
+          }
+        }
+      },
+      "pitanga": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7608,
+              0.0941,
+              0.3569
+            ],
+            "hex": "#c2185b"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8235,
+              0.3608,
+              0.5373
+            ],
+            "hex": "#d25c89"
+          }
+        }
+      },
+      "urucum": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7765,
+              0.1569,
+              0.1569
+            ],
+            "hex": "#c62828"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8235,
+              0.3725,
+              0.3686
+            ],
+            "hex": "#d25f5e"
+          }
+        }
+      },
+      "caramelo": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6039,
+              0.3569,
+              0.0745
+            ],
+            "hex": "#9a5b13"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6745,
+              0.4745,
+              0.2471
+            ],
+            "hex": "#ac793f"
+          }
+        }
+      },
+      "ipe": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5216,
+              0.4157,
+              0.0
+            ],
+            "hex": "#856a00"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5961,
+              0.5059,
+              0.1608
+            ],
+            "hex": "#988129"
+          }
+        }
+      },
+      "mata": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1804,
+              0.4902,
+              0.1961
+            ],
+            "hex": "#2e7d32"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3137,
+              0.5686,
+              0.3216
+            ],
+            "hex": "#509152"
+          }
+        }
+      },
+      "jade": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.4745,
+              0.4196
+            ],
+            "hex": "#00796b"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1922,
+              0.5686,
+              0.5216
+            ],
+            "hex": "#319185"
+          }
+        }
+      },
+      "mare": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.4471,
+              0.5608
+            ],
+            "hex": "#00728f"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2118,
+              0.5569,
+              0.6431
+            ],
+            "hex": "#368ea4"
+          }
+        }
+      },
+      "grafite": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3294,
+              0.4314,
+              0.4784
+            ],
+            "hex": "#546e7a"
+          }
+        },
+        "onDark": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4431,
+              0.5255,
+              0.5608
+            ],
+            "hex": "#71868f"
+          }
+        }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "brise": {
+        "$type": "fontFamily",
+        "$value": [
+          "Source Sans 3",
+          "system-ui",
+          "sans-serif"
+        ]
+      }
+    }
+  },
+  "type": {
+    "$type": "typography",
+    "display": {
+      "$value": {
+        "fontFamily": "{font.family.brise}",
+        "fontSize": {
+          "value": 60,
+          "unit": "px"
+        },
+        "fontWeight": 300,
+        "letterSpacing": {
+          "value": -1,
+          "unit": "px"
+        },
+        "lineHeight": 1.0
+      }
+    },
+    "pivot": {
+      "$value": {
+        "fontFamily": "{font.family.brise}",
+        "fontSize": {
+          "value": 26,
+          "unit": "px"
+        },
+        "fontWeight": 300,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.15
+      }
+    },
+    "title": {
+      "$value": {
+        "fontFamily": "{font.family.brise}",
+        "fontSize": {
+          "value": 21,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.25
+      }
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family.brise}",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4
+      }
+    },
+    "bodyStrong": {
+      "$value": {
+        "fontFamily": "{font.family.brise}",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4
+      }
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.family.brise}",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3
+      }
+    },
+    "overline": {
+      "$value": {
+        "fontFamily": "{font.family.brise}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 1,
+          "unit": "px"
+        },
+        "lineHeight": 1.2
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "1": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "2": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "3": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "4": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "5": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "6": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "8": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "touchTarget": {
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      }
+    },
+    "icon": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "commandBar": {
+      "$value": {
+        "value": 60,
+        "unit": "px"
+      }
+    },
+    "toggleTrackWidth": {
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      }
+    },
+    "toggleTrackHeight": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    "toggleThumb": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "tileIcon": {
+      "$value": {
+        "value": 30,
+        "unit": "px"
+      }
+    },
+    "navigationBar": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "gestureBar": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "gestureHandleWidth": {
+      "$value": {
+        "value": 108,
+        "unit": "px"
+      }
+    },
+    "gestureHandleHeight": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "taskCardWidth": {
+      "$value": {
+        "value": 228,
+        "unit": "px"
+      }
+    },
+    "tileControl": {
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      }
+    },
+    "statusBar": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    "statusIcon": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "slider": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "sliderThumb": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    }
+  },
+  "tile": {
+    "$type": "dimension",
+    "gap": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "padding": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "receded": {
+      "$type": "number",
+      "$description": "Opacity of the other Tiles while one is held.",
+      "$value": 0.4
+    },
+    "lift": {
+      "$type": "number",
+      "$description": "Scale of a held Tile.",
+      "$value": 1.03
+    },
+    "opacity": {
+      "$type": "number",
+      "$description": "Factory value of Tile Opacity: how opaque a Tile's fill is over the wallpaper. The user changes it with a slider at runtime.",
+      "$value": 0.85
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "tilt": {
+        "$value": {
+          "value": 120,
+          "unit": "ms"
+        }
+      },
+      "flip": {
+        "$value": {
+          "value": 280,
+          "unit": "ms"
+        }
+      },
+      "turnstile": {
+        "$value": {
+          "value": 320,
+          "unit": "ms"
+        }
+      },
+      "featherStep": {
+        "$value": {
+          "value": 40,
+          "unit": "ms"
+        }
+      },
+      "shrink": {
+        "$value": {
+          "value": 320,
+          "unit": "ms"
+        }
+      },
+      "hold": {
+        "$value": {
+          "value": 450,
+          "unit": "ms"
+        }
+      },
+      "panel": {
+        "$value": {
+          "value": 280,
+          "unit": "ms"
+        }
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [
+          0.2,
+          0.8,
+          0.2,
+          1
+        ]
+      },
+      "settle": {
+        "$value": [
+          0.34,
+          1.56,
+          0.64,
+          1
+        ]
+      }
+    },
+    "pressScale": {
+      "$type": "number",
+      "$description": "How far an element shrinks under the finger (Tilt).",
+      "control": {
+        "$value": 0.97
+      },
+      "tile": {
+        "$value": 0.96
+      }
+    },
+    "distance": {
+      "$type": "dimension",
+      "$description": "How far an element travels when it arrives on screen.",
+      "arrive": {
+        "$value": {
+          "value": 72,
+          "unit": "px"
+        }
+      }
+    },
+    "turnstile": {
+      "perspective": {
+        "$type": "dimension",
+        "$value": {
+          "value": 900,
+          "unit": "px"
+        }
+      },
+      "angle": {
+        "$type": "number",
+        "$description": "Degrees a screen turns on its left edge.",
+        "$value": 70
+      }
+    }
+  },
+  "border": {
+    "$type": "dimension",
+    "width": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "hairline": {
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    }
+  },
+  "surface": {
+    "scrim": {
+      "$type": "number",
+      "$description": "How much of the background color covers the wallpaper behind a page of text.",
+      "$value": 0.84
+    }
+  }
+}

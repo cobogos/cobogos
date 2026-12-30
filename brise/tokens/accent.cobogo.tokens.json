@@ -1,0 +1,13 @@
+{
+  "color": {
+    "$type": "color",
+    "accent": {
+      "fill": {
+        "$value": "{color.palette.cobogo.fill}"
+      },
+      "onDark": {
+        "$value": "{color.palette.cobogo.onDark}"
+      }
+    }
+  }
+}

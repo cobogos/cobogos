@@ -1,0 +1,23 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "surface": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "control": {
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      }
+    },
+    "inner": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  }
+}

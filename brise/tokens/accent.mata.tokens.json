@@ -1,0 +1,13 @@
+{
+  "color": {
+    "$type": "color",
+    "accent": {
+      "fill": {
+        "$value": "{color.palette.mata.fill}"
+      },
+      "onDark": {
+        "$value": "{color.palette.mata.onDark}"
+      }
+    }
+  }
+}

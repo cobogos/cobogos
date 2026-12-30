@@ -1,0 +1,171 @@
+{
+  "name": "Brise",
+  "version": "2025-10-01",
+  "description": "The Brise design language: base values and the user preferences that are closed sets.",
+  "sets": {
+    "base": {
+      "sources": [
+        {
+          "$ref": "base.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "accent": {
+      "description": "The user's Accent.",
+      "contexts": {
+        "cobogo": [
+          {
+            "$ref": "accent.cobogo.tokens.json"
+          }
+        ],
+        "cobalto": [
+          {
+            "$ref": "accent.cobalto.tokens.json"
+          }
+        ],
+        "anil": [
+          {
+            "$ref": "accent.anil.tokens.json"
+          }
+        ],
+        "acai": [
+          {
+            "$ref": "accent.acai.tokens.json"
+          }
+        ],
+        "pitanga": [
+          {
+            "$ref": "accent.pitanga.tokens.json"
+          }
+        ],
+        "urucum": [
+          {
+            "$ref": "accent.urucum.tokens.json"
+          }
+        ],
+        "caramelo": [
+          {
+            "$ref": "accent.caramelo.tokens.json"
+          }
+        ],
+        "ipe": [
+          {
+            "$ref": "accent.ipe.tokens.json"
+          }
+        ],
+        "mata": [
+          {
+            "$ref": "accent.mata.tokens.json"
+          }
+        ],
+        "jade": [
+          {
+            "$ref": "accent.jade.tokens.json"
+          }
+        ],
+        "mare": [
+          {
+            "$ref": "accent.mare.tokens.json"
+          }
+        ],
+        "grafite": [
+          {
+            "$ref": "accent.grafite.tokens.json"
+          }
+        ]
+      },
+      "default": "cobogo"
+    },
+    "theme": {
+      "description": "Dark or light.",
+      "contexts": {
+        "dark": [
+          {
+            "$ref": "theme.dark.tokens.json"
+          }
+        ],
+        "light": [
+          {
+            "$ref": "theme.light.tokens.json"
+          }
+        ]
+      },
+      "default": "dark"
+    },
+    "corner": {
+      "description": "The user's Corner Style.",
+      "contexts": {
+        "classic": [
+          {
+            "$ref": "corner.classic.tokens.json"
+          }
+        ],
+        "soft": [
+          {
+            "$ref": "corner.soft.tokens.json"
+          }
+        ],
+        "modern": [
+          {
+            "$ref": "corner.modern.tokens.json"
+          }
+        ]
+      },
+      "default": "modern"
+    },
+    "density": {
+      "description": "The user's Grid Density.",
+      "contexts": {
+        "four": [
+          {
+            "$ref": "density.four.tokens.json"
+          }
+        ],
+        "six": [
+          {
+            "$ref": "density.six.tokens.json"
+          }
+        ]
+      },
+      "default": "four"
+    },
+    "motion": {
+      "description": "The user's Motion Level.",
+      "contexts": {
+        "full": [
+          {
+            "$ref": "motion.full.tokens.json"
+          }
+        ],
+        "reduced": [
+          {
+            "$ref": "motion.reduced.tokens.json"
+          }
+        ]
+      },
+      "default": "full"
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/accent"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/corner"
+    },
+    {
+      "$ref": "#/modifiers/density"
+    },
+    {
+      "$ref": "#/modifiers/motion"
+    }
+  ]
+}
