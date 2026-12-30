@@ -823,6 +823,41 @@
           "value": 280,
           "unit": "ms"
         }
+      },
+      "loading": {
+        "$description": "One loop of the loading mark, in which each module turns over once.",
+        "$value": {
+          "value": 1800,
+          "unit": "ms"
+        }
+      },
+      "loadingStep": {
+        "$description": "The delay between one module of the loading mark and the next.",
+        "$value": {
+          "value": 180,
+          "unit": "ms"
+        }
+      },
+      "bootMark": {
+        "$description": "The mark assembling itself when the system has started.",
+        "$value": {
+          "value": 1800,
+          "unit": "ms"
+        }
+      },
+      "bootName": {
+        "$description": "From the start of the boot sequence until the name is in place.",
+        "$value": {
+          "value": 2500,
+          "unit": "ms"
+        }
+      },
+      "bootRest": {
+        "$description": "How long the finished mark and name stay before the lock screen.",
+        "$value": {
+          "value": 700,
+          "unit": "ms"
+        }
       }
     },
     "easing": {
@@ -840,6 +875,15 @@
           0.34,
           1.56,
           0.64,
+          1
+        ]
+      },
+      "turn": {
+        "$description": "A module of the mark turning over in a loop.",
+        "$value": [
+          0.4,
+          0,
+          0.2,
           1
         ]
       }

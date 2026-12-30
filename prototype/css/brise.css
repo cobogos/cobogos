@@ -249,6 +249,31 @@
 .scrim { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; padding: var(--space-5); background: color-mix(in srgb, var(--color-background) calc(var(--surface-scrim) * 100%), transparent); }
 .scrim .dialog { width: 100%; }
 
+/* ---- boot: the mark loads, assembles itself, and the name rises below it (docs/brand.md) */
+.boot { position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; background: var(--color-neutral-black); }
+.boot--leaving { opacity: 0; transition: opacity var(--motion-duration-panel) var(--motion-easing-standard); }
+.boot svg { width: calc(var(--size-touch-target) * 4); overflow: visible; }
+.boot__module { fill: var(--color-palette-cobogo-fill); transform-box: fill-box; transform-origin: center; }
+.boot__name { fill: var(--color-neutral-off-white); transform-box: fill-box; }
+.boot__temp { opacity: 0; }
+.boot[data-stage="loading"] .boot__name, .boot[data-stage="turning-away"] .boot__name { opacity: 0; }
+.boot__square { --turn: 1; }
+.boot__arc { --turn: 2; }
+.boot[data-stage="loading"] .boot__module { animation: boot-loading var(--motion-duration-loading) var(--motion-easing-turn) calc(var(--turn, 0) * var(--motion-duration-loading-step)) infinite; }
+.boot[data-stage="turning-away"] .boot__module { animation: boot-turn-away calc(var(--motion-duration-loading) * 0.27) var(--motion-easing-turn) calc(var(--turn, 0) * var(--motion-duration-loading-step)) both; }
+.boot[data-stage="complete"] .boot__wide { transform-origin: left center; animation: boot-wide var(--motion-duration-boot-mark) var(--motion-easing-standard) both; }
+.boot[data-stage="complete"] .boot__temp { animation: boot-temp var(--motion-duration-boot-mark) var(--motion-easing-standard) both; }
+.boot[data-stage="complete"] .boot__square { animation: boot-square var(--motion-duration-boot-mark) var(--motion-easing-standard) both; }
+.boot[data-stage="complete"] .boot__arc { animation: boot-arc var(--motion-duration-boot-mark) var(--motion-easing-standard) both; }
+.boot[data-stage="complete"] .boot__name { animation: boot-name var(--motion-duration-boot-name) var(--motion-easing-standard) both; }
+@keyframes boot-loading { 0%, 55%, 100% { transform: none; } 27% { transform: scaleY(0); } }
+@keyframes boot-turn-away { to { transform: scaleY(0); } }
+@keyframes boot-wide { 0% { transform: scale(.4583, 0); } 14%, 42% { transform: scale(.4583, 1); } 52% { transform: scale(.4583, 0); } 52.1% { transform: scale(1, 0); } 66% { transform: scale(1, 1.08); } 74%, 100% { transform: scale(1, 1); } }
+@keyframes boot-temp { 0%, 8% { opacity: 1; transform: scaleY(0); } 22%, 42% { opacity: 1; transform: scaleY(1); } 52%, 100% { opacity: 0; transform: scaleY(0); } }
+@keyframes boot-square { 0%, 16% { transform: scaleY(0); } 30%, 100% { transform: scaleY(1); } }
+@keyframes boot-arc { 0%, 66% { transform: scaleY(0); } 82% { transform: scaleY(1.08); } 90%, 100% { transform: scaleY(1); } }
+@keyframes boot-name { 0%, 70% { opacity: 0; transform: translateY(100%); } 100% { opacity: 1; transform: none; } }
+
 /* ---- lock screen */
 .lock { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-8) var(--space-6) var(--space-6); background-color: var(--color-background); color: var(--color-text-primary); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .lock:focus-visible { outline: var(--border-width) solid var(--color-text-primary); outline-offset: calc(var(--border-width) * -2); }

@@ -43,6 +43,7 @@ Reduced is also selected automatically when Android's accessibility setting to r
 | Where | What moves |
 |---|---|
 | Action center | Slides down from the top of the screen, and back up on closing |
+| Starting the phone | The mark loads and assembles itself, the name rises below it, and the lock screen appears (see [Brand](../brand.md)) |
 | Lock screen | Follows the finger upwards; released past a third of the way it leaves, otherwise it settles back |
 | Dismissing a notification | The card, or the whole group of an app, leaves to the side it was swiped to |
 | Closing an app in multitasking | The card leaves upwards |
@@ -61,9 +62,15 @@ These are the values in the prototype. The maintainer watched them there and acc
 | Shrink | 320 ms | Entering and leaving multitasking |
 | Feather step | 40 ms | The delay between one item and the next |
 | Hold | 450 ms | How long a press lasts before it becomes a hold |
+| Loading | 1800 ms | One loop of the loading mark |
+| Loading step | 180 ms | The delay between one module of the loading mark and the next |
+| Boot mark | 1800 ms | The mark assembling itself |
+| Boot name | 2500 ms | From the start of the boot sequence until the name is in place |
+| Boot rest | 700 ms | The finished mark and name, before the lock screen |
 | Turnstile angle | 70° | How far a screen or Tile turns |
 | Arrival distance | 72 | How far a card travels when it arrives |
 | Standard easing | 0.2, 0.8, 0.2, 1 | Almost everything |
+| Turn easing | 0.4, 0, 0.2, 1 | The loading mark |
 | Settle easing | 0.34, 1.56, 0.64, 1 | Movements that overshoot and settle |
 
 The prototype uses easing curves. Spring physics, which the rhythm of Brise calls for, comes with the Compose implementation.

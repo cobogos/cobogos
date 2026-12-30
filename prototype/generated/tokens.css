@@ -114,8 +114,14 @@
   --motion-duration-shrink: 320ms;
   --motion-duration-hold: 450ms;
   --motion-duration-panel: 280ms;
+  --motion-duration-loading: 1800ms;
+  --motion-duration-loading-step: 180ms;
+  --motion-duration-boot-mark: 1800ms;
+  --motion-duration-boot-name: 2500ms;
+  --motion-duration-boot-rest: 700ms;
   --motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --motion-easing-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-easing-turn: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-press-scale-control: 0.97;
   --motion-press-scale-tile: 0.96;
   --motion-distance-arrive: 72px;

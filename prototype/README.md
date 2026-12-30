@@ -19,6 +19,7 @@ Open `index.html` in a browser. Nothing needs to be installed or built to look a
 | `js/action-center.js` | The status bar, quick controls, and notifications |
 | `js/lock.js` | The lock screen |
 | `js/settings.js` | Settings, the Pivot, and the system dialog |
+| `js/boot.js` | Starting the phone: loading, the boot sequence, and the lock screen |
 | `fonts/` | Source Sans 3 by Adobe, under the SIL Open Font License (`fonts/LICENSE.md`) |
 
 ## How a preference works
@@ -49,6 +50,7 @@ The tests fail if the generated file is out of date, if a token breaks the forma
 | Status bar: signal, Wi-Fi, battery, and the clock | Built |
 | Action center: quick controls that expand and reorder by holding and dragging, brightness, notifications grouped by app, dismissed one by one or a whole app at a time, their actions behind an arrow, clear all | Built. A reply is written on the card. Call back and Message do nothing. The shortcut to Settings is to come with Settings. |
 | Notifications tied to the Tiles: dismissing one lowers the Tile's count | Built |
+| Boot: the loading mark, the boot sequence, then the lock screen | Built. "Restart the phone" in the panel plays it, and so does opening `index.html#boot`. How long it loads is made up: two turns of the mark. |
 | Lock screen: time, date, next event, and a count per app; swipe up to unlock | Built. "Lock the phone" in the panel shows it. |
 | Home: the Tile Grid, with the eight Tile Templates in the four Tile Sizes, both Grid Densities, full-screen wallpaper, live content (a timer counting, text turning over with Flip, media and workout actions), and arrangement by holding and dragging | Built |
 | Opening an app from a Tile, with Turnstile | Built |
