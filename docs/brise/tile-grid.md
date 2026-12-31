@@ -70,7 +70,9 @@ How much of the wallpaper shows through the Tiles is a user preference set with 
 
 This is the one preference that is not a closed set of values. The others (Corner Style, Accent, Grid Density, Motion Level) are closed so that no choice can be ugly or illegible; here the freedom of the original was preferred.
 
-The cost is legibility: the lower the value, the more a bright or busy wallpaper competes with a Tile's text. The slider's lowest allowed value, and whether the system darkens the wallpaper behind the grid at low values, are settled when wallpapers are real images.
+The cost is legibility: the lower the value, the more a bright or busy wallpaper competes with a Tile's text. So the slider goes all the way down to 0%, and the system pays that cost: below the factory opacity it darkens the wallpaper behind the Tile Grid, evenly, up to a limit it reaches at 70%. With that, a Tile over the worst wallpaper there is, a white one, never reads worse than the factory opacity allows. The two values are the tokens `tile.scrim` and `tile.scrimFullAt`, and a test holds the rule for every Accent.
+
+Only the wallpaper behind the Tile Grid is darkened. The Shelf, the App List, and the lock screen stay as they are.
 
 ## Arrangement
 

@@ -39,7 +39,7 @@ Every color, radius, type size, spacing, and duration comes from a Brise Token. 
 ## Commits
 
 - [Conventional Commits](https://www.conventionalcommits.org/), with a scope: `feat(tile-grid): close gaps after a tile is removed`.
-- In a fork, one commit per logical change.
+- In a fork, one commit per logical change, and its subject starts with `CobogOS:`, so that the patch series can be told from upstream and counted.
 - Every commit is signed off under the [Developer Certificate of Origin](https://developercertificate.org/): `git commit -s`. There is no contributor license agreement.
 - The human who makes a commit is its only author. Commit messages and pull request descriptions carry no tool attribution.
 
@@ -65,4 +65,4 @@ Every typeface, icon, sound, and image is original or freely licensed for redist
 
 ## License
 
-By contributing you agree that your code is licensed under the [Apache License 2.0](./LICENSE) and your documentation under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The name and mark are covered by the [trademark policy](./TRADEMARKS.md).
+By contributing you agree that your code is licensed under the [Apache License 2.0](./LICENSE) and your documentation under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). You keep the copyright to what you write; notices name "The CobogOS contributors". The name and mark are covered by the [trademark policy](./TRADEMARKS.md).

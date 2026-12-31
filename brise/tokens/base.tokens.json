@@ -777,6 +777,16 @@
       "$type": "number",
       "$description": "Factory value of Tile Opacity: how opaque a Tile's fill is over the wallpaper. The user changes it with a slider at runtime.",
       "$value": 0.85
+    },
+    "scrim": {
+      "$type": "number",
+      "$description": "How dark the wallpaper behind the Tile Grid gets, at most, so that text on a see-through Tile stays as legible as at the factory opacity.",
+      "$value": 0.55
+    },
+    "scrimFullAt": {
+      "$type": "number",
+      "$description": "The Tile Opacity at and below which that scrim is at its full value. It is absent at the factory opacity and grows evenly in between.",
+      "$value": 0.7
     }
   },
   "motion": {

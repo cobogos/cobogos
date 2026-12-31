@@ -19,9 +19,8 @@ These need the maintainer's own hands or judgment. An agent prepares them and st
 
 1. **Keep tuning the motions.** The maintainer watched the prototype and accepted the values in [brise/motion.md](./brise/motion.md) for the first version. They are adjusted little by little from here, and on a real device at 0.3 Home.
 2. **Read the website's words.** They are in `js/site.js` of the website repository, in English and Portuguese.
-3. **Decide the copyright holder** named in notices: the maintainer's name, or "the CobogOS contributors".
-4. **Upload the organization's avatar** on GitHub, from `brand/avatar-512.png`. This cannot be done from the command line.
-5. **Request the bootloader unlock** of the Redmi 12 once the phone is at hand. It must happen before milestone 0.5; the manufacturer's process can take weeks and wipes the phone.
+3. **Upload the organization's avatar** on GitHub, from `brand/avatar-512.png`. This cannot be done from the command line.
+4. **Request the bootloader unlock** of the Redmi 12 once the phone is at hand. It must happen before milestone 0.5; the manufacturer's process can take weeks and wipes the phone.
 
 ## Next, in order
 

@@ -26,4 +26,4 @@ A Tile shows a flat, single-color symbol over its fill. The symbol is resolved i
 
 The user can change the icon of any Tile, in the same place the Tile's color is changed.
 
-Lawnicons is the candidate for level 2. It is under the Apache License 2.0, which allows bundling it with its license and credit, and its README, contribution guide, and design guidelines, read on 2026-12-30, add no other condition. It must be credited: those symbols are other apps' marks redrawn by that community, not CobogOS's work.
+Lawnicons is the set of level 2, confirmed by the maintainer. It is under the Apache License 2.0, which allows bundling it with its license and credit, and its README, contribution guide, and design guidelines, read on 2026-12-30, add no other condition. It must be credited: those symbols are other apps' marks redrawn by that community, not CobogOS's work.

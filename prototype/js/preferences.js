@@ -50,14 +50,25 @@ showAccentName();
 // the factory value from the token file applies.
 const opacity = document.querySelector("#opacity");
 const opacityValue = document.querySelector("#opacity-value");
+// Below the factory opacity the wallpaper behind the Tiles is darkened, so that their
+// text stays legible whatever the picture (docs/brise/tile-grid.md).
+const factoryOpacity = parseFloat(getComputedStyle(root).getPropertyValue("--tile-opacity"));
+function wallpaperScrim(value) {
+  const number = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+  const share = (factoryOpacity - value) / (factoryOpacity - number("--tile-scrim-full-at"));
+  return number("--tile-scrim") * Math.min(1, Math.max(0, share));
+}
 function showOpacity(percent, store) {
+  const scrim = wallpaperScrim(percent / 100);
+  root.style.setProperty("--wallpaper-scrim", String(scrim));
+  root.toggleAttribute("data-dimmed", scrim > 0);
   root.style.setProperty("--tile-opacity", String(percent / 100));
   opacityValue.textContent = `${percent}%`;
   if (store) apply("opacity", String(percent));
 }
 if (opacity) {
   const savedOpacity = Number(stored().opacity);
-  const factory = Math.round(parseFloat(getComputedStyle(root).getPropertyValue("--tile-opacity")) * 100);
+  const factory = Math.round(factoryOpacity * 100);
   opacity.value = Number.isFinite(savedOpacity) && stored().opacity !== undefined ? savedOpacity : factory;
   showOpacity(Number(opacity.value), false);
   opacity.addEventListener("input", () => showOpacity(Number(opacity.value), true));

@@ -36,7 +36,7 @@
     <section class="lock wallpaper" id="lock" aria-label="Lock screen" tabindex="0" hidden>
       <div class="lock__content">
         <p class="type-display lock__clock" id="lock-clock"></p>
-        <p class="type-title" id="lock-date"></p>
+        <p class="type-title"><span id="lock-date"></span><span id="lock-temperature" aria-label="Temperature, 27 degrees"> · 27°</span></p>
         <p class="type-caption" id="lock-event">Design review<br>2 to 3 pm</p>
         <div class="lock__counts" id="lock-counts"></div>
       </div>
@@ -71,7 +71,7 @@
           <input class="field" id="shelf-search" type="search" placeholder="Apps, people, settings" autocomplete="off">
           <div class="shelf__results" id="shelf-results"></div>
         </div>
-        <div class="home__page" aria-label="Tile Grid">
+        <div class="home__page home__page--tiles" aria-label="Tile Grid">
           <div class="home__scroll">
             <div class="tile-grid" id="tile-grid"></div>
             <div class="home__pager">

@@ -25,16 +25,12 @@ Nothing here blocks the specification. Each item is assigned to the [roadmap](./
 | A version of the mark drawn for the pixel grid at 16 px | Brand identity, when a designer refines the mark |
 | The Android boot animation rendered as frames from the boot sequence | 0.5 System image |
 | How the platform's recents service works in the current LineageOS branch, to size Home providing multitasking | 0.1 Foundation |
-| On the lock screen: the PIN and biometric step, whether notification content shows, who supplies the detail line, and media controls | 0.6 SystemUI |
+| On the lock screen: the PIN and biometric step, the app that supplies the temperature, and how the media controls are drawn | 0.6 SystemUI |
 | The Settings categories other than Personalization | 0.7 Settings |
 | What the Shelf shows before a search, beyond recent apps | 0.3 Home |
-| The lowest value the Tile Opacity slider allows, and whether the wallpaper is darkened behind the grid at low values | 0.3 Home, with real wallpapers |
 | With gestures on, how the Pivot, Home, and multitasking behave when a sideways swipe starts at the screen edge | 0.3 Home |
 | The fields of each Tile Template as the API will expose them | 0.4 Live tiles |
 | Fine-tuning the motion values, accepted for the first version, on a real device | 0.3 Home |
-| Confirmation from the maintainer that Lawnicons is bundled. Its license, now read, allows it ([icons.md](./brise/icons.md)). | 0.1 Foundation |
-| The exact prefix that marks a CobogOS commit in a fork | 0.1 Foundation |
-| Whether 0.x versions carry a codename | 0.1 Foundation |
 | Whether the workstation can be used and extended for full builds | 0.1 Foundation, which requires the first full build |
 | Sourcing and selecting the core sounds | 0.5 System image |
 | Bootloader unlock path for the test phone | Before 0.5, once the creator has the phone back |

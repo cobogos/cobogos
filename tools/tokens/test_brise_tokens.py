@@ -362,12 +362,42 @@ class BriseTokensTest(unittest.TestCase):
             with self.subTest(**inputs):
                 self.assertGreaterEqual(ratio, 4.5)
 
+    def test_a_see_through_tile_never_reads_worse_than_the_factory_allows(self):
+        """Over a white wallpaper, the worst there is, darkened as the tokens say."""
+        every = [bt.resolve(self.doc, inputs) for inputs in self.every_combination_of("accent")]
+
+        def ratio(tokens, opacity):
+            factory = tokens["tile.opacity"]
+            share = (factory - opacity) / (factory - tokens["tile.scrimFullAt"])
+            ground = 1 - tokens["tile.scrim"] * min(1, max(0, share))
+            fill = {**tokens["color.accent.fill"], "components": [
+                opacity * part + (1 - opacity) * ground
+                for part in tokens["color.accent.fill"]["components"]]}
+            return bt.contrast(tokens["color.text.onAccent"], fill)
+
+        floor = min(ratio(tokens, tokens["tile.opacity"]) for tokens in every)
+        for percent in range(101):
+            with self.subTest(percent=percent):
+                self.assertGreaterEqual(min(ratio(tokens, percent / 100) for tokens in every), floor)
+
     def test_accent_text_is_legible_on_the_background(self):
         for inputs in self.every_combination_of("accent", "theme"):
             tokens = bt.resolve(self.doc, inputs)
             ratio = bt.contrast(tokens["color.accent.text"], tokens["color.background"])
             with self.subTest(**inputs):
                 self.assertGreaterEqual(ratio, 4.5)
+
+    def test_a_page_over_the_wallpaper_is_legible(self):
+        """The Shelf and the App List cover the wallpaper: text there reads over the worst one."""
+        for inputs in self.every_combination_of("theme"):
+            tokens = bt.resolve(self.doc, inputs)
+            cover = tokens["surface.scrim"]
+            for wallpaper in (0, 1):
+                ground = {**tokens["color.background"], "components": [
+                    cover * part + (1 - cover) * wallpaper
+                    for part in tokens["color.background"]["components"]]}
+                with self.subTest(wallpaper=wallpaper, **inputs):
+                    self.assertGreaterEqual(bt.contrast(tokens["color.text.primary"], ground), 4.5)
 
     def test_text_is_legible_on_background_and_surfaces(self):
         for inputs in self.every_combination_of("theme"):
