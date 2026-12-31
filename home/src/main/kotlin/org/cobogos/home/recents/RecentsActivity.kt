@@ -18,6 +18,7 @@ class RecentsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        recents.refresh()
         val fromApp = intent.getBooleanExtra(FROM_APP, false)
         setContent {
             HomeTheme {
@@ -30,12 +31,27 @@ class RecentsActivity : ComponentActivity() {
                     onClose = recents::close,
                     onCloseAll = { recents.closeAll(); goHome() },
                     onInfo = { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", it.app.id.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
-                    onSplit = { recents.split(it); finish() },
+                    onSplit = { first, second -> recents.split(first, second); finish() },
                     onLeave = ::goHome,
                 )
             }
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        onScreen = this
+    }
+
+    /** Left for anything else, it is over: the next time it opens as new, on the right card. */
+    override fun onStop() {
+        super.onStop()
+        if (onScreen == this) onScreen = null
+        finish()
+    }
+
+    /** As the back action does. */
+    fun leave() = onBackPressedDispatcher.onBackPressed()
 
     private fun goHome() {
         startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -45,5 +61,8 @@ class RecentsActivity : ComponentActivity() {
     companion object {
         /** Whether an app was on screen, and not Home. */
         const val FROM_APP = "fromApp"
+
+        var onScreen: RecentsActivity? = null
+            private set
     }
 }

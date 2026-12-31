@@ -34,7 +34,7 @@ class RecentsTest {
 
     private fun show(fromApp: Boolean, motion: MotionLevel = MotionLevel.Reduced) = compose.setContent {
         BriseTheme(BrisePreferences(motion = motion)) {
-            RecentsScreen(tasks, fromApp, true, { log += "open ${it.app.name}" }, { log += "close ${it.app.name}"; tasks = tasks - it }, { log += "close all"; tasks = emptyList() }, { log += "info ${it.app.name}" }, { log += "split ${it.app.name}" }, { log += "leave" })
+            RecentsScreen(tasks, fromApp, true, { log += "open ${it.app.name}" }, { log += "close ${it.app.name}"; tasks = tasks - it }, { log += "close all"; tasks = emptyList() }, { log += "info ${it.app.name}" }, { first, second -> log += "split ${first.app.name} and ${second.app.name}" }, { log += "leave" })
         }
     }
 
@@ -72,7 +72,12 @@ class RecentsTest {
         compose.onAllNodesWithText("Close all").assertCountEquals(0)
         card("Music").performTouchInput { down(centerRight.copy(x = width - 4f)); up() }
         compose.onNodeWithText("Split screen").performClick()
-        assertEquals(listOf("split Music"), log)
+        compose.onNodeWithText("Choose the other app").assertIsDisplayed()
+        card("Messages").performClick()
+        assertEquals(listOf("split Music and Messages"), log)
+        card("Music").performTouchInput { down(centerRight.copy(x = width - 4f)); up() }
+        compose.onNodeWithText("Choose the other app").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Open Messages").performTouchInput { down(topCenter.copy(y = -200f)); up() }
         compose.onNodeWithText("Close all").performClick()
         compose.onNodeWithText("No recent apps").assertIsDisplayed()
         compose.onAllNodesWithText("Close all").assertCountEquals(0)

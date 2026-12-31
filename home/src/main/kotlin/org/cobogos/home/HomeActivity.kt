@@ -43,8 +43,14 @@ class HomeActivity : ComponentActivity(), HomeActions {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        isOnScreen = false
+    }
+
     override fun onStart() {
         super.onStart()
+        isOnScreen = true
         ui?.let { if (it.motion.phase == TileMotion.Phase.Gone) it.returned = true }
     }
 
@@ -82,4 +88,10 @@ class HomeActivity : ComponentActivity(), HomeActions {
     override fun move(id: TileId, onto: TileId) = model.move(id, onto)
     override fun resize(id: TileId) = model.resize(id)
     override fun change(id: TileId, change: (PinnedTile) -> PinnedTile) = model.change(id, change)
+
+    companion object {
+        /** Multitasking opens on another card when it is not opened from an app. */
+        var isOnScreen = false
+            private set
+    }
 }

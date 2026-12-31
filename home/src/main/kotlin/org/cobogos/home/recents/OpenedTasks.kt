@@ -13,7 +13,7 @@ class OpenedTasks(private val model: HomeModel, private val apps: AppRepository)
     override fun open(task: RecentTask, from: Rect?) {
         if (apps.open(task.app.id, null)) model.opened(task.app.id)
     }
-    override fun split(task: RecentTask) = Unit
+    override fun split(first: RecentTask, second: RecentTask) = Unit
     override fun close(task: RecentTask) = model.forget(task.app.id)
     override fun closeAll() = model.forget(null)
 }

@@ -1,0 +1,14 @@
+{
+  "package": "org.cobogos.home",
+  "privileged": {
+    "android.permission.REAL_GET_TASKS": "Multitasking lists the recent apps of the phone."
+  },
+  "signature": {
+    "android.permission.READ_FRAME_BUFFER": "Multitasking shows the last picture of each app.",
+    "android.permission.REMOVE_TASKS": "Swiping a card up, and Close all, end those apps.",
+    "android.permission.START_TASKS_FROM_RECENTS": "Tapping a card returns to that app."
+  },
+  "granted": {
+    "android.permission.READ_CONTACTS": "The Shelf finds people."
+  }
+}

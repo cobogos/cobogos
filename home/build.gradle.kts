@@ -18,6 +18,7 @@ android {
     }
     buildFeatures {
         compose = true
+        aidl = true
     }
     buildTypes {
         release {
@@ -43,6 +44,7 @@ roborazzi {
 dependencies {
     implementation(project(":brise:library"))
     implementation(project(":tiles:api"))
+    compileOnly(project(":platform:stubs"))
     implementation(libs.activity.compose)
     implementation(libs.androidx.core)
     implementation(libs.coroutines.android)

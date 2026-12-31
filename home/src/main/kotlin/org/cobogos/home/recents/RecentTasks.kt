@@ -15,8 +15,11 @@ data class RecentTask(val id: Int, val app: App, val snapshot: Bitmap? = null)
 interface RecentTasks {
     val tasks: Flow<List<RecentTask>>
     val canSplit: Boolean
+
+    /** Reads the tasks again. Multitasking asks for it each time it opens. */
+    fun refresh() = Unit
     fun open(task: RecentTask, from: Rect? = null)
-    fun split(task: RecentTask)
+    fun split(first: RecentTask, second: RecentTask)
     fun close(task: RecentTask)
     fun closeAll()
 }

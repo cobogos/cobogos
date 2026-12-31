@@ -2,6 +2,7 @@ package org.cobogos.home
 
 import android.app.Application
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -11,6 +12,7 @@ import kotlinx.coroutines.MainScope
 import org.cobogos.home.apps.PlatformApps
 import org.cobogos.home.apps.PlatformDirectory
 import org.cobogos.home.recents.OpenedTasks
+import org.cobogos.home.recents.PlatformTasks
 import org.cobogos.home.recents.RecentTasks
 import org.cobogos.home.tiles.ListenerSources
 import org.cobogos.home.tiles.PublishLimit
@@ -24,8 +26,13 @@ class HomeApplication : Application() {
         TileStore(File(filesDir, "tiles"), PublishLimit(now = SystemClock::elapsedRealtime)) { delay, action -> handler.postDelayed(action, delay) }
     }
     private val saved by lazy { getSharedPreferences("home", Context.MODE_PRIVATE) }
+    private val scope = MainScope()
     val preferences: PreferenceStore by lazy { LocalPreferences(saved) }
     val apps by lazy { PlatformApps(this) }
-    val recents: RecentTasks by lazy { OpenedTasks(model, apps) }
-    val model by lazy { HomeModel(MainScope(), Dispatchers.IO, apps, PlatformDirectory(this), ListenerSources, tiles, GridStore(saved), preferences) }
+    val recents: RecentTasks by lazy {
+        // Only the system image gives this one.
+        if (checkSelfPermission("android.permission.REMOVE_TASKS") == PackageManager.PERMISSION_GRANTED) PlatformTasks(this, model, scope, Dispatchers.IO)
+        else OpenedTasks(model, apps)
+    }
+    val model by lazy { HomeModel(scope, Dispatchers.IO, apps, PlatformDirectory(this), ListenerSources, tiles, GridStore(saved), preferences) }
 }

@@ -89,13 +89,15 @@ fun RecentsScreen(
     onClose: (RecentTask) -> Unit,
     onCloseAll: () -> Unit,
     onInfo: (RecentTask) -> Unit,
-    onSplit: (RecentTask) -> Unit,
+    onSplit: (first: RecentTask, second: RecentTask) -> Unit,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
     var held by remember { mutableStateOf<Int?>(null) }
+    // The first of two apps to share the screen, while the second is being chosen.
+    var splitting by remember { mutableStateOf<RecentTask?>(null) }
     val center = remember(tasks.isEmpty()) { (tasks.size - if (fromApp) 2 else 1).coerceAtLeast(0) }
     val row = rememberLazyListState(center)
     val clock = remember { Animatable(0f) }
@@ -120,10 +122,10 @@ fun RecentsScreen(
             onOpen(task)
         }
     }
-    BackHandler { if (held != null) held = null else tasks.lastOrNull()?.takeIf { fromApp }?.let(::open) ?: onLeave() }
+    BackHandler { if (held != null) held = null else if (splitting != null) splitting = null else tasks.lastOrNull()?.takeIf { fromApp }?.let(::open) ?: onLeave() }
 
     Column(modifier.fillMaxSize().background(tokens.colorBackground)) {
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().pointerInput(Unit) { detectTapGestures { held = null } }, Alignment.Center) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().pointerInput(Unit) { detectTapGestures { held = null; splitting = null } }, Alignment.Center) {
             val screen = maxWidth / (maxHeight + tokens.space8)
             if (tasks.isEmpty()) {
                 Text(stringResource(R.string.no_recent_apps), color = tokens.colorTextSecondary)
@@ -138,13 +140,16 @@ fun RecentsScreen(
                 ) {
                     itemsIndexed(tasks, key = { _, task -> task.id }) { index, task ->
                         val isHeld = held == task.id
-                        val presence by animateFloatAsState(if (held != null && !isHeld) tokens.tileReceded else 1f, tween(tokens.motionDurationTilt, easing = tokens.motionEasingStandard), label = "recede")
+                        val presence by animateFloatAsState(if (held != null && !isHeld || splitting == task) tokens.tileReceded else 1f, tween(tokens.motionDurationTilt, easing = tokens.motionEasingStandard), label = "recede")
                         TaskCard(
                             task,
                             screen,
                             isHeld,
-                            onTap = { if (held != null) held = task.id else open(task) },
-                            onHold = { held = task.id },
+                            onTap = {
+                                val first = splitting
+                                if (first != null) { if (first != task) onSplit(first, task) } else if (held != null) held = task.id else open(task)
+                            },
+                            onHold = { if (splitting == null) held = task.id },
                             onClose = { if (isHeld) held = null; onClose(task) },
                             // Feather: the newest arrives first. On leaving, those on each side of the chosen one move away from it.
                             Modifier.animateItem().graphicsLayer {
@@ -176,8 +181,12 @@ fun RecentsScreen(
         if (task != null) {
             CommandBar(listOfNotNull(
                 Command(BriseIcons.About, stringResource(R.string.app_info)) { held = null; onInfo(task) },
-                if (canSplit) Command(BriseIcons.Split, stringResource(R.string.split_screen)) { held = null; onSplit(task) } else null,
+                if (canSplit && tasks.size > 1) Command(BriseIcons.Split, stringResource(R.string.split_screen)) { held = null; splitting = task } else null,
             ))
+        } else if (splitting != null) {
+            Box(Modifier.fillMaxWidth().background(tokens.colorSurface).height(tokens.sizeTouchTarget + tokens.space5), Alignment.Center) {
+                Text(stringResource(R.string.choose_other))
+            }
         } else if (tasks.isNotEmpty()) {
             CommandBar(listOf(Command(BriseIcons.Close, stringResource(R.string.close_all), onCloseAll)))
         }

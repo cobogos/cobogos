@@ -70,7 +70,7 @@ class HomeScreenshotTest(private val theme: Theme, private val corner: CornerSty
     @Test fun search() = capture("search", SHELF, results = SearchResults(Samples.apps.filter { it.name.startsWith("Ca") }, listOf(Person("Carla", "")), listOf(SettingEntry("Mobile data", ""))))
 
     @Test fun recents() = screen("recents") {
-        RecentsScreen(listOf("Notes", "Music", "Messages").mapIndexed { index, name -> RecentTask(index, Samples.app(name), Samples.artwork.takeIf { index == 1 }) }, true, false, {}, {}, {}, {}, {}, {})
+        RecentsScreen(listOf("Notes", "Music", "Messages").mapIndexed { index, name -> RecentTask(index, Samples.app(name), Samples.artwork.takeIf { index == 1 }) }, true, false, {}, {}, {}, {}, { _, _ -> }, {})
     }
 
     @Test fun personalTheme() = personal(0)

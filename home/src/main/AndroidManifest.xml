@@ -3,6 +3,12 @@
 
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
+    <!-- Only the system image gives these. Each is explained in permissions.json. -->
+    <uses-permission android:name="android.permission.REAL_GET_TASKS" />
+    <uses-permission android:name="android.permission.READ_FRAME_BUFFER" />
+    <uses-permission android:name="android.permission.REMOVE_TASKS" />
+    <uses-permission android:name="android.permission.START_TASKS_FROM_RECENTS" />
+
     <!-- Home lists every app that can be opened. -->
     <queries>
         <intent>
@@ -48,6 +54,17 @@
             android:launchMode="singleInstance"
             android:taskAffinity=""
             android:theme="@style/Home.Screen" />
+
+        <!-- SystemUI connects here, and only it can. -->
+        <service
+            android:name=".recents.RecentsService"
+            android:directBootAware="true"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE">
+            <intent-filter>
+                <action android:name="android.intent.action.QUICKSTEP_SERVICE" />
+            </intent-filter>
+        </service>
 
         <activity
             android:name=".personal.PersonalizationActivity"
