@@ -9,11 +9,14 @@ import android.os.SystemClock
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import org.cobogos.home.apps.PlatformApps
 import org.cobogos.home.apps.PlatformDirectory
 import org.cobogos.home.recents.OpenedTasks
 import org.cobogos.home.recents.PlatformTasks
 import org.cobogos.home.recents.RecentTasks
+import org.cobogos.home.system.AndroidPlatform
+import org.cobogos.home.system.follow
 import org.cobogos.home.tiles.ListenerSources
 import org.cobogos.home.tiles.PublishLimit
 import org.cobogos.home.tiles.TileStore
@@ -34,5 +37,12 @@ class HomeApplication : Application() {
         if (checkSelfPermission("android.permission.REMOVE_TASKS") == PackageManager.PERMISSION_GRANTED) PlatformTasks(this, model, scope, Dispatchers.IO)
         else OpenedTasks(model, apps)
     }
+    override fun onCreate() {
+        super.onCreate()
+        if (checkSelfPermission("android.permission.CHANGE_OVERLAY_PACKAGES") == PackageManager.PERMISSION_GRANTED) {
+            scope.launch(Dispatchers.IO) { AndroidPlatform(this@HomeApplication).follow(preferences.preferences) }
+        }
+    }
+
     val model by lazy { HomeModel(scope, Dispatchers.IO, apps, PlatformDirectory(this), ListenerSources, tiles, GridStore(saved), preferences) }
 }

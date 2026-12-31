@@ -1,7 +1,9 @@
 {
   "package": "org.cobogos.home",
   "privileged": {
-    "android.permission.REAL_GET_TASKS": "Multitasking lists the recent apps of the phone."
+    "android.permission.REAL_GET_TASKS": "Multitasking lists the recent apps of the phone.",
+    "android.permission.CHANGE_OVERLAY_PACKAGES": "The Accent and the Corner Style apply to the whole phone.",
+    "android.permission.MODIFY_DAY_NIGHT_MODE": "So does the theme."
   },
   "signature": {
     "android.permission.READ_FRAME_BUFFER": "Multitasking shows the last picture of each app.",

@@ -1,0 +1,69 @@
+package org.cobogos.home
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.cobogos.brise.Accent
+import org.cobogos.brise.BrisePreferences
+import org.cobogos.brise.CornerStyle
+import org.cobogos.brise.GridDensity
+import org.cobogos.brise.Theme
+import org.cobogos.home.system.Platform
+import org.cobogos.home.system.follow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SystemAppearanceTest {
+    private class FakePlatform : Platform {
+        var dark: Boolean? = null
+        val on = mutableSetOf<String>()
+        val calls = mutableListOf<String>()
+
+        override fun setDark(dark: Boolean) {
+            this.dark = dark
+        }
+
+        override fun setOverlay(name: String, on: Boolean) {
+            calls += name
+            if (on) this.on += name else this.on -= name
+        }
+    }
+
+    private fun follow(check: (MutableStateFlow<BrisePreferences>, FakePlatform) -> Unit) = runTest(UnconfinedTestDispatcher()) {
+        val preferences = MutableStateFlow(BrisePreferences())
+        val platform = FakePlatform()
+        backgroundScope.launch { platform.follow(preferences) }
+        check(preferences, platform)
+    }
+
+    @Test
+    fun theFactoryLookNeedsNoOverlay() = follow { _, platform ->
+        assertEquals(true, platform.dark)
+        assertEquals(emptySet<String>(), platform.on)
+    }
+
+    @Test
+    fun oneOverlayPerChoiceIsOn() = follow { preferences, platform ->
+        preferences.value = BrisePreferences(theme = Theme.Light, accent = Accent.Mata, corner = CornerStyle.Classic)
+        preferences.value = preferences.value.copy(accent = Accent.Jade)
+        assertEquals(false, platform.dark)
+        assertEquals(setOf("org.cobogos.overlay.framework.accent_jade", "org.cobogos.overlay.framework.corner_classic"), platform.on)
+    }
+
+    @Test
+    fun theNewOverlayGoesOnFirst() = follow { preferences, platform ->
+        preferences.value = BrisePreferences(accent = Accent.Mata)
+        platform.calls.clear()
+        preferences.value = BrisePreferences(accent = Accent.Jade)
+        assertTrue(platform.calls.first().endsWith("accent_jade"))
+    }
+
+    @Test
+    fun whatDoesNotConcernAndroidLeavesItAlone() = follow { preferences, platform ->
+        platform.calls.clear()
+        preferences.value = BrisePreferences(density = GridDensity.Six)
+        assertEquals(emptyList<String>(), platform.calls)
+    }
+}

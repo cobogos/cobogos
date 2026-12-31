@@ -83,6 +83,12 @@ One system setting sits beside them. It changes behavior, not Brise Tokens.
 |---|---|---|
 | System navigation | Buttons (back, home, multitasking), Gestures | Buttons |
 
+Home applies the theme, the Accent, and the Corner Style to the whole phone: it sets Android's night mode and turns on the overlay of each choice ([ADR-0011](./adr/0011-xml-follows-preferences-through-resource-overlays.md)). As an ordinary app it changes only itself.
+
+## How SystemUI reaches multitasking
+
+The resource `config_recentsComponentName` names the component that presents recent apps, and `vendor_cobogos` sets it to Home. SystemUI connects to a service in that package that answers the action `android.intent.action.QUICKSTEP_SERVICE`, hands it the door to split screen, and calls it when the multitasking button is pressed. The platform gives the pictures of recent apps, and the right to close them, only to an app signed with its key, which is why each permission is listed in `home/permissions.json`. As an ordinary app, Home shows only what it opened itself.
+
 ## Two build tiers
 
 ```mermaid

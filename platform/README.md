@@ -6,5 +6,6 @@
 |---|---|
 | `ActivityTaskManager`, `IActivityTaskManager` | Opening and closing a recent app |
 | `ITaskSnapshotManager`, `TaskSnapshot` | The picture on a card of Multitasking |
+| `IOverlayManager`, `ServiceManager` | Making the whole phone follow the Accent and the Corner Style |
 
 The two AIDL files under `home/src/main/aidl/` follow the same rule: each names only the calls Home answers or makes, with the numbers the platform gives them.
