@@ -43,7 +43,14 @@ private fun BrisePreferences.look() = Look(theme == Theme.Dark, overlaysOf(accen
 suspend fun Platform.follow(preferences: Flow<BrisePreferences>) = preferences.map { it.look() }.distinctUntilChanged().collect { look ->
     setDark(look.dark)
     // The new one goes on before the old one goes off, so the factory look never shows between them.
-    everyOverlay.sortedBy { it !in look.overlays }.forEach { setOverlay(it, it in look.overlays) }
+    everyOverlay.sortedBy { it !in look.overlays }.forEach { name ->
+        try {
+            setOverlay(name, name in look.overlays)
+        } catch (error: SecurityException) {
+            // One part of Android keeps its look. It must not take the home screen down with it.
+            Log.w("Appearance", "Android refused the overlay $name", error)
+        }
+    }
 }
 
 /** It needs CHANGE_OVERLAY_PACKAGES, which only the system image gives. */

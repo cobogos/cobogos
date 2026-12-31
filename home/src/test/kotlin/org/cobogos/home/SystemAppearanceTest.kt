@@ -16,12 +16,16 @@ import org.cobogos.home.system.follow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class SystemAppearanceTest {
     private class FakePlatform : Platform {
         var dark: Boolean? = null
         val on = mutableSetOf<String>()
         val calls = mutableListOf<String>()
+        var refused = ""
 
         override fun setDark(dark: Boolean) {
             this.dark = dark
@@ -29,6 +33,7 @@ class SystemAppearanceTest {
 
         override fun setOverlay(name: String, on: Boolean) {
             calls += name
+            if (name == refused) throw SecurityException("not allowed")
             if (on) this.on += name else this.on -= name
         }
     }
@@ -66,6 +71,15 @@ class SystemAppearanceTest {
         platform.calls.clear()
         preferences.value = BrisePreferences(accent = Accent.Jade)
         assertTrue(platform.calls.first().endsWith("accent_jade"))
+    }
+
+    @Test
+    fun anOverlayAndroidRefusesDoesNotStopTheOthers() = follow { preferences, platform ->
+        platform.refused = "org.cobogos.overlay.permissions.corner_classic"
+        preferences.value = BrisePreferences(corner = CornerStyle.Classic)
+        assertEquals(listOf("framework", "systemui", "settings").map { "org.cobogos.overlay.$it.corner_classic" }.toSet(), platform.on)
+        preferences.value = BrisePreferences(accent = Accent.Jade)
+        assertEquals(setOf("org.cobogos.overlay.framework.accent_jade"), platform.on)
     }
 
     @Test

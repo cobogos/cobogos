@@ -303,6 +303,7 @@
     },
     "permissions": {
       "package": "com.android.permissioncontroller",
+      "overlayable": "SafetyCenterStyles",
       "resources": {
         "sc_brand_chip_corner_radius": "radius.control",
         "sc_button_corner_radius": "radius.control",
