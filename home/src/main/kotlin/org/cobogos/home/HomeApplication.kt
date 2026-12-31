@@ -1,0 +1,28 @@
+package org.cobogos.home
+
+import android.app.Application
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import org.cobogos.home.apps.PlatformApps
+import org.cobogos.home.apps.PlatformDirectory
+import org.cobogos.home.tiles.ListenerSources
+import org.cobogos.home.tiles.PublishLimit
+import org.cobogos.home.tiles.TileStore
+
+/** Holds what outlives the screen: Home and the tile service are one process. */
+class HomeApplication : Application() {
+    // The tile service may be called before onCreate, so everything is made when it is first needed.
+    val tiles by lazy {
+        val handler = Handler(Looper.getMainLooper())
+        TileStore(File(filesDir, "tiles"), PublishLimit(now = SystemClock::elapsedRealtime)) { delay, action -> handler.postDelayed(action, delay) }
+    }
+    private val saved by lazy { getSharedPreferences("home", Context.MODE_PRIVATE) }
+    val preferences: PreferenceStore by lazy { LocalPreferences(saved) }
+    val apps by lazy { PlatformApps(this) }
+    val model by lazy { HomeModel(MainScope(), Dispatchers.IO, apps, PlatformDirectory(this), ListenerSources, tiles, GridStore(saved), preferences) }
+}

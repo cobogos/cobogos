@@ -29,4 +29,25 @@
     <string name="split_screen">Split screen</string>
     <string name="close_all">Close all</string>
     <string name="no_recent_apps">No recent apps</string>
+    <string name="media_previous">Previous</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_play">Play</string>
+    <string name="media_next">Next</string>
+    <string name="listener_name">Live Tiles</string>
+    <string name="setting_wifi">Wi-Fi</string>
+    <string name="setting_bluetooth">Bluetooth</string>
+    <string name="setting_mobile_data">Mobile data</string>
+    <string name="setting_airplane">Airplane mode</string>
+    <string name="setting_display">Display</string>
+    <string name="setting_sound">Sound</string>
+    <string name="setting_notifications">Notifications</string>
+    <string name="setting_battery">Battery</string>
+    <string name="setting_storage">Storage</string>
+    <string name="setting_apps">Apps</string>
+    <string name="setting_location">Location</string>
+    <string name="setting_security">Security</string>
+    <string name="setting_accessibility">Accessibility</string>
+    <string name="setting_language">Language</string>
+    <string name="setting_date">Date and time</string>
+    <string name="setting_about">About the phone</string>
 </resources>
