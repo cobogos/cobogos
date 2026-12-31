@@ -19,6 +19,7 @@ The files of the CobogOS mark. The rules for using them are in [docs/brand.md](.
 | `bootanimation.zip` | The loading mark, then `boot.svg`, as frames in the format of Android | The system image |
 | `loading.svg` | The modules turning over in a cascade, looping | Loading states |
 | `intro.svg` | The boot sequence followed by the wordmark arriving | The website |
+| `wallpapers/` | The pictures that come with the system | The image, and [its own page](./wallpapers/README.md) |
 | `preview.html` | A page showing every file here, with the animations | Open it in a browser to look at the brand |
 | `cover-readme.svg` | The intro sequence centered on black, 1280 × 360 | The top of the README |
 | `cover-github.svg`, `cover-github.png` | The lockup centered on black, 1280 × 640 | The repository's social preview on GitHub |

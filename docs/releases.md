@@ -16,6 +16,7 @@ Everything before the first stable version is 0.x. Each milestone in the [roadma
 
 Each major version, from 1.0 on, has a codename on the theme "Brasilidades", with no fixed category. A codename is never a registered trademark, the name of a living person, or religious or political.
 
+- Each major version has [wallpapers](../brand/wallpapers/README.md) that refer to its codename.
 - 1.0 is "Olinda". The 0.x versions carry no codename.
 - "Samba" is noted as a candidate for a later version.
 
