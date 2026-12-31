@@ -272,7 +272,7 @@
 .device__screen[data-cover] .system-nav { position: relative; z-index: 4; background: transparent; }
 .device__screen[data-cover="setup"] .status-bar { pointer-events: none; }
 .device__screen[data-cover="setup"] :is([data-action="home"], [data-action="recents"]) { visibility: hidden; }
-.device__screen[data-cover="call"] :is(.status-bar, .system-nav) { color: var(--color-text-on-accent); }
+.device__screen:is([data-cover="call"], [data-cover="alarm"]) :is(.status-bar, .system-nav) { color: var(--color-text-on-accent); }
 .setup, .call { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; padding: var(--space-8) var(--space-5) calc(var(--size-navigation-bar) + var(--space-3)); }
 .text-button { min-height: var(--size-touch-target); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-text-secondary); font: inherit; cursor: pointer; }
 .icon-button--plain { border-color: transparent; background: transparent; }
@@ -343,6 +343,81 @@
 .call .keypad__key .type-caption { color: inherit; }
 .call-return { position: absolute; top: 0; left: 50%; z-index: 5; height: var(--size-status-bar); padding: 0 var(--space-3); border: 0; border-radius: 0 0 var(--radius-control) var(--radius-control); background: var(--color-accent-fill); color: var(--color-text-on-accent); font-family: inherit; transform: translateX(-50%); white-space: nowrap; cursor: pointer; }
 .call-return::after { content: ""; position: absolute; inset: 0 0 calc(var(--size-status-bar) - var(--size-touch-target)); }
+
+/* ---- settings */
+.setting-row.toggle { gap: var(--space-4); }
+.settings__heading { margin: var(--space-2) 0 calc(var(--space-2) * -1); color: var(--color-text-secondary); }
+.settings__sample { margin: 0; min-height: calc(var(--type-body-font-size) * 7); }
+.settings__block { flex: none; height: calc(var(--size-touch-target) * 3.5); }
+.settings__block .timer__left { transform-origin: left; }
+.settings__level { position: relative; display: flex; flex-direction: column; align-items: center; color: var(--color-text-on-accent); }
+.share { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: var(--space-2) var(--space-4); }
+.share__bar { grid-column: 1 / -1; height: var(--size-slider); border-radius: var(--radius-inner); background: var(--color-border); overflow: hidden; }
+.share__bar span { display: block; width: var(--share); height: 100%; background: var(--color-accent-fill); }
+
+/* ---- clock */
+.clock { gap: var(--space-4); overflow: hidden; }
+.surface > .command-bar { margin: 0 calc(var(--space-5) * -1) calc(var(--space-6) * -1); }
+.clock__list { display: flex; flex-direction: column; gap: var(--space-6); }
+.clock .type-display, .clock__big { font-variant-numeric: tabular-nums; }
+.clock__big { font-size: calc(var(--type-display-font-size) * 1.5); }
+.alarm-row { display: flex; align-items: center; justify-content: space-between; }
+.alarm-row > button { display: flex; flex-direction: column; gap: var(--space-1); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.alarm-row[data-off] .type-display { color: var(--color-text-secondary); }
+.city-row { display: flex; align-items: center; justify-content: space-between; }
+.alarm-edit { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: var(--space-4); }
+.wheels { display: flex; align-items: center; justify-content: center; gap: var(--space-4); }
+.wheel { height: calc(var(--type-display-font-size) * 4.5); padding: calc(var(--type-display-font-size) * 1.5) var(--space-3); overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; cursor: pointer; mask-image: linear-gradient(transparent, var(--color-neutral-black) 35%, var(--color-neutral-black) 65%, transparent); }
+.wheel::-webkit-scrollbar { display: none; }
+.wheel span { height: calc(var(--type-display-font-size) * 1.5); display: flex; align-items: center; scroll-snap-align: center; color: var(--color-text-secondary); }
+.wheel span[data-on] { color: var(--color-text-primary); }
+.timer { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); }
+.timer__block { position: relative; flex: 1; border-radius: var(--radius-surface); background: color-mix(in srgb, var(--color-accent-fill) 45%, var(--color-neutral-black)); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.timer__left { position: absolute; inset: 0; background: var(--color-accent-fill); transform-origin: bottom; }
+.timer__block .clock__big { position: relative; color: var(--color-text-on-accent); }
+.stopwatch { display: flex; flex-direction: column; gap: var(--space-6); padding-top: var(--space-6); }
+.laps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
+.laps li { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+
+/* ---- camera: the picture is the screen, in both themes */
+.device__screen[data-over="camera"] .system-nav { position: relative; z-index: 4; background: transparent; }
+.device__screen[data-over="camera"]:not([data-cover]) :is(.status-bar, .system-nav) { color: var(--color-text-on-accent); }
+.camera.surface { padding: 0; overflow: visible; }
+.camera__page { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; background: var(--color-neutral-black); color: var(--color-text-on-accent); overflow: hidden; }
+.camera__scene { position: absolute; inset: 0; touch-action: none; }
+.camera__view { position: absolute; inset: 0; background: var(--color-palette-mare-fill); transform: scale(calc(0.6 + var(--zoom, 1) * 0.6)); transition: transform var(--motion-duration-flip) var(--motion-easing-standard); }
+.camera__page[data-front] .camera__view { background: var(--color-palette-caramelo-fill); }
+.camera__sun { position: absolute; left: 56%; top: 30%; width: 18%; aspect-ratio: 1; border-radius: 50%; background: var(--color-palette-ipe-fill); }
+.camera__hill { position: absolute; left: -12%; bottom: 34%; width: 80%; aspect-ratio: 2; border-radius: 999px 999px 0 0; background: var(--color-palette-mata-fill); }
+.camera__sea { position: absolute; inset: 66% 0 0; background: var(--color-palette-anil-fill); }
+.camera__guides { position: absolute; inset: 0 0 38%; background: linear-gradient(90deg, transparent 33.2%, currentColor 33.2% 33.5%, transparent 33.5% 66.5%, currentColor 66.5% 66.8%, transparent 66.8%), linear-gradient(transparent 33.2%, currentColor 33.2% 33.4%, transparent 33.4% 66.6%, currentColor 66.6% 66.8%, transparent 66.8%); opacity: 0.5; }
+.camera__time { position: absolute; top: var(--space-8); left: 50%; margin: var(--space-3) 0 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); background: var(--color-semantic-error-on-light); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.camera__controls { position: relative; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-5) calc(var(--size-navigation-bar) + var(--space-2)); background: color-mix(in srgb, var(--color-neutral-black) 55%, transparent); }
+.camera__row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.camera__row > :last-child { justify-self: end; }
+.camera__button { justify-self: start; min-width: var(--size-touch-target); height: var(--size-touch-target); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; color: inherit; font: inherit; display: flex; align-items: center; justify-content: center; gap: var(--space-1); cursor: pointer; }
+.camera__button svg { width: var(--size-icon); height: var(--size-icon); }
+.camera__zooms { display: flex; gap: var(--space-1); }
+.camera__zooms button { width: var(--size-touch-target); height: var(--size-touch-target); padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.camera__zooms button[aria-pressed="true"] { background: color-mix(in srgb, var(--color-neutral-black) 45%, transparent); font-weight: var(--type-body-strong-font-weight); }
+.camera__last { width: calc(var(--size-touch-target) + var(--space-3)); aspect-ratio: 1; padding: 0; border: var(--border-width) solid currentColor; border-radius: var(--radius-control); background: transparent; color: inherit; cursor: pointer; }
+.camera__last[data-taken] { background: linear-gradient(var(--color-palette-mare-fill) 60%, var(--color-palette-anil-fill) 60%); }
+.camera__shutter { width: calc(var(--size-touch-target) * 1.8); aspect-ratio: 1; padding: var(--space-1); border: var(--border-width) solid currentColor; border-radius: var(--radius-surface); background: transparent; color: inherit; cursor: pointer; }
+.camera__shutter span { display: block; width: 100%; height: 100%; border-radius: var(--radius-control); background: currentColor; transition: transform var(--motion-duration-tilt) var(--motion-easing-standard); }
+.camera__shutter:active span { transform: scale(var(--motion-press-scale-tile)); }
+.camera__page[data-mode="video"] .camera__shutter span { background: var(--color-semantic-error-on-light); }
+.camera__page[data-recording] .camera__shutter span { transform: scale(0.45); }
+.camera__page[data-recording] :is(.camera__modes, .camera__last, [data-do="flip"], [data-do="more"]) { visibility: hidden; }
+.camera__page[data-mode="scan"] :is(.camera__last, [data-do="flip"], [data-do="more"]) { visibility: hidden; }
+.camera__page[data-mode="scan"] .camera__row:nth-of-type(3) { display: none; }
+.camera__more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tile-gap); }
+.camera__more .call__control { background: color-mix(in srgb, var(--color-neutral-black) 45%, transparent); }
+.camera__more .call__control[aria-pressed="true"] { background: var(--color-accent-fill); color: var(--color-text-on-accent); }
+.camera__modes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.camera__modes button { min-height: var(--size-touch-target); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--space-1); }
+.camera__modes button::after { content: ""; width: 100%; height: var(--size-slider); border-radius: var(--radius-inner); }
+.camera__modes button[aria-selected="true"] { font-weight: var(--type-body-strong-font-weight); }
+.camera__modes button[aria-selected="true"]::after { background: var(--color-accent-fill); }
 
 /* ---- boot: the mark loads, assembles itself, and the name rises below it (docs/brand.md) */
 .boot { position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; background: var(--color-neutral-black); }

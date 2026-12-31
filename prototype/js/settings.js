@@ -1,5 +1,5 @@
-// Settings: a root of categories with search, one category built as a Pivot
-// (Personalization, whose controls are the real preferences), and a system dialog.
+// Settings: a root of categories with search, each category as a Pivot, and a system
+// dialog. Personalization is here; the other categories are in settings-pages.js.
 
 (() => {
   const { onBack, motionAllowed } = window.brise;
@@ -17,7 +17,9 @@
     ["bell", "Notifications", "Per app, do not disturb"],
     ["apps", "Apps", "Installed apps, defaults"],
     ["battery", "Battery", "Usage, battery saver"],
-    ["system", "System", "Navigation, language, updates"],
+    ["privacy", "Privacy", "Screen lock, permissions, emergency"],
+    ["accessibility", "Accessibility", "Seeing, hearing, touch"],
+    ["system", "System", "Navigation, updates, storage"],
     ["about", "About", "CobogOS 1.0 Olinda"],
   ];
   const ACCENTS = [["cobogo", "Cobogó"], ["cobalto", "Cobalto"], ["anil", "Anil"], ["acai", "Açaí"], ["pitanga", "Pitanga"], ["urucum", "Urucum"],
@@ -71,6 +73,14 @@
         row.querySelector(".type-title").textContent = name;
         row.querySelector(".type-caption").textContent = detail;
         row.addEventListener("click", () => open(id));
+        return row;
+      }));
+      // A setting is found by its own name too, and opens where it is.
+      if (wanted) list.append(...everything().filter(({ name }) => name.toLowerCase().includes(wanted)).map(({ id, at, name, where }) => {
+        const row = el('<button class="setting-row" type="button"><span class="setting-row__text"><span class="type-title"></span><span class="type-caption text-secondary"></span></span></button>');
+        row.querySelector(".type-title").textContent = name;
+        row.querySelector(".type-caption").textContent = where;
+        row.addEventListener("click", () => open(id, at));
         return row;
       }));
       if (!list.children.length) list.append(el('<p class="type-body text-secondary">Nothing found</p>'));
@@ -136,9 +146,16 @@
     ]],
   ];
 
+  const PAGES = { personal: PERSONAL, ...window.briseSettingsPages({ el, choiceGroup, ask, open }) };
+
+  // Every setting by its name, and the section it is in: what search looks through.
+  let index = null;
+  const everything = () => (index ??= CATEGORIES.flatMap(([id, category]) => PAGES[id].flatMap(([, label, content], at) =>
+    content().flatMap((node) => [...node.querySelectorAll(".type-title")]).map((name) => ({ id, at, name: name.textContent, where: PAGES[id].length > 1 && label !== category ? `${category}, ${label}` : category })))));
+
   function renderCategory(id) {
     const [, name] = CATEGORIES.find(([key]) => key === id);
-    const sections = id === "personal" ? PERSONAL : [["about", "General", () => [el('<p class="type-body text-secondary">This category is not part of the prototype.</p>')]]];
+    const sections = PAGES[id];
     section = Math.min(section, sections.length - 1);
     // Changing a preference draws the category again: each section stays where it was scrolled to.
     const scrolled = surface.dataset.category === id ? [...surface.querySelectorAll(".pivot__page")].map((page) => page.scrollTop) : [];
@@ -150,7 +167,7 @@
     if (view === "root") renderRoot(); else renderCategory(view);
   }
 
-  function open(id) { view = id; section = 0; render(); }
+  function open(id, at = 0) { view = id; section = at; render(); }
 
   onBack(() => {
     if (window.brise.foreground() !== "settings" || view === "root") return false;
@@ -162,6 +179,6 @@
   document.querySelector(".panel").addEventListener("change", () => { if (window.brise.foreground() === "settings") render(); });
   document.addEventListener("brise:surface", (event) => { if (event.detail === "settings") render(); });
 
-  window.briseSettings = { open: (id) => { open(id); } };
+  window.briseSettings = { open };
   render();
 })();

@@ -134,6 +134,7 @@ test("first-run setup skips what is not chosen, applies what is, and ends on the
   await page.open();
   await page.evaluate(`briseSetup.start()`);
   await page.until(shown("#setup"));
+  assert.equal(await page.evaluate(`document.querySelector("#setup header").innerText.replace(/\\s+/g, " ").trim()`), "welcome to CobogOS Olinda");
   const button = `document.querySelector("#setup .dialog__actions .button").textContent`;
   await page.evaluate(`briseSetup.go(1)`);
   assert.equal(await page.evaluate(button), "Skip");
@@ -176,4 +177,69 @@ test("a call goes on while another surface is used, and the top of the screen le
   await page.until(shown("#call"));
   await page.evaluate(`document.querySelector(".call__foot button").click()`);
   assert.equal(await page.evaluate(shown("#call")) || await page.evaluate(shown("#call-return")), false);
+});
+
+// Waits for something the page draws on its own time.
+const until = (condition) => page.evaluate(`new Promise((done, fail) => {
+  const start = Date.now();
+  (function look() { if (${condition}) done(true); else if (Date.now() - start > 3000) fail(new Error("it never came")); else setTimeout(look, 20); })();
+})`);
+
+test("an alarm set in Clock joins the list, and the command bar leaves with its section", async () => {
+  await page.evaluate(`brise.openApp("clock").then(() => briseClock.open(0))`);
+  await until(`document.querySelectorAll(".alarm-row").length === 3`);
+  await page.evaluate(`document.querySelector(".clock .command-bar__action").click()`);
+  await until(`document.querySelector(".wheels")`);
+  await page.evaluate(`document.querySelector(".clock .command-bar__action").click()`);
+  await until(`document.querySelectorAll(".alarm-row").length === 4`);
+  await page.evaluate(`briseClock.open(2)`);
+  await page.evaluate(`briseClock.start(600)`);
+  await until(`document.querySelector(".timer")`);
+  await page.evaluate(`new Promise((done) => setTimeout(done, 400))`);
+  assert.equal(await page.evaluate(`Boolean(document.querySelector(".clock > .command-bar"))`), false);
+});
+
+test("back does not leave an alarm that sounds, and Stop does", async () => {
+  await page.evaluate(`briseClock.ring("Alarm")`);
+  await page.evaluate(`document.querySelector('.system-nav [aria-label="Back"]').click()`);
+  assert.equal(await page.evaluate(`document.querySelector("#alarm").hidden`), false);
+  await page.evaluate(`document.querySelector("#alarm .call__action").click()`);
+  assert.equal(await page.evaluate(`document.querySelector("#alarm").hidden`), true);
+});
+
+test("the camera keeps its mode while recording, and shows the last picture after", async () => {
+  await page.evaluate(`brise.openApp("camera")`);
+  await until(`document.querySelector(".camera__modes button")`);
+  await page.evaluate(`briseCamera.change("Video")`);
+  await page.evaluate(`document.querySelector(".camera__shutter").click()`);
+  await page.evaluate(`briseCamera.change("Photo")`);
+  assert.equal(await page.evaluate(`document.querySelector(".camera__page").dataset.mode`), "video");
+  await page.evaluate(`document.querySelector(".camera__shutter").click()`);
+  assert.equal(await page.evaluate(`document.querySelector(".camera__last").hasAttribute("data-taken")`), true);
+});
+
+test("a setting is found by its own name, and opens in its section", async () => {
+  await page.evaluate(`brise.openApp("settings").then(() => briseSettings.open("root"))`);
+  await page.evaluate(`(() => { const field = document.querySelector(".settings input"); field.value = "roaming"; field.dispatchEvent(new Event("input")); })()`);
+  await page.evaluate(`document.querySelector(".settings__list .setting-row").click()`);
+  assert.equal(await page.evaluate(`document.querySelector(".settings .pivot__tab[aria-selected=true]").textContent`), "Mobile");
+});
+
+test("a switch in Settings and its quick control are the same", async () => {
+  await page.evaluate(`brise.openApp("settings").then(() => briseSettings.open("network", 2))`);
+  const before = await page.evaluate(`briseControls.on("bluetooth")`);
+  await page.evaluate(`document.querySelectorAll(".settings .pivot__page")[2].querySelector("input").click()`);
+  assert.equal(await page.evaluate(`briseControls.on("bluetooth")`), !before);
+  await page.evaluate(`briseControls.set("bluetooth", ${before})`);
+});
+
+test("no category of Settings has more than four sections, and none is wider than the screen", async () => {
+  await page.evaluate(`brise.openApp("settings")`);
+  for (const id of ["network", "personal", "display", "bell", "apps", "battery", "privacy", "accessibility", "system", "about"]) {
+    await page.evaluate(`briseSettings.open("${id}")`);
+    const { tabs, wide } = await page.evaluate(`({ tabs: document.querySelectorAll(".settings .pivot__tab").length,
+      wide: [...document.querySelectorAll(".settings .pivot__page")].filter((one) => one.scrollWidth > one.clientWidth + 1).length })`);
+    assert.ok(tabs <= 4, id);
+    assert.equal(wide, 0, id);
+  }
 });

@@ -9,6 +9,8 @@
   const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 
   const ACCENTS = [...document.querySelectorAll('.panel input[name="accent"]')].map((input) => [input.value, input.dataset.label]);
+  // The name of the version, as About gives it. A 0.x version has a number in place of the codename.
+  const VERSION = "CobogOS Olinda";
   const LANGUAGES = ["English", "Português (Brasil)", "Español"];
   const NETWORKS = ["Olinda", "Café da Praça", "Marina's phone"];
   const LOCKS = [["pin", "PIN"], ["pattern", "Pattern"], ["password", "Password"]];
@@ -106,8 +108,8 @@
       actions: [],
     } : {
       welcome: true,
-      title: "hello",
-      line: "Let's make this phone yours.",
+      title: "welcome",
+      line: `to ${VERSION}`,
       content: [],
       actions: [["Start", next], [language, () => { choosingLanguage = true; draw(); }, true]],
       quiet: "Emergency call",

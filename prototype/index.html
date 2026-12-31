@@ -193,6 +193,10 @@
 
     <main class="surface app phone" data-app="phone" data-name="Phone" aria-label="Phone" hidden></main>
 
+    <main class="surface app clock" data-app="clock" data-name="Clock" aria-label="Clock" hidden></main>
+
+    <main class="surface app camera" data-app="camera" data-name="Camera" aria-label="Camera" hidden></main>
+
     <main class="surface app settings" data-app="settings" data-name="Settings" aria-label="Settings" hidden></main>
 
     <section class="multitask" aria-label="Recent apps" hidden>
@@ -219,6 +223,7 @@
         </div>
       </section>
     </div>
+    <section class="call" id="alarm" aria-label="Alarm" hidden></section>
     <section class="call" id="call" aria-label="Call" hidden></section>
     <button class="call-return type-caption" type="button" id="call-return" hidden></button>
     <section class="setup" id="setup" aria-label="First-run setup" hidden></section>
@@ -313,6 +318,7 @@
     <button class="reset" type="button" id="restart-phone">Restart the phone</button>
     <button class="reset" type="button" id="start-setup">Set up the phone</button>
     <button class="reset" type="button" id="ring-phone">Ring the phone</button>
+    <button class="reset" type="button" id="ring-alarm">Sound an alarm</button>
     <button class="reset" type="button" id="lock-phone">Lock the phone</button>
     <button class="reset" type="button" id="reset-tiles">Reset the tiles</button>
     <p>Hold a tile to arrange the grid: drag to move, resize and unpin on the tile, the rest in the bar. Swipe sideways, or use the two buttons under the tiles, for search and the list of apps.</p>
@@ -328,8 +334,11 @@
 <script src="js/action-center.js"></script>
 <script src="js/lock.js"></script>
 <script src="js/pivot.js"></script>
+<script src="js/settings-pages.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/phone.js"></script>
+<script src="js/clock.js"></script>
+<script src="js/camera.js"></script>
 <script src="js/setup.js"></script>
 <script src="js/boot.js"></script>
 </body>

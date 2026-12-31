@@ -152,6 +152,12 @@
     renderControls();
   }
 
+  // For Settings, which shows the same controls.
+  window.briseControls = {
+    on: (id) => controls.find((control) => control.id === id).on,
+    set(id, on) { const control = controls.find((one) => one.id === id); if (control.on !== on) toggle(control); },
+  };
+
   // Hold to arrange, drag to reorder: the same gesture as on the Tile Grid.
   let press = null;
   controlsGrid.addEventListener("pointerdown", (event) => {

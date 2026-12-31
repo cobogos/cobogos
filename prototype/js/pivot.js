@@ -1,5 +1,5 @@
 // The Pivot: a large title, the sections of the screen below it, and their pages,
-// swiped sideways (docs/brise/navigation.md). Used by Settings and Phone.
+// swiped sideways (docs/brise/navigation.md). Used by Settings, Phone, and Clock.
 
 window.brisePivot = (() => {
   const { motionAllowed } = window.brise;
@@ -79,6 +79,7 @@ window.brisePivot = (() => {
     tabs.hidden = sections.length < 2;
     // Swiping sideways switches section, and the tabs follow.
     pages.addEventListener("scroll", () => {
+      if (!pages.isConnected) return;   // drawn again since: this one is gone, and reads as the first section
       const now = Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
       if (now !== section) move(now);
     }, { passive: true });

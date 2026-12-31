@@ -24,9 +24,31 @@ Native surfaces have no back arrow on screen. Going back is the system gesture o
 
 ### Settings
 
-The root of Settings is a list of categories, each with an icon, a name, and a short description, plus search. Inside a category, sections are a Pivot.
+The root of Settings is a list of categories, each with an icon, a name, and a short description, plus search. Inside a category, sections are a Pivot. Search looks through every setting, not only the categories, and opens the section the setting is in.
 
 A control in Settings changes the system at once, with no button to apply. A choice among a few values is a row of buttons with the chosen one in the Accent; a color is a row of swatches.
+
+There are ten categories, each with at most four sections:
+
+| Category | Sections |
+|---|---|
+| Network | Wi-Fi, Mobile, Bluetooth, Sharing |
+| Personalization | Theme, Colors, Home, Sounds |
+| Display | Screen, Text, Night |
+| Notifications | Apps, Quiet, Lock screen |
+| Apps | Installed, Defaults |
+| Battery | Battery, Usage |
+| Privacy | Lock, Permissions, Emergency |
+| Accessibility | Seeing, Hearing, Touch |
+| System | General, Updates, Storage, Reset |
+| About | One page, with the mark and the version |
+
+- A Quick Control and its switch in Settings are the same control: changing one changes the other.
+- How much is left of the battery, or used of the storage, is one block of the Accent, as in the timer of [Clock](./clock.md). What makes it up is a list of bars below.
+- A switch has a second line only when its name does not say enough.
+- What cannot be undone is in a section of its own, and asks first.
+
+What each section holds is a first proposal. Where each of the many settings of Android goes is still to be decided.
 
 ### System dialog
 

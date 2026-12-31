@@ -1,6 +1,6 @@
 # Phone
 
-The app for calls, and the screen of a call. Designed and built in the prototype, on 2026-12-31. The image has the app of LineageOS: its state is in the [Surface Inventory](../../surfaces/README.md), and why it comes adapted first is in [ADR-0004](../adr/).
+The app for calls, and the screen of a call. Designed and built in the prototype, on 2026-12-31. The image has the app of LineageOS: its state is in the [Surface Inventory](../../surfaces/README.md), and that it is rewritten for 1.0 is in [ADR-0012](../adr/0012-four-core-apps-rewritten-for-1-0.md).
 
 ## The app
 

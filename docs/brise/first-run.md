@@ -8,7 +8,7 @@ Designed and built in the prototype, on 2026-12-31. The image still runs the wiz
 
 | Page | Asks | Can be skipped |
 |---|---|---|
-| hello | Nothing. The mark, a greeting, Start, the language, and the emergency call | |
+| welcome | Nothing. The mark, "welcome to CobogOS" and the name of the version, Start, the language, and the emergency call | |
 | internet | A Wi-Fi network | Yes |
 | color | The Accent and the theme | A choice is already made |
 | shape | The Corner Style | A choice is already made |
@@ -22,6 +22,7 @@ Designed and built in the prototype, on 2026-12-31. The image still runs the wiz
 - The title is one or two words in the Display role, with at most one line under it.
 - What is seen stays under the title. What is chosen sits at the bottom, by the thumb.
 - On color and shape, a corner of the Tile Grid shows the choice on real Tiles. The whole phone follows it, the wizard included.
+- The name of the version is its codename, as in "CobogOS Olinda". A 0.x version has none ([releases](../releases.md)), so it shows its number.
 - One button moves on. It says Skip, outlined, while the page has nothing chosen, and Next, filled, once it has.
 - A line of segments over the button says how many pages there are and how many are behind.
 - Going back is the system's back. Home and multitasking are not offered until the end.
