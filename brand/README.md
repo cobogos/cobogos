@@ -16,6 +16,7 @@ The files of the CobogOS mark. The rules for using them are in [docs/brand.md](.
 | `apple-touch-icon-180.png` | The avatar at 180 px | The website's home-screen icon |
 | `lockup-stacked.svg`, `lockup-stacked-on-dark.svg`, `lockup-stacked-on-light.svg` | The mark above the wordmark | Where space is tall or square: the end of the boot animation, splash screens |
 | `boot.svg` | The mark assembling itself, then the name appearing just below it, once | The boot animation |
+| `bootanimation.zip` | `boot.svg` as frames, in the format of Android | The system image |
 | `loading.svg` | The modules turning over in a cascade, looping | Loading states |
 | `intro.svg` | The boot sequence followed by the wordmark arriving | The website |
 | `preview.html` | A page showing every file here, with the animations | Open it in a browser to look at the brand |
