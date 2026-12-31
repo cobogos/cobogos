@@ -25,17 +25,19 @@ interface Platform {
 
 private data class Look(val dark: Boolean, val overlays: Set<String>)
 
-private const val OVERLAY = "org.cobogos.overlay.framework"
+/** The parts of Android whose corners follow the Corner Style. Their colors come from the framework. */
+private val cornerApps = listOf("framework", "systemui", "settings", "permissions")
+
+private fun overlaysOf(accent: Accent, corner: CornerStyle): Set<String> = buildSet {
+    val factory = BrisePreferences()
+    if (accent != factory.accent) add("org.cobogos.overlay.framework.accent_${accent.name.lowercase()}")
+    if (corner != factory.corner) cornerApps.forEach { add("org.cobogos.overlay.$it.corner_${corner.name.lowercase()}") }
+}
 
 /** Every overlay there is. The factory choice of a preference has none (ADR-0011). */
-private val everyOverlay = Accent.entries.map { "$OVERLAY.accent_${it.name.lowercase()}" to (it == BrisePreferences().accent) }
-    .plus(CornerStyle.entries.map { "$OVERLAY.corner_${it.name.lowercase()}" to (it == BrisePreferences().corner) })
-    .filterNot { (_, factory) -> factory }.map { (name, _) -> name }
+val everyOverlay: Set<String> = Accent.entries.flatMap { accent -> CornerStyle.entries.flatMap { overlaysOf(accent, it) } }.toSet()
 
-private fun BrisePreferences.look() = Look(
-    theme == Theme.Dark,
-    everyOverlay.intersect(setOf("$OVERLAY.accent_${accent.name.lowercase()}", "$OVERLAY.corner_${corner.name.lowercase()}")),
-)
+private fun BrisePreferences.look() = Look(theme == Theme.Dark, overlaysOf(accent, corner))
 
 /** Makes the whole phone follow the preferences, from now on. */
 suspend fun Platform.follow(preferences: Flow<BrisePreferences>) = preferences.map { it.look() }.distinctUntilChanged().collect { look ->

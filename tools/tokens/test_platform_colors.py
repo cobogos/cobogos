@@ -29,8 +29,9 @@ class PlatformColors(unittest.TestCase):
         self.assertEqual({str(path.relative_to(platform_colors.OUTPUT)) for path in platform_colors.OUTPUT.rglob("*.xml")}, set(files))
 
     def test_there_is_an_overlay_for_every_choice_but_the_factory_one(self):
-        overlays = [name.split("/")[1] for name in platform_colors.outputs() if name.startswith("overlays/")]
-        self.assertEqual((sum(name.startswith("accent_") for name in overlays), sum(name.startswith("corner_") for name in overlays)), (11, 2))
+        folders = {"/".join(name.split("/")[:3]) for name in platform_colors.outputs() if "/overlays/" in name}
+        self.assertEqual(sum("accent_" in name for name in folders), 11)
+        self.assertEqual(sum("corner_" in name for name in folders), 2 * len(self.roles["shapes"]))
 
     def test_every_token_exists(self):
         values = brise.resolve(self.doc, {})

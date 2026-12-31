@@ -3,9 +3,9 @@
 
     python3 tools/tokens/platform_colors.py
 
-Reads brise/platform/roles.json and writes, under brise/platform/, the resources of the framework
-with the factory values in res/, and one overlay per other Accent and Corner Style in overlays/,
-as ADR-0011 decides.
+Reads brise/platform/roles.json and writes, under brise/platform/, the resources of each app
+with the factory values in <app>/res/, and one overlay per other Accent and Corner Style in
+<app>/overlays/, as ADR-0011 decides.
 """
 
 import json
@@ -38,9 +38,9 @@ def colors(doc, roles, inputs):
     return {name: f"#FF{brise.to_hex(values[theme or 'dark'][token])[1:].upper()}" for name, token, theme in entries(roles)}
 
 
-def shapes(doc, roles, inputs):
+def shapes(doc, group, inputs):
     values = brise.resolve(doc, inputs)
-    return {name: f"{values[token]['value']:g}dp" for name, token in roles["shapes"].items()}
+    return {name: f"{values[token]['value']:g}dp" for name, token in group["resources"].items()}
 
 
 def resources(kind, values):
@@ -53,13 +53,14 @@ def outputs():
     doc = brise.load(brise.DEFAULT_RESOLVER)
     roles = json.loads(ROLES.read_text(encoding="utf-8"))
     files = {}
-    for preference, kind, read in (("accent", "color", colors), ("corner", "dimen", shapes)):
-        factory = read(doc, roles, {})
-        files[f"res/values/brise_{kind}s.xml"] = resources(kind, factory)
+    work = [("framework", "accent", "color", colors, roles)] + [(app, "corner", "dimen", shapes, group) for app, group in roles["shapes"].items()]
+    for app, preference, kind, read, source in work:
+        factory = read(doc, source, {})
+        files[f"{app}/res/values/brise_{kind}s.xml"] = resources(kind, factory)
         for choice in doc.modifiers[preference].contexts:
             if choice != doc.modifiers[preference].default:
-                own = {name: value for name, value in read(doc, roles, {preference: choice}).items() if value != factory[name]}
-                files[f"overlays/{preference}_{choice}/res/values/brise_{kind}s.xml"] = resources(kind, own)
+                own = {name: value for name, value in read(doc, source, {preference: choice}).items() if value != factory[name]}
+                files[f"{app}/overlays/{preference}_{choice}/res/values/brise_{kind}s.xml"] = resources(kind, own)
     return files
 
 

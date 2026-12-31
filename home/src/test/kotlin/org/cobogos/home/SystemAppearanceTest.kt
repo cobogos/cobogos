@@ -1,5 +1,6 @@
 package org.cobogos.home
 
+import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -10,6 +11,7 @@ import org.cobogos.brise.CornerStyle
 import org.cobogos.brise.GridDensity
 import org.cobogos.brise.Theme
 import org.cobogos.home.system.Platform
+import org.cobogos.home.system.everyOverlay
 import org.cobogos.home.system.follow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -49,7 +51,13 @@ class SystemAppearanceTest {
         preferences.value = BrisePreferences(theme = Theme.Light, accent = Accent.Mata, corner = CornerStyle.Classic)
         preferences.value = preferences.value.copy(accent = Accent.Jade)
         assertEquals(false, platform.dark)
-        assertEquals(setOf("org.cobogos.overlay.framework.accent_jade", "org.cobogos.overlay.framework.corner_classic"), platform.on)
+        assertEquals(setOf("org.cobogos.overlay.framework.accent_jade") + listOf("framework", "systemui", "settings", "permissions").map { "org.cobogos.overlay.$it.corner_classic" }, platform.on)
+    }
+
+    @Test
+    fun everyOverlayOfTheImageIsKnown() {
+        val apps = File("../brise/platform").listFiles { file -> file.isDirectory }!!
+        assertEquals(apps.flatMap { app -> File(app, "overlays").list()!!.map { "org.cobogos.overlay.${app.name}.$it" } }.toSet(), everyOverlay)
     }
 
     @Test
