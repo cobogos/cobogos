@@ -61,7 +61,14 @@ While the phone is in use, a notification shows itself as one band at the top of
 - While its actions are open it does not leave by itself, and one that arrives then goes to the action center without showing. The back action closes the reply, and then the band, before anything behind it.
 - Over something in full screen, such as the camera, a video, or a game, it is one thin line. Pulling it down makes it whole.
 - With Do not disturb on, nothing shows. Nor does it on the lock screen, which counts notifications, during a call or an alarm, or with the action center open.
-- A call and an alarm are not a band. They take the screen, and stay until they are answered.
+- An alarm is not a band. It takes the screen until it is stopped.
+
+**A call** is the same band while the phone is in use, with Answer and Decline. On the lock screen it takes the whole screen.
+
+- It stays until it is answered or declined, and no notification takes its place.
+- A swipe to a side does nothing, so no call is declined by accident.
+- Swiping up puts it away without declining: a label at the top of the screen keeps the name, and leads to the call.
+- Answering, or tapping the band, opens the screen of [the call](./phone.md#a-call). Home and back leave it, and the call goes on.
 
 ### Quick controls
 
@@ -79,6 +86,7 @@ While the phone is in use, a notification shows itself as one band at the top of
 
 ## Open
 
-- Whether a call that arrives while an app is in use should be a band that stays, instead of taking the whole screen.
+- Whether an alarm that sounds while the phone is in use should be a band too.
+- Which calls ring with Do not disturb on. The prototype rings always.
 - How the card stays in view above the keyboard. The prototype draws no keyboard.
 - What the status bar shows on the lock screen and inside a full-screen app.

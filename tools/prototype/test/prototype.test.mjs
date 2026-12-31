@@ -167,9 +167,9 @@ test("the keypad offers the person a number belongs to", async () => {
 test("a call goes on while another surface is used, and the top of the screen leads back", async () => {
   await page.open();
   await page.evaluate(`brisePhone.ring()`);
-  await page.click('[data-action="home"]');
-  assert.equal(await page.evaluate(shown("#call")), true, "an incoming call has to be answered or declined");
-  await page.evaluate(`document.querySelector(".call__action").click()`);
+  assert.equal(await page.evaluate(shown("#call")), false, "in use, a call is a band");
+  await page.evaluate(`document.querySelector("#arriving .call__action").click()`);
+  await page.until(shown("#call"));
   await page.click('[data-action="home"]');
   await page.until(shown("#call-return"));
   assert.equal(await page.evaluate(shown("#call")), false);
@@ -331,4 +331,24 @@ test("a notification arriving can be ignored, put away, dismissed, and answered"
   await page.evaluate(`briseControls.set("dnd", true); briseArriving.arrive(0)`);
   assert.ok(await page.evaluate(`document.querySelector("#arriving").hidden`), "nothing shows with Do not disturb");
   await page.evaluate(`briseControls.set("dnd", false)`);
+});
+
+test("a call arriving in use waits in its band, and one arriving locked takes the screen", async () => {
+  await page.open();
+  await page.evaluate(`document.documentElement.style.setProperty("--motion-duration-notification", "50ms"); briseControls.set("dnd", false); brisePhone.ring()`);
+  await page.evaluate(`briseArriving.arrive(0)`);
+  await page.evaluate(`new Promise((done) => setTimeout(done, 200))`);
+  assert.equal(await page.evaluate(`document.querySelector("#arriving strong").textContent`), "Marina", "it neither leaves nor is replaced");
+  await page.evaluate(`document.querySelector("#arriving").dispatchEvent(new KeyboardEvent("keydown", { key: "Delete" }))`);
+  assert.equal(await page.evaluate(shown("#arriving")), true, "dismissing is not declining");
+  await page.evaluate(`document.querySelector("#arriving").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }))`);
+  await until(shown("#call-return"));
+  await page.evaluate(`document.querySelector("#call-return").click()`);
+  assert.equal(await page.evaluate(`document.querySelector("#call-state").textContent`), "Incoming call");
+  await page.evaluate(`document.querySelector("#call .call__action--plain").click()`);
+  assert.equal(await page.evaluate(shown("#call")), false);
+  await page.evaluate(`briseLock.lock()`);
+  await page.evaluate(`brisePhone.ring()`);
+  assert.equal(await page.evaluate(`(() => { const box = document.querySelector("#call .call__action").getBoundingClientRect(); return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2).textContent; })()`), "Answer", "locked, it is in front of the lock screen");
+  await page.evaluate(`document.querySelector("#call .call__action--plain").click()`);
 });

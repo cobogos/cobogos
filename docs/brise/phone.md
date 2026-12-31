@@ -22,6 +22,7 @@ A Pivot of three sections.
 The whole screen is the Accent, up to its edges and behind the system's bars, and the name of the person is its title.
 
 - Above the name, one line says the state: Incoming call, Calling, the time, or On hold.
+- While the phone is locked, a call that arrives takes the screen. While it is in use, it is [a band at the top](./status-and-actions.md#a-notification-arriving), and the app stays.
 - An incoming call has two buttons: Answer, solid, and Decline, a darker tone of the Accent. Neither relies on red or green, which would clash with some Accents and mean nothing to whoever does not tell them apart.
 - During a call there are four controls: Mute, Speaker, Keypad, and More, which unfolds Hold and Add call. One that is on is solid.
 - End call is solid and as wide as the screen.
@@ -29,7 +30,6 @@ The whole screen is the Accent, up to its edges and behind the system's bars, an
 
 ## Open
 
-- An incoming call while the phone is in use takes the whole screen here. Android shows a notification instead.
 - Voicemail, two SIM cards, video, conference calls, and replying to a call with a message.
 - Searching people, and adding one.
 - The picture of a person, on their Tile and on the screen of a call.

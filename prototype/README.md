@@ -69,7 +69,7 @@ The tests fail if the generated file is out of date, if a token breaks the forma
 | System dialog: asked before the Tile Grid is reset, from Settings | Built |
 | First-run setup: eight pages, whose choices of color, shape, and navigation are the real preferences | Built. "Set up the phone" in the panel starts it. The networks are made up, and choosing a lock only marks it. |
 | A notification arriving over an app | Built. "Send a notification" in the panel makes one arrive. A reply goes nowhere: sending it dismisses the notification. |
-| Phone: recent calls, the keypad, and people, and the screen of a call, incoming and active | Built. "Ring the phone" in the panel makes a call arrive. People and numbers are made up. Mute, Speaker, Hold, and Add call only mark themselves. |
+| Phone: recent calls, the keypad, and people, and the screen of a call, incoming and active | Built. "Ring the phone" in the panel makes a call arrive, as a band in use and as a screen when locked. People and numbers are made up. Mute, Speaker, Hold, and Add call only mark themselves. |
 | Multitasking: row of cards, swiped by finger or dragged with a mouse, open, swipe up to close, close all, hold for a card's options, Shrink | Built. App information and split screen have no screens here: choosing one only puts the card back. |
 | Sample apps (Sample, Messages, Music, Notes) | Built, only to give Home and multitasking something to open |
 

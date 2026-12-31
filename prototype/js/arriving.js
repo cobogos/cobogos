@@ -1,4 +1,4 @@
-// A notification arriving while the phone is in use: one band at the top of the screen
+// A notification, or a call, arriving while the phone is in use: one band at the top of the screen
 // (docs/brise/status-and-actions.md). Every message here is made up.
 
 (() => {
@@ -21,12 +21,12 @@
   let id = 1000;
 
   const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
-  const thin = () => Boolean(screen.dataset.over) && !open;
+  const thin = () => Boolean(screen.dataset.over) && !open && !shown.stays;
 
   function wait() {
     clearTimeout(timer);
     // Time to read, and not a movement: Reduced motion does not shorten it.
-    if (!open) timer = setTimeout(() => leave("up"), parseFloat(token("--motion-duration-notification")));
+    if (!open && !shown.stays) timer = setTimeout(() => leave("up"), parseFloat(token("--motion-duration-notification")));
   }
 
   function render() {
@@ -38,6 +38,11 @@
     body.setAttribute("aria-label", `${shown.appName}: ${shown.title}, ${shown.text}`);
     body.addEventListener("click", enter);
     band.replaceChildren(body);
+    if (shown.stays) {
+      const row = el('<div class="arriving__actions"></div>');
+      row.append(...shown.buttons);
+      band.append(row);
+    }
     if (open && shown.actions) band.append(writing ? replyRow() : actionRow());
     // It says that there is more below.
     if (shown.actions) band.append(el('<span class="arriving__handle" aria-hidden="true"></span>'));
@@ -76,7 +81,11 @@
     const item = { ...message, id: ++id };
     window.briseNotifications.add(item);
     // One being answered is not taken away: the new one waits in the action center.
-    if (quiet() || open) return;
+    if (quiet() || open || shown?.stays) return;
+    present(item);
+  }
+
+  function present(item) {
     const replaces = Boolean(shown);
     turn += 1;
     shown = item;
@@ -93,8 +102,16 @@
     wait();
   }
 
+  // A call: { icon, title, text, buttons, enter, away }. It waits for an answer, and a swipe
+  // to a side does nothing, so that no call is declined by accident.
+  function hold(item) {
+    open = false;
+    writing = false;
+    present({ ...item, stays: true });
+  }
+
   function pull() {
-    if (!shown) return;
+    if (!shown || shown.stays) return;
     if (!shown.actions) { wait(); return; }
     open = true;
     render();
@@ -122,13 +139,21 @@
     screen.toggleAttribute("data-arriving", false);
   }
 
+  function putAway() {
+    const { away } = shown;
+    leave("up");
+    away?.();
+  }
+
   function dismiss(direction) {
+    if (shown.stays) return;
     window.briseNotifications.remove(shown.id);
     leave(direction);
   }
 
   function enter() {
     if (!shown || band.dataset.swiped) return;
+    if (shown.stays) { shown.enter(); return; }
     const { app, id: read } = shown;
     leave("up");
     if (!hasApp(app)) return;
@@ -158,8 +183,8 @@
     band.dataset.swiped = "1";
     setTimeout(() => delete band.dataset.swiped, 0);
     const dx = event.clientX - x, dy = event.clientY - y;
-    if (event.type === "pointerup" && axis === "x" && Math.abs(dx) > AWAY) { dismiss(Math.sign(dx)); return; }
-    if (event.type === "pointerup" && axis === "y" && dy < -AWAY / 3) { leave("up"); return; }
+    if (event.type === "pointerup" && axis === "x" && Math.abs(dx) > AWAY && !shown.stays) { dismiss(Math.sign(dx)); return; }
+    if (event.type === "pointerup" && axis === "y" && dy < -AWAY / 3) { putAway(); return; }
     band.style.transform = "";
     if (event.type === "pointerup" && axis === "y" && dy > AWAY / 3) pull(); else wait();
   };
@@ -167,7 +192,7 @@
   band.addEventListener("pointercancel", drop);
   band.addEventListener("keydown", (event) => {
     if (event.target.closest("input") && event.key !== "Escape") return;
-    const act = { Delete: () => dismiss(1), ArrowDown: pull, ArrowUp: () => leave("up"), Escape: () => leave("up") }[event.key];
+    const act = { Delete: () => dismiss(1), ArrowDown: pull, ArrowUp: putAway, Escape: putAway }[event.key];
     if (act && shown) { event.preventDefault(); event.stopPropagation(); act(); }
   });
   band.addEventListener("focusin", () => clearTimeout(timer));
@@ -181,5 +206,5 @@
   });
 
   document.querySelector("#send-notification").addEventListener("click", () => { arrive(MESSAGES[next++ % MESSAGES.length]); });
-  window.briseArriving = { arrive: (index = 0) => arrive(MESSAGES[index]), pull, leave };
+  window.briseArriving = { arrive: (index = 0) => arrive(MESSAGES[index]), pull, leave, hold };
 })();

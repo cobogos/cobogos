@@ -199,7 +199,7 @@
 
   function tick() {
     const line = callSurface.querySelector("#call-state");
-    if (call) returnButton.textContent = `${call.name} · ${time()}`;
+    if (call) returnButton.textContent = `${call.name} · ${call.state === "incoming" ? "Incoming call" : time()}`;
     if (line && call) line.textContent = { incoming: "Incoming call", dialing: "Calling" }[call.state] || (call.on.has("hold") ? "On hold" : time());
   }
 
@@ -216,14 +216,30 @@
 
   // The call goes on while the phone is used for something else, and the top of the screen leads back to it.
   function stepAside() {
-    if (!call || call.state === "incoming" || callSurface.hidden) return;
+    if (!call || "locked" in screen.dataset || callSurface.hidden) return;
     callSurface.hidden = true;
     returnButton.hidden = false;
     delete screen.dataset.cover;
     tick();
   }
 
-  function answer() { call.state = "active"; call.since = Date.now(); drawCall(); }
+  // Locked, a call takes the whole screen. In use, it is a band, and the app stays.
+  function ring(name, number) {
+    if (call) return;
+    if ("locked" in screen.dataset || screen.dataset.cover) { showCall("incoming", name, number); return; }
+    call = { name, number, state: "incoming", since: Date.now(), on: new Set(), more: false, keys: false, tones: "" };
+    clock = setInterval(tick, 1000);
+    window.briseArriving.hold({
+      icon: "phone", title: name, text: "Incoming call",
+      buttons: [wide("Answer", answer), wide("Decline", hangUp, true)],
+      enter: openCall,
+      away: () => { returnButton.hidden = false; tick(); },
+    });
+  }
+
+  function openCall() { window.briseArriving.leave("up"); cover(); drawCall(); }
+
+  function answer() { call.state = "active"; call.since = Date.now(); openCall(); }
 
   function dial(name, number) {
     showCall("dialing", name, number);
@@ -233,6 +249,7 @@
   }
 
   function hangUp() {
+    window.briseArriving.leave("up");
     clearInterval(clock);
     call = null;
     callSurface.hidden = true;
@@ -240,7 +257,7 @@
     delete screen.dataset.cover;
   }
 
-  returnButton.addEventListener("click", cover);
+  returnButton.addEventListener("click", openCall);
   for (const action of ["home", "recents"]) document.querySelector(`[data-action="${action}"]`).addEventListener("click", stepAside);
   onBack(() => {
     if (call && !callSurface.hidden) {
@@ -253,6 +270,6 @@
     return true;
   });
   document.addEventListener("brise:surface", (event) => { if (event.detail === "phone") render(); });
-  document.querySelector("#ring-phone").addEventListener("click", () => { if (!call) showCall("incoming", "Marina", byName("Marina").number); });
-  window.brisePhone = { dial, ring: () => showCall("incoming", "Marina", byName("Marina").number), open: (index) => { person = null; section = index; render(); } };
+  document.querySelector("#ring-phone").addEventListener("click", () => ring("Marina", byName("Marina").number));
+  window.brisePhone = { dial, ring: () => ring("Marina", byName("Marina").number), open: (index) => { person = null; section = index; render(); } };
 })();
