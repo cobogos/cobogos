@@ -58,6 +58,9 @@
     <string name="theme">Theme</string>
     <string name="dark">Dark</string>
     <string name="light">Light</string>
+    <string name="home_screen">Home screen</string>
+    <string name="home_screen_detail">The home button still opens another app.</string>
+    <string name="use_as_home">Use as home screen</string>
     <string name="corner_style">Corner style</string>
     <string name="classic">Classic</string>
     <string name="soft">Soft</string>

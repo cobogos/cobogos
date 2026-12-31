@@ -1,6 +1,11 @@
 package org.cobogos.home.personal
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -24,6 +29,7 @@ import org.cobogos.brise.Accent
 import org.cobogos.brise.Brise
 import org.cobogos.brise.BriseIcons
 import org.cobogos.brise.BrisePreferences
+import org.cobogos.brise.Button
 import org.cobogos.brise.Choice
 import org.cobogos.brise.CornerStyle
 import org.cobogos.brise.Dialog
@@ -45,19 +51,37 @@ import org.cobogos.home.ui.properName
 
 /** The first category of Settings. It is Home's own, so upstream Settings carries no patch for it. */
 class PersonalizationActivity : ComponentActivity() {
+    private var inCharge by mutableStateOf(true)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val home = application as HomeApplication
         setContent {
             HomeTheme {
                 val preferences by home.preferences.preferences.collectAsState()
-                PersonalizationScreen(preferences, home.preferences::change, onWallpaper = ::chooseWallpaper, onReset = home.model::reset)
+                PersonalizationScreen(preferences, home.preferences::change, onWallpaper = ::chooseWallpaper, onReset = home.model::reset, onUseAsHome = if (inCharge) null else ::chooseHome)
             }
         }
     }
 
-    private fun chooseWallpaper() = startActivity(android.content.Intent(android.content.Intent.ACTION_SET_WALLPAPER))
+    /** The choice is made in Android's own Settings, so it is read again on the way back. */
+    override fun onResume() {
+        super.onResume()
+        inCharge = isHomeScreen()
+    }
+
+    private fun chooseWallpaper() = startActivity(Intent(Intent.ACTION_SET_WALLPAPER))
+
+    private fun chooseHome() = try {
+        startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+    } catch (_: ActivityNotFoundException) {
+        startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+    }
 }
+
+/** Whether the home button of the phone opens this app. In the image it always does. */
+internal fun Context.isHomeScreen(): Boolean =
+    packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == packageName
 
 @Composable
 fun PersonalizationScreen(
@@ -65,6 +89,7 @@ fun PersonalizationScreen(
     onChange: ((BrisePreferences) -> BrisePreferences) -> Unit,
     onWallpaper: () -> Unit,
     onReset: () -> Unit,
+    onUseAsHome: (() -> Unit)? = null,
     pages: PagerState = rememberPagerState { 3 },
 ) {
     val tokens = Brise.tokens
@@ -79,6 +104,9 @@ fun PersonalizationScreen(
     Box(Modifier.fillMaxSize().background(tokens.colorBackground)) {
         Pivot(stringResource(R.string.personalization_title), modifier = Modifier.padding(top = pageTop()), above = stringResource(R.string.settings), state = pages, sections = listOf(
             PivotSection(BriseIcons.Theme, stringResource(R.string.theme)) {
+                if (onUseAsHome != null) {
+                    Setting(stringResource(R.string.home_screen), stringResource(R.string.home_screen_detail)) { Button(stringResource(R.string.use_as_home), onUseAsHome) }
+                }
                 Setting(stringResource(R.string.theme)) {
                     Choice(listOf(Theme.Dark to stringResource(R.string.dark), Theme.Light to stringResource(R.string.light)), preferences.theme, { choice -> onChange { it.copy(theme = choice) } })
                 }

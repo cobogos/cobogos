@@ -79,7 +79,9 @@ class HomeScreenshotTest(private val theme: Theme, private val corner: CornerSty
 
     @Test fun personalHome() = personal(2)
 
-    private fun personal(page: Int) = screen("personal_$page") { PersonalizationScreen(preferences, {}, {}, {}, rememberPagerState(page) { 3 }) }
+    private fun personal(page: Int) = screen("personal_$page") { PersonalizationScreen(preferences, {}, {}, {}, pages = rememberPagerState(page) { 3 }) }
+
+    @Test fun personalAsking() = screen("personal_asking") { PersonalizationScreen(preferences, {}, {}, {}, {}) }
 
     private fun screen(name: String, content: @Composable () -> Unit) =
         captureRoboImage("src/test/screenshots/${name}_${theme}_$corner.png".lowercase()) { BriseTheme(preferences, content) }

@@ -7,6 +7,7 @@ It runs in two ways, from the same code:
 | | As an ordinary app | In the image |
 |---|---|---|
 | How it gets there | `./gradlew :home:installDebug` | `vendor_cobogos` puts it in place of the upstream launcher |
+| Being the home screen | The user chooses it. Personalization has a button for it while another launcher is in charge. | Always |
 | Multitasking | Only apps opened from Home, without pictures | Every recent app, with its picture |
 | Theme, Accent, Corner Style | Change Home | Change the whole phone |
 | Tiles from notifications and media | After the user allows it in Settings | From the first start |
@@ -67,7 +68,7 @@ The `aidl/` files and [`platform/stubs`](../platform/README.md) describe the par
 | `TileGridTest` | The rules of the grid |
 | `TileServiceTest` | Publishing, limits, and Derived Tiles |
 | `HomeModelTest`, `AppsTest`, `SymbolsTest` | Joining the data, the list of apps, and symbols |
-| `HomeScreenTest`, `RecentsTest` | What touching does |
+| `HomeScreenTest`, `RecentsTest`, `PersonalizationTest` | What touching does |
 | `SystemAppearanceTest` | Which overlays each choice turns on |
 | `HomeScreenshotTest` | Each screen against its approved image in `src/test/screenshots/` |
 

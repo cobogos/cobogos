@@ -18,6 +18,7 @@ Three rules save most of the trouble:
 | The symbol of an app that has none | The app itself, or [Lawnicons](../home/LAWNICONS.md) | `tools/icons/lawnicons.py` says how the pack is made |
 | A component: button, Pivot, Command Bar | `brise/library/`, described in [its page](../brise/library/README.md) | [The Android tests](#after-changing-kotlin) |
 | The boot animation | `tools/brand/boot_animation.py` | The same file run as a script, then [the image](#getting-a-change-into-the-image) |
+| The icon of Home and Personalization | `tools/brand/app_icon.py` | The same file run as a script, then [the Android tests](#after-changing-kotlin) |
 | The typeface of Android's own apps | `tools/assemble.py`, in `vendor_cobogos` | [The image](#getting-a-change-into-the-image) |
 
 ## The behavior
@@ -73,6 +74,8 @@ To use it on a phone or an emulator with Android 12 or later:
 ```sh
 ./gradlew :home:installDebug
 ```
+
+A launcher has no icon among the apps. Open Personalization, which has one, and tap **Use as home screen**; the home button then opens Home.
 
 Home then runs as an ordinary app. Colors and corners of the rest of the phone, and other apps in multitasking, need [the image](#getting-a-change-into-the-image).
 
