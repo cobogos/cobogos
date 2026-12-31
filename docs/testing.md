@@ -63,6 +63,16 @@ A threshold exists and is mandatory. Its value is fixed at the first milestone t
 - **Android tests** (`home/`, `tiles/`, `brise/library/`). Logic and touch run on the JVM with Robolectric, and Roborazzi compares each screen and component with its approved image. A check finds values written by hand in Kotlin (`tools/rules/check_kotlin.py`).
 - **Surface Inventory** (`tools/surfaces/surfaces.py check`). Every entry is complete and uses the words of the glossary.
 
+- **What is added to SystemUI** (`packages/SystemUI/testsCobogos/` in the fork of `frameworks/base`): the Action Center coming down in one piece, the cards of each app under its heading, swiping a heading, and a notification at the top of the screen appearing alone. They run on the emulator, by hand:
+
+  ```sh
+  vendor/cobogos/tools/build/build.sh lineage_sdk_cobogos_x86_64-cp2a-userdebug CobogosSystemUITests
+  adb install -r -t -g out/target/product/emu64x/testcases/CobogosSystemUITests/x86_64/CobogosSystemUITests.apk
+  adb shell am instrument -w org.cobogos.systemui.tests/androidx.test.runner.AndroidJUnitRunner
+  ```
+
+  They are apart from Android's own tests of SystemUI, whose helpers do not compile in LineageOS 24.0. So nothing checks that our patches keep Android's tests passing.
+
 ### Security
 
 - **Secrets** (`tools/ci/check_secrets.sh`). Gitleaks reads every commit, looking for passwords, keys, and tokens. A key planted at each run proves that it still finds them.
