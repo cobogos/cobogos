@@ -10,7 +10,7 @@ flowchart LR
         cobogos["cobogos<br/>design, own code, documentation"]
         vendor["vendor_cobogos<br/>what goes into the image"]
         manifest["manifest<br/>which repositories, at which version"]
-        forks["Forks<br/>none yet"]
+        forks["android_frameworks_base<br/>a fork, with our patches"]
         website["website<br/>cobogos.org"]
     end
     lineage["LineageOS 24<br/>1,243 repositories"]
@@ -22,7 +22,8 @@ flowchart LR
     lineage -->|"fixed commits"| manifest
     vendor --> manifest
     cobogos --> manifest
-    forks -.->|"take the place of<br/>the LineageOS original"| manifest
+    vendor -->|"tokens and icons,<br/>to compile"| forks
+    forks -->|"takes the place of<br/>the LineageOS original"| manifest
     manifest -->|"repo sync"| tree
     tree -->|"build"| image
 ```
@@ -34,7 +35,7 @@ flowchart LR
 | `cobogos` | The design language, the project's own code, and all documentation of the system | Nothing | There is no project |
 | `vendor_cobogos` | The product definition: which packages, overlays, typeface, defaults, and boot animation turn LineageOS into CobogOS. Lives at `vendor/cobogos` in the source tree. | `tools/assemble.py` builds Home and copies the rest from `cobogos` | The image is plain LineageOS |
 | `manifest` | The list of repositories that make up the source tree: those of LineageOS at fixed commits, and ours at their main branch until the first release | The names of the others | Nobody can get the same source tree twice |
-| Forks | A LineageOS repository with our patches on top, one per repository that needs one | The LineageOS original | The surfaces that no overlay reaches stay as LineageOS draws them |
+| `android_frameworks_base` | A fork of the LineageOS repository of that name, with our patches on top, on the branch `cobogos-0.6`: the Action Center, and the app pages of Settings. The only fork so far. | The LineageOS original, and the tokens and icons in `brise/` of `vendor_cobogos` | Those surfaces stay as LineageOS draws them |
 | `website` | The site at `cobogos.org`. Private. | `tools/sync.sh` copies from `cobogos` | The system is unaffected |
 
 The source tree is put together by [`repo`](https://gerrit.googlesource.com/git-repo/), the tool Android itself uses. The `manifest` repository does for it what submodules would do in a single repository, so no repository here has submodules.
