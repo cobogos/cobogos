@@ -19,7 +19,10 @@ Open `index.html` in a browser. Nothing needs to be installed or built to look a
 | `js/home-pages.js` | The Shelf and the App List, and paging between the three pages of Home |
 | `js/action-center.js` | The status bar, quick controls, and notifications |
 | `js/lock.js` | The lock screen |
-| `js/settings.js` | Settings, the Pivot, and the system dialog |
+| `js/pivot.js` | The Pivot, used by Settings and Phone |
+| `js/settings.js` | Settings and the system dialog |
+| `js/phone.js` | Phone, and the screen of a call |
+| `js/setup.js` | First-run setup |
 | `js/boot.js` | Starting the phone: loading, the boot sequence, and the lock screen |
 | `fonts/` | Source Sans 3 by Adobe, under the SIL Open Font License ([license](./fonts/LICENSE.md)) |
 
@@ -59,6 +62,8 @@ The tests fail if the generated file is out of date, if a token breaks the forma
 | Home: the App List, with holding an app to pin or unpin it | Built |
 | Settings: a root of categories with search; Personalization as a Pivot of four sections, whose controls are the real preferences; the title shrinks and the icons leave as a section scrolls | Built. Sounds is the section long enough to scroll, with sample content. The other categories are placeholders. |
 | System dialog: asked before the Tile Grid is reset, from Settings | Built |
+| First-run setup: eight pages, whose choices of color, shape, and navigation are the real preferences | Built. "Set up the phone" in the panel starts it. The networks are made up, and choosing a lock only marks it. |
+| Phone: recent calls, the keypad, and people, and the screen of a call, incoming and active | Built. "Ring the phone" in the panel makes a call arrive. People and numbers are made up. Mute, Speaker, Hold, and Add call only mark themselves. |
 | Multitasking: row of cards, swiped by finger or dragged with a mouse, open, swipe up to close, close all, hold for a card's options, Shrink | Built. App information and split screen have no screens here: choosing one only puts the card back. |
 | Sample apps (Sample, Messages, Music, Notes) | Built, only to give Home and multitasking something to open |
 

@@ -46,9 +46,6 @@ Seen on 2026-12-31 in two references the maintainer pointed to: [a comparison of
 
 | Idea | Where it would go |
 |---|---|
-| A greeting made of a few large light phrases, each with one line under it, and the two actions side by side at the bottom | First-run setup |
-| A dial pad of flat keys from edge to edge, with no circles, and the call button as wide as the pad | Phone |
-| The screen of a call filled with the Accent, with the name in the Display role | Phone |
 | The Pivot of the clock with an icon over each of its four sections | Clock |
 | A Tile that fills like a gauge, for the battery | Tile Grid |
 | Holding the home button brings the top of the screen down to the thumb | System navigation |

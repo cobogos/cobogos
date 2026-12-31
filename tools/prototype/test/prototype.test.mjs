@@ -129,3 +129,42 @@ test("restarting goes through the boot sequence to the lock screen", async () =>
   await page.drag([x, y + 200], [0, -400]);
   await page.until(`document.querySelector("#lock").hidden && brise.foreground() === "home"`);
 });
+
+test("first-run setup skips what is not chosen, applies what is, and ends on the Tile Grid", async () => {
+  await page.open();
+  await page.evaluate(`briseSetup.start()`);
+  await page.until(shown("#setup"));
+  const button = `document.querySelector("#setup .dialog__actions .button").textContent`;
+  await page.evaluate(`briseSetup.go(1)`);
+  assert.equal(await page.evaluate(button), "Skip");
+  await page.evaluate(`document.querySelector("#setup .setting-row").click()`);
+  assert.equal(await page.evaluate(button), "Next");
+  await page.evaluate(`briseSetup.go(3); document.querySelector("#setup .choice").click()`);
+  assert.equal(await page.evaluate(`document.documentElement.dataset.corner`), "classic");
+  assert.equal(await page.evaluate(`getComputedStyle(document.querySelector('[data-action="home"]')).visibility`), "hidden");
+  await page.evaluate(`briseSetup.go(7); document.querySelector("#setup .button").click()`);
+  await page.until(`!(${shown("#setup")}) && brise.foreground() === "home"`);
+});
+
+test("the keypad offers the person a number belongs to", async () => {
+  await page.open();
+  await page.evaluate(`brise.openApp("phone").then(() => brisePhone.open(1))`);
+  await page.until(shown(".phone .keypad"));
+  await page.evaluate(`for (const digit of "0142") [...document.querySelectorAll(".phone .keypad__key")].find((key) => key.firstElementChild.textContent === digit).click()`);
+  assert.equal(await page.evaluate(`document.querySelector(".dialer__number .text-button").textContent`), "Ana");
+});
+
+test("a call goes on while another surface is used, and the top of the screen leads back", async () => {
+  await page.open();
+  await page.evaluate(`brisePhone.ring()`);
+  await page.click('[data-action="home"]');
+  assert.equal(await page.evaluate(shown("#call")), true, "an incoming call has to be answered or declined");
+  await page.evaluate(`document.querySelector(".call__action").click()`);
+  await page.click('[data-action="home"]');
+  await page.until(shown("#call-return"));
+  assert.equal(await page.evaluate(shown("#call")), false);
+  await page.click("#call-return");
+  await page.until(shown("#call"));
+  await page.evaluate(`document.querySelector(".call__foot button").click()`);
+  assert.equal(await page.evaluate(shown("#call")) || await page.evaluate(shown("#call-return")), false);
+});

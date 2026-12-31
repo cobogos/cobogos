@@ -136,51 +136,6 @@
     ]],
   ];
 
-  // A page title always fits the screen. It starts at the Display size and steps
-  // down, never below the Pivot size, until the whole word shows.
-  function fit(title) {
-    const floor = parseFloat(getComputedStyle(root).getPropertyValue("--type-pivot-font-size"));
-    title.style.whiteSpace = "nowrap";
-    title.style.fontSize = "";
-    let size = parseFloat(getComputedStyle(title).fontSize);
-    while (title.scrollWidth > title.clientWidth && size > floor) {
-      size -= 2;
-      title.style.fontSize = `${size}px`;
-    }
-  }
-
-  // As a section scrolls, the title shrinks from its own size to the Pivot size and the line
-  // above it and the icons of the sections fade, following the finger. The full title is back when the section is at its top.
-  function shrinkTitle(head, pages) {
-    const token = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
-    const title = head.querySelector("h1");
-    const size = parseFloat(getComputedStyle(title).fontSize);
-    const small = token("--type-pivot-font-size");
-    const line = small * token("--type-pivot-line-height");
-    const range = head.querySelector("header").offsetHeight + token("--space-5") - line - token("--space-2")
-      + head.querySelector(".pivot__tab svg").getBoundingClientRect().height + token("--space-1");   // the icons leave too
-    const set = (name, value) => { head.style.setProperty(name, value); pages.style.setProperty(name, value); };
-    set("--range", `${range}px`);
-    set("--rise", `${title.offsetTop - (line - small) / 2}px`);
-    set("--small", small / size);
-    const follow = () => {
-      const progress = (page) => {
-        const scrolled = Math.min(1, Math.max(0, (page?.scrollTop ?? 0) / range));
-        return motionAllowed() ? scrolled : Math.floor(scrolled);   // with reduced motion, all at once
-      };
-      // Between two sections, the title is between what each of them asks for.
-      const at = pages.scrollLeft / Math.max(1, pages.clientWidth);
-      const left = Math.floor(at);
-      const here = progress(pages.children[left]);
-      const next = progress(pages.children[left + 1]);
-      const between = motionAllowed() ? at - left : Math.round(at - left);
-      set("--collapse", here + (next - here) * between);
-    };
-    // A page's own scroll does not bubble, so it is caught on the way down.
-    pages.addEventListener("scroll", follow, { passive: true, capture: true });
-    follow();
-  }
-
   function renderCategory(id) {
     const [, name] = CATEGORIES.find(([key]) => key === id);
     const sections = id === "personal" ? PERSONAL : [["about", "General", () => [el('<p class="type-body text-secondary">This category is not part of the prototype.</p>')]]];
@@ -188,35 +143,7 @@
     // Changing a preference draws the category again: each section stays where it was scrolled to.
     const scrolled = surface.dataset.category === id ? [...surface.querySelectorAll(".pivot__page")].map((page) => page.scrollTop) : [];
     surface.dataset.category = id;
-    surface.replaceChildren(
-      el('<div class="pivot-head"><header><p class="type-overline">Settings</p><h1 class="type-display"></h1></header><div class="pivot" role="tablist"></div></div>'),
-      el('<div class="pivot__pages"></div>'));
-    const title = surface.querySelector("h1");
-    title.textContent = name.toLowerCase();
-    fit(title);
-    const tabs = surface.querySelector(".pivot");
-    const pages = surface.querySelector(".pivot__pages");
-    sections.forEach(([glyphName, label, build], index) => {
-      const tab = el(`<button class="pivot__tab type-caption" type="button" role="tab">${glyph(glyphName)}<span></span></button>`);
-      tab.querySelector("span").textContent = label;
-      tab.setAttribute("aria-selected", String(index === section));
-      tab.addEventListener("click", () => { section = index; pages.scrollTo({ left: index * pages.clientWidth, behavior: motionAllowed() ? "smooth" : "auto" }); mark(); });
-      tabs.append(tab);
-      const page = el('<div class="pivot__page" role="tabpanel"></div>');
-      page.append(...build());
-      pages.append(page);
-    });
-    tabs.hidden = sections.length < 2;
-    const mark = () => [...tabs.children].forEach((tab, index) => tab.setAttribute("aria-selected", String(index === section)));
-    // Swiping sideways switches section, and the tabs follow.
-    pages.addEventListener("scroll", () => {
-      const now = Math.round(pages.scrollLeft / Math.max(1, pages.clientWidth));
-      if (now !== section) { section = now; mark(); }
-    }, { passive: true });
-    pages.scrollTo({ left: section * pages.clientWidth, behavior: "auto" });
-    scrolled.forEach((top, index) => { pages.children[index].scrollTop = top; });
-    // Without a layout there is nothing to measure: showing Settings renders it again.
-    if (pages.clientWidth) shrinkTitle(surface.querySelector(".pivot-head"), pages);
+    window.brisePivot.build(surface, { overline: "Settings", title: name.toLowerCase(), sections, section, scrolled, onSection: (index) => { section = index; } });
   }
 
   function render() {

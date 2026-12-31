@@ -84,6 +84,14 @@ An icon with no box, in the primary text color, and the app's name in the Title 
 
 A thumbnail of the app's screen, 228 wide, with a hairline border and the Surface radius. The app's icon and name sit above it in the Caption role. Held, it is lifted and outlined like a held Tile, and the other cards recede.
 
+## Keypad
+
+Twelve keys in three columns with the gap of the Tile Grid, 64 tall, Control radius, on the surface color. The digit is in the Pivot role with its letters below in the Caption role. During a call the keys are a darker tone of the Accent. See [Phone](./phone.md).
+
+## Steps
+
+A row of thin segments, one per page, those reached filled with the Accent. See [First-run setup](./first-run.md).
+
 ## System navigation
 
 Buttons: a bar 48 tall with back, home, and multitasking, each a 44 × 44 target with a 24 icon. Gestures: a strip 24 tall with a thin handle.

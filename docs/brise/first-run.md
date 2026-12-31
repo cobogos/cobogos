@@ -1,0 +1,35 @@
+# First-run setup
+
+The first thing anyone sees of CobogOS. It asks one thing per page, in a few words, and the phone changes as the choices are made.
+
+Designed and built in the prototype, on 2026-12-31. The image still runs the wizard of LineageOS in the colors of Brise: its state is in the [Surface Inventory](../../surfaces/README.md).
+
+## Pages
+
+| Page | Asks | Can be skipped |
+|---|---|---|
+| hello | Nothing. The mark, a greeting, Start, the language, and the emergency call | |
+| internet | A Wi-Fi network | Yes |
+| color | The Accent and the theme | A choice is already made |
+| shape | The Corner Style | A choice is already made |
+| lock | PIN, pattern, or password | Yes |
+| location | Whether location is on. It starts off | |
+| move | Teaches the sideways swipe by doing it, and asks how to go back: the arrow, or the edge | A choice is already made |
+| all set | Nothing. The button leads to the Tile Grid, which plays its arrival | |
+
+## Rules
+
+- The title is one or two words in the Display role, with at most one line under it.
+- What is seen stays under the title. What is chosen sits at the bottom, by the thumb.
+- On color and shape, a corner of the Tile Grid shows the choice on real Tiles. The whole phone follows it, the wizard included.
+- One button moves on. It says Skip, outlined, while the page has nothing chosen, and Next, filled, once it has.
+- A line of segments over the button says how many pages there are and how many are behind.
+- Going back is the system's back. Home and multitasking are not offered until the end.
+- Pages change with the Turnstile.
+- Nothing about the user is asked for CobogOS itself: there is no account and no usage data.
+
+## Open
+
+- Restoring a backup, and the SIM card, have no page in the prototype. The wizard of the image has a page to restore.
+- The password of a Wi-Fi network, setting the PIN itself, and the fingerprint.
+- The emergency call is drawn and does nothing in the prototype.

@@ -267,6 +267,82 @@
 .scrim { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; padding: var(--space-5); background: color-mix(in srgb, var(--color-background) calc(var(--surface-scrim) * 100%), transparent); }
 .scrim .dialog { width: 100%; }
 
+/* ---- a surface that covers the screen, edge to edge, behind the system's own bars */
+.device__screen[data-cover] .system-nav { position: relative; z-index: 4; background: transparent; }
+.device__screen[data-cover="setup"] .status-bar { pointer-events: none; }
+.device__screen[data-cover="setup"] :is([data-action="home"], [data-action="recents"]) { visibility: hidden; }
+.device__screen[data-cover="call"] :is(.status-bar, .system-nav) { color: var(--color-text-on-accent); }
+.setup, .call { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; padding: var(--space-8) var(--space-5) calc(var(--size-navigation-bar) + var(--space-3)); }
+.text-button { min-height: var(--size-touch-target); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-text-secondary); font: inherit; cursor: pointer; }
+.icon-button--plain { border-color: transparent; background: transparent; }
+.button:disabled { opacity: var(--tile-receded); }
+
+/* ---- first-run setup: one decision per page */
+.setup { background: var(--color-background); color: var(--color-text-primary); }
+.setup__page { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--space-6); padding-top: var(--space-6); overflow-y: auto; scrollbar-width: none; }
+.setup__page header { display: flex; flex-direction: column; gap: var(--space-3); }
+.setup__page[data-welcome] { justify-content: center; }
+.setup__mark { width: calc(var(--size-touch-target) * 2); margin-bottom: var(--space-6); color: var(--color-accent-fill); }
+.setup__content { flex: 1; display: flex; flex-direction: column; gap: var(--space-5); }
+/* What is seen stays under the title; what is chosen sits by the thumb. */
+.setup__content > :first-child:not(.setup__preview, .lesson), .setup__content > :is(.setup__preview, .lesson) + * { margin-top: auto; }
+.setup__content:empty { display: none; }
+.setup__rows { display: flex; flex-direction: column; gap: var(--space-3); }
+.setup__toggle { display: flex; }
+.setup__preview { width: 100%; pointer-events: none; }
+.setup__foot { flex: none; display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); }
+.setup__steps { display: flex; gap: var(--space-1); }
+.setup__steps span, .lesson__marks span { flex: 1; height: var(--size-slider); border-radius: var(--radius-inner); background: var(--color-surface-raised); }
+.setup__steps span[data-on], .lesson__marks span[data-on] { background: var(--color-accent-fill); }
+.choices--even { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.choices--even .choice { padding: 0 var(--space-2); }
+.choices--swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.choices--swatches .choice--swatch { width: 100%; }
+.lesson { display: flex; flex-direction: column; gap: var(--space-3); }
+.lesson__words { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: var(--space-6) 0; }
+.lesson__words::-webkit-scrollbar { display: none; }
+.lesson__words p { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.lesson__marks { display: flex; gap: var(--space-1); }
+
+/* ---- phone */
+.phone { gap: var(--space-4); overflow: hidden; }
+.call-group { flex: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.call-row { display: flex; align-items: center; }
+.call-row .setting-row { flex: 1; min-width: 0; }
+.setting-row:disabled { cursor: default; }
+.text-missed { color: var(--color-error); }
+.people-tiles .tile__value { color: inherit; }
+.person { display: flex; flex-direction: column; gap: var(--space-6); }
+.person__rows { display: flex; flex-direction: column; gap: var(--space-4); }
+.dialer { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); }
+.dialer__number { flex: 1; min-height: calc(var(--size-touch-target) * 2); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.dialer__number output { width: 100%; text-align: center; overflow: hidden; }
+.keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tile-gap); }
+.keypad__key { height: calc(var(--size-touch-target) + var(--space-5)); padding: 0; border: 0; border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text-primary); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform var(--motion-duration-tilt) var(--motion-easing-standard); }
+.keypad__key:active { transform: scale(var(--motion-press-scale-tile)); }
+.keypad__key .type-caption:empty { display: none; }
+.dialer__actions { display: flex; gap: var(--tile-gap); }
+.dialer__actions .button { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.dialer__actions svg { width: var(--size-icon); height: var(--size-icon); }
+
+/* ---- a call: the whole screen is the Accent */
+.call { background: var(--color-accent-fill); color: var(--color-text-on-accent); }
+.call__page { flex: 1; display: flex; flex-direction: column; gap: var(--space-6); padding-top: var(--space-6); }
+.call__page header { display: flex; flex-direction: column; gap: var(--space-2); }
+.call__middle { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+.call__controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tile-gap); }
+.call__control { aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--radius-surface); background: color-mix(in srgb, var(--color-neutral-black) 18%, transparent); color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); cursor: pointer; transition: transform var(--motion-duration-tilt) var(--motion-easing-standard); }
+.call__control svg { width: var(--size-icon); height: var(--size-icon); }
+.call__control[aria-pressed="true"] { background: var(--color-text-on-accent); color: var(--color-accent-fill); }
+.call__control:active, .call__action:active { transform: scale(var(--motion-press-scale-control)); }
+.call__foot { display: flex; gap: var(--tile-gap); }
+.call__action { flex: 1; min-height: calc(var(--size-touch-target) + var(--space-3)); border: 0; border-radius: var(--radius-control); background: var(--color-text-on-accent); color: var(--color-accent-fill); font: inherit; font-weight: var(--type-body-strong-font-weight); cursor: pointer; transition: transform var(--motion-duration-tilt) var(--motion-easing-standard); }
+.call__action--plain { background: color-mix(in srgb, var(--color-neutral-black) 18%, transparent); color: inherit; }
+.call .keypad__key { background: color-mix(in srgb, var(--color-neutral-black) 18%, transparent); color: inherit; }
+.call .keypad__key .type-caption { color: inherit; }
+.call-return { position: absolute; top: 0; left: 50%; z-index: 5; height: var(--size-status-bar); padding: 0 var(--space-3); border: 0; border-radius: 0 0 var(--radius-control) var(--radius-control); background: var(--color-accent-fill); color: var(--color-text-on-accent); font-family: inherit; transform: translateX(-50%); white-space: nowrap; cursor: pointer; }
+.call-return::after { content: ""; position: absolute; inset: 0 0 calc(var(--size-status-bar) - var(--size-touch-target)); }
+
 /* ---- boot: the mark loads, assembles itself, and the name rises below it (docs/brand.md) */
 .boot { position: absolute; inset: 0; z-index: 7; display: flex; align-items: center; justify-content: center; background: var(--color-neutral-black); }
 .boot--leaving { opacity: 0; transition: opacity var(--motion-duration-panel) var(--motion-easing-standard); }

@@ -7,6 +7,7 @@
 Sections of a screen are a Pivot. It keeps the large lowercase title and the sideways swipe of the Windows Phone 8.1 pivot, and removes its two real problems: not knowing how many sections exist, and being text only.
 
 - The page title is set in the Display role and always fits the screen; it is never cut at the edge. A title too long for the Display size steps down in size until the whole word shows, and never goes below the Pivot size.
+- The line above the title names the app when the title does not. A title that already says it, as in Phone, has no line above.
 - Below it, every section is visible at once, each with a one-word label and, at the top of the content, an icon. The active section is marked with the Accent.
 - Swiping sideways switches section.
 - A screen has at most four sections. A screen that needs more is split.
