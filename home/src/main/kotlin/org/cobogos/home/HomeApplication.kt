@@ -10,6 +10,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import org.cobogos.home.apps.PlatformApps
 import org.cobogos.home.apps.PlatformDirectory
+import org.cobogos.home.recents.OpenedTasks
+import org.cobogos.home.recents.RecentTasks
 import org.cobogos.home.tiles.ListenerSources
 import org.cobogos.home.tiles.PublishLimit
 import org.cobogos.home.tiles.TileStore
@@ -24,5 +26,6 @@ class HomeApplication : Application() {
     private val saved by lazy { getSharedPreferences("home", Context.MODE_PRIVATE) }
     val preferences: PreferenceStore by lazy { LocalPreferences(saved) }
     val apps by lazy { PlatformApps(this) }
+    val recents: RecentTasks by lazy { OpenedTasks(model, apps) }
     val model by lazy { HomeModel(MainScope(), Dispatchers.IO, apps, PlatformDirectory(this), ListenerSources, tiles, GridStore(saved), preferences) }
 }

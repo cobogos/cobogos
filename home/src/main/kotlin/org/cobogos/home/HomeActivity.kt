@@ -7,18 +7,12 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.toArgb
-import org.cobogos.brise.Brise
-import org.cobogos.brise.BriseTheme
-import org.cobogos.brise.Theme
 import org.cobogos.brise.resolve
 import org.cobogos.home.apps.Person
 import org.cobogos.home.apps.SettingEntry
@@ -26,6 +20,7 @@ import org.cobogos.home.grid.PinnedTile
 import org.cobogos.home.grid.TileId
 import org.cobogos.home.ui.HomeActions
 import org.cobogos.home.ui.HomeScreen
+import org.cobogos.home.ui.HomeTheme
 import org.cobogos.home.ui.HomeUi
 import org.cobogos.home.ui.TileMotion
 import org.cobogos.home.ui.rememberHomeUi
@@ -40,14 +35,7 @@ class HomeActivity : ComponentActivity(), HomeActions {
         setContent {
             val preferences by home.preferences.preferences.collectAsState()
             val state by model.state.collectAsState()
-            BriseTheme(preferences) {
-                val tokens = Brise.tokens
-                LaunchedEffect(tokens.theme) {
-                    val clear = tokens.colorNeutralBlack.copy(alpha = 0f).toArgb()
-                    val style = if (tokens.theme == Theme.Dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
-                    enableEdgeToEdge(style, style)
-                    window.isNavigationBarContrastEnforced = false
-                }
+            HomeTheme {
                 val ui = rememberHomeUi().also { ui = it }
                 LaunchedEffect(ui) { snapshotFlow { ui.query.text.toString() }.collect(model::search) }
                 HomeScreen(state, this@HomeActivity, ui, factoryOpacity = preferences.copy(tileOpacity = null).resolve().tileOpacity)

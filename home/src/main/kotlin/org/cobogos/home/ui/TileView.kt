@@ -79,6 +79,15 @@ import org.cobogos.tiles.TileTemplate
 @Stable
 data class TileModel(val pinned: PinnedTile, val app: App, val content: TileContent = TileContent.Icon)
 
+/** The name as it is written. In code it goes without its accents. */
+val Accent.properName: String get() = when (this) {
+    Accent.Cobogo -> "Cobogó"
+    Accent.Acai -> "Açaí"
+    Accent.Ipe -> "Ipê"
+    Accent.Mare -> "Maré"
+    else -> name
+}
+
 fun Accent.fill(): Color = BrisePreferences(accent = this).resolve().colorAccentFill
 
 /** The Brise icon with this name, as it is saved in a Tile. */

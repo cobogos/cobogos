@@ -134,6 +134,14 @@ class HomeModel(
     /** The app was opened: it leads the recent ones. */
     fun opened(id: TileId) = recent.update { (listOf(id) + (it - id)).take(MOST_RECENT) }
 
+    /** Takes an app from the recent ones, or with null all of them. */
+    fun forget(id: TileId?) = recent.update { if (id == null) emptyList() else it - id }
+
+    /** Back to the factory arrangement. */
+    fun reset() {
+        scope.launch { arrangeAs(withContext(io) { apps.factoryGrid() }) }
+    }
+
     fun offerOf(id: TileId): Intent? = id.tile?.let { store.offers.value[TileKey(id.packageName, it)]?.open }
 
     fun pin(id: TileId) = arrange { it.pin(id) }
@@ -153,6 +161,8 @@ class HomeModel(
         grid.update { it?.let(change) }
         grid.value?.let(grids::save)
     }
+
+    private fun arrangeAs(next: TileGridState) = arrange { next }
 
     private companion object {
         const val MOST_RESULTS = 5

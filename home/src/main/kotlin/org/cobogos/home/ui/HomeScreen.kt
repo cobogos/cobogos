@@ -296,7 +296,7 @@ private fun ChoiceStrip(strip: Strip, tile: PinnedTile, onChange: ((PinnedTile) 
     ) {
         when (strip) {
             Strip.Color -> Accent.entries.forEach { accent ->
-                Swatch(accent.name, accent.fill(), (tile.color ?: tokens.accent) == accent, {
+                Swatch(accent.properName, accent.fill(), (tile.color ?: tokens.accent) == accent, {
                     // Choosing the Accent gives the Tile back to it, so that it follows the next change.
                     onChange { it.copy(color = accent.takeIf { chosen -> chosen != tokens.accent }) }
                 })

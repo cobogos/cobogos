@@ -40,6 +40,30 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".recents.RecentsActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:theme="@style/Home.Screen" />
+
+        <activity
+            android:name=".personal.PersonalizationActivity"
+            android:exported="true"
+            android:label="@string/personalization"
+            android:theme="@style/Home.Screen">
+            <intent-filter>
+                <action android:name="org.cobogos.action.PERSONALIZATION" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <!-- The tile API. Any app may call it, and it only lets an app change its own Tiles. -->
         <provider
             android:name=".tiles.TileProvider"

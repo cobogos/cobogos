@@ -18,6 +18,9 @@ import org.cobogos.brise.Theme
 import org.cobogos.home.apps.Person
 import org.cobogos.home.apps.SearchResults
 import org.cobogos.home.apps.SettingEntry
+import org.cobogos.home.personal.PersonalizationScreen
+import org.cobogos.home.recents.RecentTask
+import org.cobogos.home.recents.RecentsScreen
 import org.cobogos.home.ui.APP_LIST
 import org.cobogos.home.ui.HomeScreen
 import org.cobogos.home.ui.HomeUi
@@ -65,4 +68,19 @@ class HomeScreenshotTest(private val theme: Theme, private val corner: CornerSty
     @Test fun shelf() = capture("shelf", SHELF)
 
     @Test fun search() = capture("search", SHELF, results = SearchResults(Samples.apps.filter { it.name.startsWith("Ca") }, listOf(Person("Carla", "")), listOf(SettingEntry("Mobile data", ""))))
+
+    @Test fun recents() = screen("recents") {
+        RecentsScreen(listOf("Notes", "Music", "Messages").mapIndexed { index, name -> RecentTask(index, Samples.app(name), Samples.artwork.takeIf { index == 1 }) }, true, false, {}, {}, {}, {}, {}, {})
+    }
+
+    @Test fun personalTheme() = personal(0)
+
+    @Test fun personalColors() = personal(1)
+
+    @Test fun personalHome() = personal(2)
+
+    private fun personal(page: Int) = screen("personal_$page") { PersonalizationScreen(preferences, {}, {}, {}, rememberPagerState(page) { 3 }) }
+
+    private fun screen(name: String, content: @Composable () -> Unit) =
+        captureRoboImage("src/test/screenshots/${name}_${theme}_$corner.png".lowercase()) { BriseTheme(preferences, content) }
 }
