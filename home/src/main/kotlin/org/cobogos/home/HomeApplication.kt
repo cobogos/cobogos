@@ -3,12 +3,14 @@ package org.cobogos.home
 import android.app.Application
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.cobogos.home.apps.PlatformApps
 import org.cobogos.home.apps.PlatformDirectory
@@ -18,6 +20,9 @@ import org.cobogos.home.recents.RecentTasks
 import org.cobogos.home.system.AndroidPlatform
 import org.cobogos.home.system.follow
 import org.cobogos.home.system.followOpacity
+import org.cobogos.home.system.followTheme
+import org.cobogos.home.system.isDark
+import org.cobogos.home.system.takeTheme
 import org.cobogos.home.system.whenUnlocked
 import org.cobogos.home.tiles.ListenerSources
 import org.cobogos.home.tiles.PublishLimit
@@ -43,13 +48,25 @@ class HomeApplication : Application() {
     /** Whether Home came with the system, and so may change the look of the whole phone. */
     val inImage by lazy { checkSelfPermission("android.permission.CHANGE_OVERLAY_PACKAGES") == PackageManager.PERMISSION_GRANTED }
 
+    private val phoneIsDark by lazy { MutableStateFlow(isDark()) }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        phoneIsDark.value = isDark()
+    }
+
     override fun onCreate() {
         super.onCreate()
         if (inImage) {
             val platform = AndroidPlatform(this)
             // SystemUI connects to Home before the first unlock, when the preferences cannot be read yet.
             whenUnlocked {
-                scope.launch(Dispatchers.IO) { platform.follow(preferences.preferences) }
+                scope.launch(Dispatchers.IO) {
+                    // The theme of the phone is taken before Home sets any, or the choice made in the setup wizard would be lost.
+                    preferences.takeTheme(phoneIsDark.value)
+                    launch { preferences.followTheme(phoneIsDark) }
+                    platform.follow(preferences.preferences)
+                }
                 scope.launch(Dispatchers.IO) { platform.followOpacity(preferences.preferences) }
             }
         }

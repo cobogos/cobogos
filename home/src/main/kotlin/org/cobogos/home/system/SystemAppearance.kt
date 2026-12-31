@@ -2,6 +2,7 @@ package org.cobogos.home.system
 
 import android.app.UiModeManager
 import android.content.Context
+import android.content.res.Configuration
 import android.content.om.IOverlayManager
 import android.os.Process
 import android.os.RemoteException
@@ -15,6 +16,7 @@ import org.cobogos.brise.Accent
 import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.CornerStyle
 import org.cobogos.brise.Theme
+import org.cobogos.home.PreferenceStore
 import org.cobogos.brise.resolve
 import kotlin.math.roundToInt
 
@@ -32,7 +34,7 @@ interface Platform {
 private data class Look(val dark: Boolean, val overlays: Set<String>)
 
 /** The parts of Android whose corners follow the Corner Style. Their colors come from the framework. */
-private val cornerApps = listOf("framework", "systemui", "settings", "permissions")
+private val cornerApps = listOf("framework", "systemui", "settings", "permissions", "setup")
 
 private fun overlaysOf(accent: Accent, corner: CornerStyle): Set<String> = buildSet {
     val factory = BrisePreferences()
@@ -59,6 +61,20 @@ suspend fun Platform.follow(preferences: Flow<BrisePreferences>) = preferences.m
     }
 }
 
+/** Whether the phone is dark. A mode that follows the hour says nothing by itself, so there it is what the screen shows. */
+fun isDark(nightMode: Int, uiMode: Int) = when (nightMode) {
+    UiModeManager.MODE_NIGHT_YES -> true
+    UiModeManager.MODE_NIGHT_NO -> false
+    else -> uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+}
+
+fun Context.isDark() = isDark(getSystemService(UiModeManager::class.java).nightMode, resources.configuration.uiMode)
+
+/** Takes the theme chosen outside Home, in the setup wizard, in Settings, or in the Action Center, from now on. */
+suspend fun PreferenceStore.followTheme(phoneIsDark: Flow<Boolean>) = phoneIsDark.collect(::takeTheme)
+
+fun PreferenceStore.takeTheme(dark: Boolean) = change { it.copy(theme = if (dark) Theme.Dark else Theme.Light) }
+
 /** Makes the Action Center follow its opacity, from now on. It is apart because a slider changes it many times a second. */
 suspend fun Platform.followOpacity(preferences: Flow<BrisePreferences>) = preferences.map { preference ->
     val tokens = preference.resolve()
@@ -71,8 +87,8 @@ class AndroidPlatform(private val context: Context) : Platform {
 
     override fun setDark(dark: Boolean) {
         val modes = context.getSystemService(UiModeManager::class.java)
-        val wanted = if (dark) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO
-        if (modes.nightMode != wanted) modes.nightMode = wanted
+        // A theme that follows the hour stays so until the user chooses the other one.
+        if (context.isDark() != dark) modes.nightMode = if (dark) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO
     }
 
     override fun setOverlay(name: String, on: Boolean) {
