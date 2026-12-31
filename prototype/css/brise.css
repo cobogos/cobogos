@@ -558,6 +558,29 @@
 .notification__action:active { transform: scale(var(--motion-press-scale-control)); }
 .notifications__group:focus-visible, .notification__body:focus-visible, .notification__action:focus-visible, .notification__send:focus-visible { outline: var(--border-width) solid var(--color-text-primary); outline-offset: var(--border-width); }
 
+/* ---- a notification arriving: one band over the status bar, which hides behind it */
+.arriving { position: absolute; top: 0; left: 0; right: 0; z-index: 6; box-sizing: border-box; padding: var(--space-5) var(--space-5) var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); border-radius: 0 0 var(--radius-surface) var(--radius-surface); background: var(--color-accent-fill); color: var(--color-text-on-accent); /* The gap Tiles have between them, so it is told apart from the ones it covers. */ box-shadow: 0 0 0 var(--space-1) var(--color-background); transform-origin: top center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.arriving[hidden] { display: none; }
+.arriving__body { min-width: 0; min-height: var(--size-touch-target); padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; display: flex; align-items: center; gap: var(--space-4); cursor: pointer; }
+.arriving__body svg { flex: none; width: var(--size-icon); height: var(--size-icon); }
+.arriving__words { min-width: 0; display: flex; flex-direction: column; }
+.arriving__words > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arriving__words strong { font-size: var(--type-title-font-size); line-height: var(--type-title-line-height); font-weight: var(--type-title-font-weight); }
+.arriving__handle { align-self: center; width: var(--space-6); height: var(--size-gesture-handle-height); border-radius: var(--radius-inner); background: currentColor; }
+.arriving[data-open] .arriving__handle { display: none; }
+.arriving__actions { display: flex; gap: var(--space-2); }
+.arriving__actions .field { flex: 1; min-width: 0; box-sizing: border-box; }
+.arriving__action { flex: 1; min-height: var(--size-touch-target); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-control); background: color-mix(in srgb, var(--color-text-on-accent) 20%, transparent); color: inherit; font: inherit; cursor: pointer; transition: transform var(--motion-duration-tilt) var(--motion-easing-standard); }
+.arriving__action:active { transform: scale(var(--motion-press-scale-control)); }
+.arriving__send { flex: none; width: var(--size-touch-target); padding: 0; display: flex; align-items: center; justify-content: center; }
+.arriving__send svg { width: var(--size-icon); height: var(--size-icon); }
+.arriving button:focus-visible { outline: var(--border-width) solid var(--color-text-on-accent); outline-offset: var(--border-width); }
+/* Over a video or a game it is one line, and it does not ask to be pulled. */
+.arriving[data-thin] { padding: 0 var(--space-5); }
+.arriving[data-thin] .arriving__words { flex-direction: row; gap: var(--space-2); align-items: baseline; }
+.arriving[data-thin] .arriving__words strong { flex: none; font-size: inherit; }
+.arriving[data-thin] .arriving__handle { display: none; }
+
 /* ---- system navigation: buttons by default, gestures as an option */
 .system-nav { flex: none; display: flex; align-items: center; justify-content: center; height: var(--size-navigation-bar); background: var(--color-background); color: var(--color-text-primary); }
 .system-nav__handle { display: none; width: var(--size-gesture-handle-width); height: var(--size-gesture-handle-height); border-radius: var(--radius-inner); background: var(--color-text-primary); }

@@ -48,7 +48,7 @@ See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The fir
 
 ### 4. A notification arriving
 
-Draw in the prototype how a notification appears over the screen and how it is dismissed, which is [still open](./decisions.md#open), and show it to the maintainer. Then build it in the fork of SystemUI.
+It is [designed](./brise/status-and-actions.md#a-notification-arriving) and in the prototype. Build it in the fork of SystemUI.
 
 ### 5. Images other than the emulator's
 

@@ -118,6 +118,7 @@
   --motion-duration-shrink: 320ms;
   --motion-duration-hold: 450ms;
   --motion-duration-panel: 280ms;
+  --motion-duration-notification: 5000ms;
   --motion-duration-loading: 1800ms;
   --motion-duration-loading-step: 180ms;
   --motion-duration-boot-mark: 1800ms;

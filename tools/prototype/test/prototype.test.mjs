@@ -303,3 +303,32 @@ test("the status bar is read over whatever is behind it", async () => {
   await until(`document.querySelector(".device__screen").hasAttribute("data-aside")`);
   assert.ok(await luminance() > 0.8, "the App List has the surface of the theme");
 });
+
+test("a notification arriving can be ignored, put away, dismissed, and answered", async () => {
+  await page.open();
+  const count = () => page.evaluate(`briseNotifications.counts().reduce((sum, [, number]) => sum + number, 0)`);
+  const away = () => until(`document.querySelector("#arriving").hidden`);
+  const swipe = (dx, dy) => page.evaluate(`(() => { const band = document.querySelector("#arriving"); band.setPointerCapture = () => {}; const at = (type, x, y) => band.firstElementChild.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: 200 + x, clientY: 40 + y })); at("pointerdown", 0, 0); at("pointermove", ${dx} / 2, ${dy} / 2); at("pointermove", ${dx}, ${dy}); at("pointerup", ${dx}, ${dy}); })()`);
+  await page.evaluate(`briseControls.set("dnd", false)`);
+  const before = await count();
+  await page.evaluate(`briseArriving.arrive(0)`);
+  assert.equal(await page.evaluate(`document.querySelector("#arriving strong").textContent`), "Ana");
+  await swipe(0, -60);
+  await away();
+  assert.equal(await count(), before + 1, "up keeps it");
+  await page.evaluate(`briseArriving.arrive(1)`);
+  await swipe(150, 0);
+  await away();
+  assert.equal(await count(), before + 1, "sideways dismisses it");
+  await page.evaluate(`briseArriving.arrive(0)`);
+  await swipe(0, 80);
+  await page.evaluate(`document.querySelector(".arriving__action").click()`);
+  await page.evaluate(`briseArriving.arrive(1)`);
+  assert.equal(await page.evaluate(`document.querySelector("#arriving strong").textContent`), "Ana", "one being answered is not replaced");
+  await page.evaluate(`(() => { const field = document.querySelector("#arriving input"); field.value = "On my way"; field.dispatchEvent(new Event("input", { bubbles: true })); field.form.requestSubmit(); })()`);
+  await away();
+  assert.equal(await count(), before + 2, "answered, it is gone; the one that came meanwhile waits");
+  await page.evaluate(`briseControls.set("dnd", true); briseArriving.arrive(0)`);
+  assert.ok(await page.evaluate(`document.querySelector("#arriving").hidden`), "nothing shows with Do not disturb");
+  await page.evaluate(`briseControls.set("dnd", false)`);
+});

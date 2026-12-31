@@ -846,6 +846,13 @@
           "unit": "ms"
         }
       },
+      "notification": {
+        "$description": "How long an arriving notification stays before it goes to the action center.",
+        "$value": {
+          "value": 5000,
+          "unit": "ms"
+        }
+      },
       "loading": {
         "$description": "One loop of the loading mark, in which each module turns over once.",
         "$value": {

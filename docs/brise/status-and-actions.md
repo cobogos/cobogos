@@ -34,7 +34,7 @@ Putting the quick controls at the bottom, near the thumb, was considered and not
 ## Notifications
 
 - Each is a card with a title and one line of text.
-- Cards are grouped by app, under a heading with the app's icon and name. A card does not repeat the name, nor say when it came. On the lock screen, and when a notification appears at the top of the screen, there is no heading, so the card says both.
+- Cards are grouped by app, under a heading with the app's icon and name. A card does not repeat the name, nor say when it came. On the lock screen there is no heading, so the card says both.
 - Swiping a card sideways dismisses it. Swiping an app's heading sideways dismisses all of that app's notifications.
 - A card whose notification has actions (reply, mark as read) carries an arrow at its right that shows or hides them, as a row of buttons below the text. When the action center opens, the first card with actions is already expanded, so it is plain that cards have them.
 - Marking as read dismisses the notification.
@@ -43,6 +43,25 @@ Putting the quick controls at the bottom, near the thumb, was considered and not
 - With nothing to show, the list is one line of text.
 
 Notifications and Tiles are two views of the same thing. A Derived Tile takes its count from the app's notifications: dismissing one lowers the count on the Tile, and with none left the Tile falls back to the Icon template.
+
+## A notification arriving
+
+While the phone is in use, a notification shows itself as one band at the top of the screen, from edge to edge, in the Accent. It has the icon of the app, who or what it is from, and one line. The status bar is behind it for as long as it stays, so nothing is on top of anything. A gap in the color of the background, like the one between Tiles, tells it apart from what it covers.
+
+| Gesture | What it does |
+|---|---|
+| Nothing | After 5 seconds it leaves, and waits in the action center |
+| Tap | Opens the app |
+| Swipe up | Not now: it leaves, and waits in the action center |
+| Swipe to a side | Dismissed for good, as in the action center |
+| Pull down | Its actions show, and the reply is written there, without leaving the app that is open |
+
+- There is only ever one band. When another arrives, the band stays and its content turns over.
+- The 5 seconds are time to read: Reduced motion does not shorten them.
+- While its actions are open it does not leave by itself, and one that arrives then goes to the action center without showing. The back action closes the reply, and then the band, before anything behind it.
+- Over something in full screen, such as the camera, a video, or a game, it is one thin line. Pulling it down makes it whole.
+- With Do not disturb on, nothing shows. Nor does it on the lock screen, which counts notifications, during a call or an alarm, or with the action center open.
+- A call and an alarm are not a band. They take the screen, and stay until they are answered.
 
 ### Quick controls
 
@@ -60,5 +79,6 @@ Notifications and Tiles are two views of the same thing. A Derived Tile takes it
 
 ## Open
 
+- Whether a call that arrives while an app is in use should be a band that stays, instead of taking the whole screen.
 - How the card stays in view above the keyboard. The prototype draws no keyboard.
 - What the status bar shows on the lock screen and inside a full-screen app.

@@ -65,6 +65,8 @@
     };
     const go = (number) => { column.scrollTop = number * column.firstElementChild.offsetHeight; };
     column.addEventListener("scroll", () => {
+      // The last movement of a wheel can be told after its page is gone.
+      if (!column.isConnected) return;
       const number = Math.min(count - 1, Math.max(0, Math.round(column.scrollTop / column.firstElementChild.offsetHeight)));
       if (String(number) !== column.getAttribute("aria-valuenow")) mark(number);
     }, { passive: true });

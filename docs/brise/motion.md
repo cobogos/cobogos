@@ -49,6 +49,7 @@ Reduced is also selected automatically when Android's accessibility setting to r
 | The Pivot title | Shrinks with the scroll, following the finger, until it reaches the Pivot size, while the icons of the sections fade; all of it returns only when the content is back at its top. Reduced: it changes at once |
 | Starting the phone | The mark loads and assembles itself, the name rises below it, and the lock screen appears (see [Brand](../brand.md)) |
 | Lock screen | Follows the finger upwards; released past a third of the way it leaves, otherwise it settles back |
+| A notification arriving | The band turns down from the top edge, like the Turnstile. When it is replaced, only its content turns |
 | Dismissing a notification | The card, or the whole group of an app, leaves to the side it was swiped to |
 | Closing an app in multitasking | The card leaves upwards |
 | Toggle | The thumb settles with a slight overshoot |
@@ -66,6 +67,7 @@ These are the values in the prototype. The maintainer watched them there and acc
 | Shrink | 320 ms | Entering and leaving multitasking |
 | Feather step | 40 ms | The delay between one item and the next |
 | Hold | 450 ms | How long a press lasts before it becomes a hold |
+| Notification | 5000 ms | How long an arriving notification stays, in either Motion Level |
 | Loading | 1800 ms | One loop of the loading mark |
 | Loading step | 180 ms | The delay between one module of the loading mark and the next |
 | Boot mark | 1800 ms | The mark assembling itself |

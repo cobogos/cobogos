@@ -424,6 +424,18 @@
 
   // What the lock screen needs: how many notifications each app has.
   window.briseNotifications = {
+    // Notifications that arrive while the phone is in use (arriving.js).
+    add(item) {
+      notifications = [item, ...notifications.filter((one) => one.app === item.app), ...notifications.filter((one) => one.app !== item.app)];
+      syncTiles();
+      if (isOpen()) renderNotifications();
+    },
+    remove(id) {
+      notifications = notifications.filter((item) => item.id !== id);
+      syncTiles();
+      if (isOpen()) renderNotifications();
+    },
+    isOpen,
     counts() {
       const byApp = new Map();
       for (const item of notifications) byApp.set(item.icon, (byApp.get(item.icon) || 0) + 1);
