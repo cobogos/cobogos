@@ -26,8 +26,8 @@ Putting the quick controls at the bottom, near the thumb, was considered and not
 
 ## Notifications
 
-- Each is a card with the app's icon and name, a title, and one line of text.
-- Cards are grouped by app.
+- Each is a card with a title and one line of text.
+- Cards are grouped by app, under a heading with the app's icon and name. A card does not repeat the name, nor say when it came. On the lock screen, and when a notification appears at the top of the screen, there is no heading, so the card says both.
 - Swiping a card sideways dismisses it. Swiping an app's heading sideways dismisses all of that app's notifications.
 - A card whose notification has actions (reply, mark as read) carries an arrow at its right that shows or hides them, as a row of buttons below the text. When the action center opens, the first card with actions is already expanded, so it is plain that cards have them.
 - Marking as read dismisses the notification.

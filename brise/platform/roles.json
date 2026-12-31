@@ -236,7 +236,7 @@
         "media_projection_app_selector_task_rounded_corners": "radius.surface",
         "notification_2025_smart_reply_button_corner_radius": "radius.control",
         "notification_corner_radius": "radius.surface",
-        "notification_corner_radius_small": "radius.inner",
+        "notification_corner_radius_small": "radius.surface",
         "notification_scrim_corner_radius": "radius.surface",
         "ongoing_activity_chip_corner_radius": "radius.control",
         "ongoing_appops_chip_bg_corner_radius": "radius.control",
