@@ -12,6 +12,8 @@ It runs in two ways, from the same code:
 | Theme, Accent, Corner Style | Change Home | Change the whole phone |
 | Tiles from notifications and media | After the user allows it in Settings | From the first start |
 
+In the image Home starts before the phone is first unlocked, because SystemUI connects to `RecentsService` while it starts, and the user's files cannot be read yet. Whatever reads them that early waits in `whenUnlocked`, of [`Unlock.kt`](./src/main/kotlin/org/cobogos/home/system/Unlock.kt).
+
 `HomeApplication` chooses between them by asking whether it has the permission. Each permission and its reason is in [`permissions.json`](./permissions.json).
 
 ## How it works

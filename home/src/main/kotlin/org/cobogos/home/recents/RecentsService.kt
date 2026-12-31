@@ -10,6 +10,8 @@ import com.android.systemui.shared.recents.ILauncherProxy
 import com.android.wm.shell.splitscreen.ISplitScreen
 import org.cobogos.home.HomeActivity
 import org.cobogos.home.HomeApplication
+import org.cobogos.home.system.isUnlocked
+import org.cobogos.home.system.whenUnlocked
 
 /**
  * Where SystemUI connects to the launcher: the multitasking button arrives here. SystemUI looks for it
@@ -20,7 +22,8 @@ class RecentsService : Service() {
 
     private val proxy = object : ILauncherProxy.Stub() {
         override fun onInitialize(params: Bundle) {
-            ((application as HomeApplication).recents as? PlatformTasks)?.splitter = ISplitScreen.Stub.asInterface(params.getBinder(ISplitScreen.DESCRIPTOR))
+            val splitter = ISplitScreen.Stub.asInterface(params.getBinder(ISplitScreen.DESCRIPTOR))
+            main.post { whenUnlocked { ((application as HomeApplication).recents as? PlatformTasks)?.splitter = splitter } }
         }
         override fun onOverviewToggle() { main.post { RecentsActivity.onScreen?.leave() ?: show() } }
         override fun onOverviewShown(triggeredFromAltTab: Boolean) { main.post { if (RecentsActivity.onScreen == null) show() } }
@@ -28,6 +31,7 @@ class RecentsService : Service() {
     }
 
     private fun show() {
+        if (!isUnlocked) return
         startActivity(Intent(this, RecentsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra(RecentsActivity.FROM_APP, !HomeActivity.isOnScreen))
     }
 

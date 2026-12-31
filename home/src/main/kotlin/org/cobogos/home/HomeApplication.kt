@@ -17,6 +17,7 @@ import org.cobogos.home.recents.PlatformTasks
 import org.cobogos.home.recents.RecentTasks
 import org.cobogos.home.system.AndroidPlatform
 import org.cobogos.home.system.follow
+import org.cobogos.home.system.whenUnlocked
 import org.cobogos.home.tiles.ListenerSources
 import org.cobogos.home.tiles.PublishLimit
 import org.cobogos.home.tiles.TileStore
@@ -40,7 +41,8 @@ class HomeApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         if (checkSelfPermission("android.permission.CHANGE_OVERLAY_PACKAGES") == PackageManager.PERMISSION_GRANTED) {
-            scope.launch(Dispatchers.IO) { AndroidPlatform(this@HomeApplication).follow(preferences.preferences) }
+            // SystemUI connects to Home before the first unlock, when the preferences cannot be read yet.
+            whenUnlocked { scope.launch(Dispatchers.IO) { AndroidPlatform(this@HomeApplication).follow(preferences.preferences) } }
         }
     }
 
