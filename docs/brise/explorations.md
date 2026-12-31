@@ -225,8 +225,10 @@ Decisions that changed once they could be seen and touched. Each records what it
 | Arriving at the Tile Grid | The whole page turned as one piece | Each Tile turns in from the left edge, one just after another | The classic arrival of the original |
 | Leaving multitasking | Only the chosen card grew | The others also move away from it, left ones to the left and right ones to the right | Entering already had the others arriving |
 | App List | Letter in a box, icon in an Accent square | Typographic, with the alphabet at the side | See App List above |
-| Tile Opacity | A token fixed at 86% | A preference in four closed steps | Asked for, as in Windows 10 Mobile |
+| Tile Transparency | A token fixed at 86% | A preference in four closed steps | Asked for, as in Windows 10 Mobile |
 | | Four closed steps | A slider | As it was in the original; the one preference that is not a closed set |
+| | A percentage of opacity | A percentage of transparency | It is what the user is after. The tokens still hold the opacity |
+| Action Center Transparency | Opaque only | A slider, from 0% to 100% of what stays legible | Asked for; the user does not need to know the real limit |
 | Media tile, Medium | Artwork beside text and one action | Artwork across the whole Tile with one action over it | The three did not fit |
 | Media tile, Wide, at Grid Density six | Three actions | Two | Three did not fit; every limit drops by one at six |
 | Small tile with a value, at Grid Density six | The value | The icon | No size in the type scale fits 47 dp |

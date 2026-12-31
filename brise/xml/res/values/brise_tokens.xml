@@ -115,6 +115,8 @@
     <dimen name="brise_size_status_icon">16dp</dimen>
     <dimen name="brise_size_slider">4dp</dimen>
     <dimen name="brise_size_slider_thumb">20dp</dimen>
+    <item name="brise_action_center_opacity" type="dimen" format="float">1</item>
+    <item name="brise_action_center_opacity_least" type="dimen" format="float">0.86</item>
     <dimen name="brise_tile_gap">8dp</dimen>
     <dimen name="brise_tile_padding">12dp</dimen>
     <item name="brise_tile_receded" type="dimen" format="float">0.4</item>

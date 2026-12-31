@@ -4,6 +4,7 @@
     "android.permission.REAL_GET_TASKS": "Multitasking lists the recent apps of the phone.",
     "android.permission.CHANGE_OVERLAY_PACKAGES": "The Accent and the Corner Style apply to the whole phone.",
     "android.permission.MODIFY_DAY_NIGHT_MODE": "So does the theme.",
+    "android.permission.WRITE_SECURE_SETTINGS": "SystemUI reads Action Center Transparency from there.",
     "android.permission.START_TASKS_FROM_RECENTS": "Tapping a card returns to that app."
   },
   "signature": {

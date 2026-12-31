@@ -102,6 +102,8 @@
   --size-status-icon: 16px;
   --size-slider: 4px;
   --size-slider-thumb: 20px;
+  --action-center-opacity: 1;
+  --action-center-opacity-least: 0.86;
   --tile-gap: 8px;
   --tile-padding: 12px;
   --tile-receded: 0.4;

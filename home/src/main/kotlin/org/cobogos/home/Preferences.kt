@@ -21,6 +21,12 @@ interface PreferenceStore {
 
 private inline fun <reified T : Enum<T>> SharedPreferences.choice(key: String, factory: T): T = enumValues<T>().find { it.name == getString(key, null) } ?: factory
 
+private fun SharedPreferences.number(key: String): Float? = if (contains(key)) getFloat(key, 0f) else null
+
+private fun SharedPreferences.Editor.putNumber(key: String, value: Float?) {
+    if (value == null) remove(key) else putFloat(key, value)
+}
+
 class LocalPreferences(private val saved: SharedPreferences) : PreferenceStore {
     private val current = MutableStateFlow(read())
     override val preferences = current.asStateFlow()
@@ -33,7 +39,8 @@ class LocalPreferences(private val saved: SharedPreferences) : PreferenceStore {
             saved.choice<Accent>("accent", factory.accent),
             saved.choice<GridDensity>("density", factory.density),
             saved.choice<MotionLevel>("motion", factory.motion),
-            if (saved.contains("tileOpacity")) saved.getFloat("tileOpacity", 0f) else null,
+            saved.number("tileOpacity"),
+            saved.number("actionCenterOpacity"),
         )
     }
 
@@ -46,7 +53,8 @@ class LocalPreferences(private val saved: SharedPreferences) : PreferenceStore {
             putString("accent", next.accent.name)
             putString("density", next.density.name)
             putString("motion", next.motion.name)
-            next.tileOpacity.let { if (it == null) remove("tileOpacity") else putFloat("tileOpacity", it) }
+            putNumber("tileOpacity", next.tileOpacity)
+            putNumber("actionCenterOpacity", next.actionCenterOpacity)
         }
         current.value = next
     }

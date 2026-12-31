@@ -64,13 +64,13 @@ The width of the grid is a user preference with two closed values.
 
 Changing the Grid Density reorganizes the user's layout.
 
-## Tile Opacity
+## Tile Transparency
 
-How much of the wallpaper shows through the Tiles is a user preference set with a slider, as it was in Windows 10 Mobile. The factory value is 85%.
+How much of the wallpaper shows through the Tiles is a user preference set with a slider, as it was in Windows 10 Mobile. The factory value is 15%, which is a fill 85% opaque.
 
 This is the one preference that is not a closed set of values. The others (Corner Style, Accent, Grid Density, Motion Level) are closed so that no choice can be ugly or illegible; here the freedom of the original was preferred.
 
-The cost is legibility: the lower the value, the more a bright or busy wallpaper competes with a Tile's text. So the slider goes all the way down to 0%, and the system pays that cost: below the factory opacity it darkens the wallpaper behind the Tile Grid, evenly, up to a limit it reaches at 70%. With that, a Tile over the worst wallpaper there is, a white one, never reads worse than the factory opacity allows. The two values are the tokens `tile.scrim` and `tile.scrimFullAt`, and a test holds the rule for every Accent.
+The cost is legibility: the more transparent the Tiles, the more a bright or busy wallpaper competes with a Tile's text. So the slider goes all the way to 100%, and the system pays that cost: past the factory value it darkens the wallpaper behind the Tile Grid, evenly, up to a limit it reaches at 30%. With that, a Tile over the worst wallpaper there is, a white one, never reads worse than the factory value allows. The two values are the tokens `tile.scrim` and `tile.scrimFullAt`, and a test holds the rule for every Accent.
 
 Only the wallpaper behind the Tile Grid is darkened. The Shelf, the App List, and the lock screen stay as they are.
 

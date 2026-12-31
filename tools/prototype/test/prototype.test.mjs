@@ -41,7 +41,8 @@ for (const corner of ["classic", "soft", "modern"]) {
 
 test("the wallpaper darkens behind the Tiles only below the factory opacity", async () => {
   await page.open();
-  const scrim = (percent) => page.evaluate(`(() => { const slider = document.querySelector("#opacity"); slider.value = ${percent}; slider.dispatchEvent(new Event("input")); return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--wallpaper-scrim")); })()`);
+  // The slider sets the transparency, which is the rest of the opacity.
+  const scrim = (percent) => page.evaluate(`(() => { const slider = document.querySelector("#opacity"); slider.value = ${100 - percent}; slider.dispatchEvent(new Event("input")); return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--wallpaper-scrim")); })()`);
   assert.equal(await scrim(100), 0);
   assert.equal(await scrim(85), 0);
   assert.ok(await scrim(75) > 0);

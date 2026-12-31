@@ -749,6 +749,18 @@
       }
     }
   },
+  "actionCenter": {
+    "opacity": {
+      "$type": "number",
+      "$description": "How opaque the background of the Action Center is at the factory. The user sets the rest, Action Center Transparency, with a slider at runtime.",
+      "$value": 1
+    },
+    "opacityLeast": {
+      "$type": "number",
+      "$description": "How opaque it still is with that slider at 100%. With less, the secondary text of the light theme would fall below a contrast of 4.5 over a black app.",
+      "$value": 0.86
+    }
+  },
   "tile": {
     "$type": "dimension",
     "gap": {
@@ -775,7 +787,7 @@
     },
     "opacity": {
       "$type": "number",
-      "$description": "Factory value of Tile Opacity: how opaque a Tile's fill is over the wallpaper. The user changes it with a slider at runtime.",
+      "$description": "How opaque a Tile's fill is over the wallpaper at the factory. The user sets the rest, Tile Transparency, with a slider at runtime.",
       "$value": 0.85
     },
     "scrim": {
@@ -785,7 +797,7 @@
     },
     "scrimFullAt": {
       "$type": "number",
-      "$description": "The Tile Opacity at and below which that scrim is at its full value. It is absent at the factory opacity and grows evenly in between.",
+      "$description": "The opacity of the Tiles at and below which that scrim is at its full value. It is absent at the factory opacity and grows evenly in between.",
       "$value": 0.7
     }
   },

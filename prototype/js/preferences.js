@@ -1,6 +1,6 @@
 // The preferences of Brise, and the system navigation setting. Those that are
 // closed sets are a data attribute on <html>, and the generated token file does the
-// rest. Tile Opacity is a slider, so it sets the token's value directly.
+// rest. Tile Transparency is a slider, so it sets the token's value directly.
 
 const PREFERENCES = ["corner", "theme", "accent", "density", "motion", "navigation"];
 const KEY = "cobogos.prototype.preferences";
@@ -46,7 +46,8 @@ document.querySelectorAll('input[name="accent"]').forEach((input) => input.addEv
 showAccentName();
 
 
-// Tile Opacity: a slider, as it was in Windows 10 Mobile. Without a saved value
+// Tile Transparency: a slider, as it was in Windows 10 Mobile. The token, and what is
+// saved, hold how opaque a Tile is, which is the rest of it. Without a saved value
 // the factory value from the token file applies.
 const opacity = document.querySelector("#opacity");
 const opacityValue = document.querySelector("#opacity-value");
@@ -63,13 +64,13 @@ function showOpacity(percent, store) {
   root.style.setProperty("--wallpaper-scrim", String(scrim));
   root.toggleAttribute("data-dimmed", scrim > 0);
   root.style.setProperty("--tile-opacity", String(percent / 100));
-  opacityValue.textContent = `${percent}%`;
+  opacityValue.textContent = `${100 - percent}%`;
   if (store) apply("opacity", String(percent));
 }
 if (opacity) {
   const savedOpacity = Number(stored().opacity);
   const factory = Math.round(factoryOpacity * 100);
-  opacity.value = Number.isFinite(savedOpacity) && stored().opacity !== undefined ? savedOpacity : factory;
-  showOpacity(Number(opacity.value), false);
-  opacity.addEventListener("input", () => showOpacity(Number(opacity.value), true));
+  opacity.value = 100 - (Number.isFinite(savedOpacity) && stored().opacity !== undefined ? savedOpacity : factory);
+  showOpacity(100 - opacity.value, false);
+  opacity.addEventListener("input", () => showOpacity(100 - opacity.value, true));
 }

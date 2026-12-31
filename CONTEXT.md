@@ -108,9 +108,13 @@ _Avoid_: Tile dimensions, widget size
 The user's choice of how many Small-tile units the Tile Grid spans across: four or six.
 _Avoid_: Column count, show more tiles, grid size
 
-**Tile Opacity**:
+**Tile Transparency**:
 The user's choice of how much of the wallpaper shows through the Tiles, set with a slider.
-_Avoid_: Transparency, tile alpha, translucency
+_Avoid_: Tile opacity, tile alpha, translucency
+
+**Action Center Transparency**:
+The user's choice of how much of the app behind it shows through the Action Center, set with a slider that stops where text would no longer be legible.
+_Avoid_: Panel transparency, action center opacity, blur
 
 **Arrangement Mode**:
 The state the Tile Grid enters when a Tile is held, in which Tiles are selected by a tap, moved by dragging, and configured in place, until the user leaves it.

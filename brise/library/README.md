@@ -9,7 +9,7 @@ BriseTheme(preferences) {
 }
 ```
 
-`BriseTheme` takes the six choices of the user, and `Brise.tokens` gives every [Brise Token](../tokens/README.md) resolved for them. A component never asks which theme or Corner Style is on: it uses the token, and the token already knows.
+`BriseTheme` takes the seven choices of the user, and `Brise.tokens` gives every [Brise Token](../tokens/README.md) resolved for them. A component never asks which theme or Corner Style is on: it uses the token, and the token already knows.
 
 | File | Holds |
 |---|---|

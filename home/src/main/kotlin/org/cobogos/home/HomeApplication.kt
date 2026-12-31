@@ -17,6 +17,7 @@ import org.cobogos.home.recents.PlatformTasks
 import org.cobogos.home.recents.RecentTasks
 import org.cobogos.home.system.AndroidPlatform
 import org.cobogos.home.system.follow
+import org.cobogos.home.system.followOpacity
 import org.cobogos.home.system.whenUnlocked
 import org.cobogos.home.tiles.ListenerSources
 import org.cobogos.home.tiles.PublishLimit
@@ -38,11 +39,19 @@ class HomeApplication : Application() {
         if (checkSelfPermission("android.permission.REMOVE_TASKS") == PackageManager.PERMISSION_GRANTED) PlatformTasks(this, model, scope, Dispatchers.IO)
         else OpenedTasks(model, apps)
     }
+
+    /** Whether Home came with the system, and so may change the look of the whole phone. */
+    val inImage by lazy { checkSelfPermission("android.permission.CHANGE_OVERLAY_PACKAGES") == PackageManager.PERMISSION_GRANTED }
+
     override fun onCreate() {
         super.onCreate()
-        if (checkSelfPermission("android.permission.CHANGE_OVERLAY_PACKAGES") == PackageManager.PERMISSION_GRANTED) {
+        if (inImage) {
+            val platform = AndroidPlatform(this)
             // SystemUI connects to Home before the first unlock, when the preferences cannot be read yet.
-            whenUnlocked { scope.launch(Dispatchers.IO) { AndroidPlatform(this@HomeApplication).follow(preferences.preferences) } }
+            whenUnlocked {
+                scope.launch(Dispatchers.IO) { platform.follow(preferences.preferences) }
+                scope.launch(Dispatchers.IO) { platform.followOpacity(preferences.preferences) }
+            }
         }
     }
 

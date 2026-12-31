@@ -115,7 +115,7 @@
       return [group];
     }],
     ["home", "Home", () => {
-      const opacity = el('<label class="slider"><span class="type-title">Tile opacity</span><input type="range" min="0" max="100" step="1"></label>');
+      const opacity = el('<label class="slider"><span class="type-title">Tile transparency</span><input type="range" min="0" max="100" step="1"></label>');
       const panelSlider = document.querySelector("#opacity");
       const input = opacity.querySelector("input");
       input.value = panelSlider.value;

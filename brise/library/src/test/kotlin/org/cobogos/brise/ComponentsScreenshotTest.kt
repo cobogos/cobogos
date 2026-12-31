@@ -45,7 +45,7 @@ class ComponentsScreenshotTest(private val slug: String) {
             Swatches(Accent.entries.map { Triple(it, BrisePreferences(accent = it).resolve().colorAccentFill, it.name) }, Accent.Cobogo, {})
             Toggle("Wi-Fi", true, {})
             Toggle("Bluetooth", false, {})
-            Slider(0.85f, {}, "Tile Opacity")
+            Slider(0.85f, {}, "Tile Transparency")
             Field(TextFieldState(), "Search settings")
             ListItem("Network", detail = "Wi-Fi, mobile data, hotspot", icon = BriseIcons.Network, onClick = {})
             Dialog("Reset the Tile Grid?", "Your arrangement, sizes, and colors will be lost.", "Reset", {}, "Cancel", {})

@@ -13,6 +13,7 @@ import org.cobogos.brise.Theme
 import org.cobogos.home.system.Platform
 import org.cobogos.home.system.everyOverlay
 import org.cobogos.home.system.follow
+import org.cobogos.home.system.followOpacity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,9 +27,14 @@ class SystemAppearanceTest {
         val on = mutableSetOf<String>()
         val calls = mutableListOf<String>()
         var refused = ""
+        val opacities = mutableListOf<Int>()
 
         override fun setDark(dark: Boolean) {
             this.dark = dark
+        }
+
+        override fun setActionCenterOpacity(percent: Int) {
+            opacities += percent
         }
 
         override fun setOverlay(name: String, on: Boolean) {
@@ -42,6 +48,7 @@ class SystemAppearanceTest {
         val preferences = MutableStateFlow(BrisePreferences())
         val platform = FakePlatform()
         backgroundScope.launch { platform.follow(preferences) }
+        backgroundScope.launch { platform.followOpacity(preferences) }
         check(preferences, platform)
     }
 
@@ -80,6 +87,13 @@ class SystemAppearanceTest {
         assertEquals(listOf("framework", "systemui", "settings").map { "org.cobogos.overlay.$it.corner_classic" }.toSet(), platform.on)
         preferences.value = BrisePreferences(accent = Accent.Jade)
         assertEquals(setOf("org.cobogos.overlay.framework.accent_jade"), platform.on)
+    }
+
+    @Test
+    fun theActionCenterFollowsItsOpacityWithinItsLimits() = follow { preferences, platform ->
+        listOf(0.9f, 0.901f, 0.2f, null).forEach { preferences.value = BrisePreferences(actionCenterOpacity = it) }
+        assertEquals(listOf(100, 90, 86, 100), platform.opacities)
+        assertEquals(everyOverlay.size, platform.calls.size)
     }
 
     @Test

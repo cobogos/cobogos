@@ -25,7 +25,7 @@ Open `index.html` in a browser. Nothing needs to be installed or built to look a
 
 ## How a preference works
 
-Each preference is a data attribute on the page: `data-corner`, `data-theme`, `data-accent`, `data-density`, `data-motion`. The system navigation setting, buttons or gestures, works the same way through `data-navigation`. Tile Opacity is a slider, so it sets the value of its token directly. The generated token file defines the default values on `:root` and each other choice under its attribute. Nothing else in the prototype knows which choice is active.
+Each preference is a data attribute on the page: `data-corner`, `data-theme`, `data-accent`, `data-density`, `data-motion`. The system navigation setting, buttons or gestures, works the same way through `data-navigation`. Tile Transparency is a slider, so it sets the value of its token directly. The generated token file defines the default values on `:root` and each other choice under its attribute. Nothing else in the prototype knows which choice is active.
 
 ## Changing a value
 

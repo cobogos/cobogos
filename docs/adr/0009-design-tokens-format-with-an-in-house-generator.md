@@ -10,7 +10,7 @@ The Brise Token source is written in the Design Tokens format of the W3C Design 
 
 - The generator implements only the part of the specification Brise uses: groups with inherited `$type`, curly-brace aliases, and a resolver document with sets and modifiers. Its tests validate the token files against those rules, so the files stay readable by other tools.
 - Python is already present wherever Android is built, so no contributor installs anything for it.
-- Each user preference that is a closed set is a modifier in the resolver document. Tile Opacity is a slider, so it is not a modifier: the source holds its factory value and the system changes it at runtime.
+- Each user preference that is a closed set is a modifier in the resolver document. Tile Transparency is a slider, so it is not a modifier: the source holds its factory value and the system changes it at runtime.
 - The format allows lengths only in `px` or `rem`. Brise writes `px`, standing for dp on Android, and type sizes standing for sp.
 - The Resolver module states its required `version` as two different dates in two places. The files use `2025-10-01` and the generator accepts both.
 - Today the generator writes CSS custom properties, for the prototype. The Compose theme and the XML resources are two more outputs of the same generator.

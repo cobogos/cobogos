@@ -16,7 +16,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 
-/** The six choices of the user that apply to the whole system. The defaults are the factory's. */
+/** The seven choices of the user that apply to the whole system. The defaults are the factory's. */
 @Immutable
 data class BrisePreferences(
     val theme: Theme = Theme.Dark,
@@ -26,6 +26,8 @@ data class BrisePreferences(
     val motion: MotionLevel = MotionLevel.Full,
     /** Null means the factory value. */
     val tileOpacity: Float? = null,
+    /** Null means the factory value. Android draws the Action Center, so no token follows it. */
+    val actionCenterOpacity: Float? = null,
 )
 
 /** Source Sans 3, in the three weights Brise uses. */
@@ -58,7 +60,7 @@ fun BriseTheme(preferences: BrisePreferences = BrisePreferences(), content: @Com
     val platform = LocalViewConfiguration.current
     val hold = tokens.motionDurationHold.toLong()
     // Compose drops every touch in progress when this object changes, so it must outlive a change of
-    // preference: dragging the Tile Opacity changes one at each step.
+    // preference: dragging the Tile Transparency changes one at each step.
     val viewConfiguration = remember(platform, hold) {
         object : ViewConfiguration by platform {
             override val longPressTimeoutMillis = hold

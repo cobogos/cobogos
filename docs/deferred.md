@@ -11,6 +11,8 @@ Everything decided not to be in the first version, with the reason, so the roadm
 | Choosing which app supplies the detail line of the lock screen | The next event is what the line is most useful for, and choosing needs a way for apps to offer theirs | The lock screen being Native, and the tile API in use by other apps |
 | CobogOS's own core sounds | They have to be chosen by ear, by the maintainer. Until then the image plays those of LineageOS, which is a Leak that is heard. | The maintainer choosing them |
 | A wallpaper of its own for each version, starting with one that refers to Olinda, for 1.0 | Asked for by the maintainer on 2026-12-31, to think about later. It starts from the default wallpaper of LineageOS, whose origin and license are to be recorded with it. Until then the image shows the one of LineageOS. | The maintainer choosing the design, before 1.0 |
+| Personalization inside Settings | Decided by the maintainer on 2026-12-31: in the final image everything in Personalization is in Settings. Home keeps its own screen, hidden in the image and shown when Home is installed as an ordinary app, so that it is ready if CobogOS publishes its launcher. Until then the image shows it as an app. | Settings being Brise |
+| Adding and removing Quick Controls | The Action Center shows all of them on expanding, and the user orders them. The editor of Android was left out with the second stage it belonged to. | Settings being Brise, which is where it would live |
 | Testing on the Redmi 12 | The emulator is enough to build the 0.x milestones | The phone being at hand with its bootloader unlocked |
 | Tile folders | Not needed to prove the Tile Grid, and they add a second level of arrangement to design and test | The Tile Grid being stable in use |
 | Device-specific build for the Redmi 12 (`fire`) | It would make the project maintainer of a device port before any UI exists (ADR-0001) | The GSI proving inadequate on the device, or the community trees maturing |
@@ -30,7 +32,7 @@ These are not deferred. They are decided against, and are not candidates for the
 | Workarounds for Play Integrity checks | An arms race that would make the project depend on tricks that break monthly (ADR-0005) |
 | Personal content of the creator in the system image | The system is for anyone; the creator's taste lives in the design and the defaults |
 | Android app widgets on the Tile Grid | They draw themselves, which breaks the screen that most defines the project (ADR-0003) |
-| A free slider for corner radius, or a free color picker for the Accent | Closed, validated presets guarantee that no combination is ugly or illegible, and keep verification finite. Tile Opacity is the one deliberate exception: it is a slider, as in Windows 10 Mobile. |
+| A free slider for corner radius, or a free color picker for the Accent | Closed, validated presets guarantee that no combination is ugly or illegible, and keep verification finite. Tile Transparency is the one deliberate exception: it is a slider, as in Windows 10 Mobile. |
 | Guessing a brand color for a Derived Tile from the app's icon | It would turn the Tile Grid into a rainbow |
 | Dragging the pages of Home and the Pivot sideways with a mouse, in the prototype | The system is used by touch, and the maintainer used the prototype on a phone. With a mouse, the icons under the Tiles and the sections of the Pivot reach the same places. |
 | Assets, typefaces, or names from Windows Phone or Windows 10 Mobile | They belong to Microsoft |

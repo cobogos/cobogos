@@ -440,7 +440,8 @@ class BriseTokensTest(unittest.TestCase):
                          "Regenerate with: python3 tools/tokens/brise_tokens.py build")
 
     def test_generated_xml_in_the_repository_is_up_to_date(self):
-        written = {str(path.relative_to(bt.DEFAULT_XML)): path.read_text() for path in bt.DEFAULT_XML.rglob("*.xml")}
+        written = {str(path.relative_to(bt.DEFAULT_XML)): path.read_text() for path in bt.DEFAULT_XML.rglob("*.xml")
+                   if path.parent.name != "drawable"}  # the icons, which tools/icons writes
         self.assertEqual(written, bt.to_xml(self.doc),
                          "Regenerate with: python3 tools/tokens/brise_tokens.py build")
 

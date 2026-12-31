@@ -18,7 +18,7 @@ See [Tile Grid](./tile-grid.md) for sizes, templates, and arrangement.
 
 | Part | Description |
 |---|---|
-| Fill | The Accent, or the color chosen for that Tile, at the user's Tile Opacity |
+| Fill | The Accent, or the color chosen for that Tile, as transparent as the user's Tile Transparency says |
 | Radius | Surface |
 | Text | The text-on-Accent tone |
 | Name | Caption role, at the bottom left, cut with an ellipsis when it does not fit |

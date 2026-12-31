@@ -6,6 +6,7 @@ import android.content.om.IOverlayManager
 import android.os.Process
 import android.os.RemoteException
 import android.os.ServiceManager
+import android.provider.Settings
 import android.util.Log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -14,6 +15,8 @@ import org.cobogos.brise.Accent
 import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.CornerStyle
 import org.cobogos.brise.Theme
+import org.cobogos.brise.resolve
+import kotlin.math.roundToInt
 
 /** What Home can change in the look of the whole phone. */
 interface Platform {
@@ -21,6 +24,9 @@ interface Platform {
 
     /** Turns the resource overlay of a package on or off. Doing it again changes nothing. */
     fun setOverlay(name: String, on: Boolean)
+
+    /** How opaque the background of the Action Center is, from 0 to 100. */
+    fun setActionCenterOpacity(percent: Int)
 }
 
 private data class Look(val dark: Boolean, val overlays: Set<String>)
@@ -53,7 +59,13 @@ suspend fun Platform.follow(preferences: Flow<BrisePreferences>) = preferences.m
     }
 }
 
-/** It needs CHANGE_OVERLAY_PACKAGES, which only the system image gives. */
+/** Makes the Action Center follow its opacity, from now on. It is apart because a slider changes it many times a second. */
+suspend fun Platform.followOpacity(preferences: Flow<BrisePreferences>) = preferences.map { preference ->
+    val tokens = preference.resolve()
+    ((preference.actionCenterOpacity ?: tokens.actionCenterOpacity).coerceIn(tokens.actionCenterOpacityLeast, 1f) * 100).roundToInt()
+}.distinctUntilChanged().collect(::setActionCenterOpacity)
+
+/** It needs CHANGE_OVERLAY_PACKAGES and WRITE_SECURE_SETTINGS, which only the system image gives. */
 class AndroidPlatform(private val context: Context) : Platform {
     private val overlays by lazy { IOverlayManager.Stub.asInterface(ServiceManager.getService("overlay")) }
 
@@ -69,6 +81,11 @@ class AndroidPlatform(private val context: Context) : Platform {
         } catch (error: RemoteException) {
             Log.w("Appearance", "the overlay $name did not change", error)
         }
+    }
+
+    override fun setActionCenterOpacity(percent: Int) {
+        // SystemUI reads it by this name, in ActionCenterTransparency.
+        Settings.Secure.putInt(context.contentResolver, "cobogos_action_center_opacity", percent)
     }
 
     private companion object {

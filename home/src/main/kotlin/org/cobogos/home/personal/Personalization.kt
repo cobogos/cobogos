@@ -59,7 +59,7 @@ class PersonalizationActivity : ComponentActivity() {
         setContent {
             HomeTheme {
                 val preferences by home.preferences.preferences.collectAsState()
-                PersonalizationScreen(preferences, home.preferences::change, onWallpaper = ::chooseWallpaper, onReset = home.model::reset, onUseAsHome = if (inCharge) null else ::chooseHome)
+                PersonalizationScreen(preferences, home.preferences::change, onWallpaper = ::chooseWallpaper, onReset = home.model::reset, onUseAsHome = if (inCharge) null else ::chooseHome, inImage = home.inImage)
             }
         }
     }
@@ -90,6 +90,8 @@ fun PersonalizationScreen(
     onWallpaper: () -> Unit,
     onReset: () -> Unit,
     onUseAsHome: (() -> Unit)? = null,
+    /** Whether Home is part of the system, and so changes the look of what Android draws. */
+    inImage: Boolean = false,
     pages: PagerState = rememberPagerState { 3 },
 ) {
     val tokens = Brise.tokens
@@ -101,6 +103,12 @@ fun PersonalizationScreen(
         if (detail != null) Text(detail, style = tokens.typeCaption, color = tokens.colorTextSecondary)
         control()
     }
+
+    /** The user sets how transparent something is, from none to the most Brise allows. The tokens hold how opaque it is. */
+    @Composable
+    fun Transparency(title: String, share: Float, onChange: (Float) -> Unit) =
+        Setting(title, stringResource(R.string.percent, (share * 100).roundToInt())) { Slider(share, onChange, title) }
+
     Box(Modifier.fillMaxSize().background(tokens.colorBackground)) {
         Pivot(stringResource(R.string.personalization_title), modifier = Modifier.padding(top = pageTop()), above = stringResource(R.string.settings), state = pages, sections = listOf(
             PivotSection(BriseIcons.Theme, stringResource(R.string.theme)) {
@@ -109,6 +117,13 @@ fun PersonalizationScreen(
                 }
                 Setting(stringResource(R.string.theme)) {
                     Choice(listOf(Theme.Dark to stringResource(R.string.dark), Theme.Light to stringResource(R.string.light)), preferences.theme, { choice -> onChange { it.copy(theme = choice) } })
+                }
+                if (inImage) {
+                    val least = tokens.actionCenterOpacityLeast
+                    val panel = (preferences.actionCenterOpacity ?: tokens.actionCenterOpacity).coerceIn(least, 1f)
+                    Transparency(stringResource(R.string.action_center_transparency), (1 - panel) / (1 - least)) { share ->
+                        onChange { it.copy(actionCenterOpacity = 1 - share * (1 - least)) }
+                    }
                 }
                 Setting(stringResource(R.string.corner_style)) {
                     Choice(listOf(CornerStyle.Classic to stringResource(R.string.classic), CornerStyle.Soft to stringResource(R.string.soft), CornerStyle.Modern to stringResource(R.string.modern)), preferences.corner, { choice -> onChange { it.copy(corner = choice) } })
@@ -126,10 +141,7 @@ fun PersonalizationScreen(
                 Setting(stringResource(R.string.grid_density)) {
                     Choice(listOf(GridDensity.Four to stringResource(R.string.four), GridDensity.Six to stringResource(R.string.six)), preferences.density, { choice -> onChange { it.copy(density = choice) } })
                 }
-                val opacity = tokens.tileOpacity
-                Setting(stringResource(R.string.tile_opacity), stringResource(R.string.percent, (opacity * 100).roundToInt())) {
-                    Slider(opacity, { value -> onChange { it.copy(tileOpacity = value) } }, stringResource(R.string.tile_opacity))
-                }
+                Transparency(stringResource(R.string.tile_transparency), 1 - tokens.tileOpacity) { share -> onChange { it.copy(tileOpacity = 1 - share) } }
                 ListItem(stringResource(R.string.wallpaper), detail = stringResource(R.string.wallpaper_detail), onClick = onWallpaper)
                 ListItem(stringResource(R.string.reset_grid), detail = stringResource(R.string.reset_grid_detail)) { asking = true }
             },

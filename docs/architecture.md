@@ -66,7 +66,7 @@ Notifications, the media session, and live progress are privileged platform feat
 
 ## User preferences
 
-Six preferences apply to the whole system. Five have a small closed set of values, validated in advance; Tile Opacity is a slider. All resolve to Brise Tokens identically in Compose and in XML.
+Seven preferences apply to the whole system. Five have a small closed set of values, validated in advance; Tile Transparency and Action Center Transparency are sliders. All resolve to Brise Tokens identically in Compose and in XML.
 
 | Preference | Values | Factory default |
 |---|---|---|
@@ -74,7 +74,8 @@ Six preferences apply to the whole system. Five have a small closed set of value
 | Theme | Dark, Light | Dark |
 | Accent | Twelve colors, or follow the wallpaper | Cobogó |
 | Grid Density | Four, Six | Four |
-| Tile Opacity | A slider | 85% |
+| Tile Transparency | A slider | 15% |
+| Action Center Transparency | A slider | 0% |
 | Motion Level | Full, Reduced | Full |
 
 One system setting sits beside them. It changes behavior, not Brise Tokens.

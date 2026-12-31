@@ -12,7 +12,7 @@ The single source of every value in Brise (ADR-0007). The files follow the Desig
 | `density.*.tokens.json` | Grid Density |
 | `motion.*.tokens.json` | Motion Level |
 
-Tile Opacity is a slider, not a closed set, so it is not a modifier: `base.tokens.json` holds its factory value, and the system changes the value at runtime.
+Tile Transparency is a slider, not a closed set, so it is not a modifier: `base.tokens.json` holds its factory value, and the system changes the value at runtime.
 
 ## Conventions
 
@@ -44,7 +44,7 @@ python3 tools/tokens/platform_colors.py
 
 Android has three accents and Brise has one, so its second and third are neutrals. The tests check that what Android writes on each surface is legible with every Accent, in both themes.
 
-`BriseTokens` also takes what a closed set cannot give: the font, which the caller loads, and Tile Opacity, whose factory value is the default.
+`BriseTokens` also takes what a closed set cannot give: the font, which the caller loads, and Tile Transparency, whose factory value is the default.
 
 The generator is in [`tools/tokens/`](../../tools/tokens/), with its tests beside it. It implements the part of the specification Brise uses and has no dependencies outside the Python standard library.
 

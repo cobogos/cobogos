@@ -74,7 +74,8 @@
     <string name="grid_density">Grid density</string>
     <string name="four">Four</string>
     <string name="six">Six</string>
-    <string name="tile_opacity">Tile opacity</string>
+    <string name="tile_transparency">Tile transparency</string>
+    <string name="action_center_transparency">Action center transparency</string>
     <string name="percent">%1$d%%</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="wallpaper_detail">Seen behind and through the Tiles</string>

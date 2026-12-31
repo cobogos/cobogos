@@ -18,6 +18,8 @@ One screen, opened by one swipe, as in Windows Phone 8.1 and Windows 10 Mobile. 
 - The notifications below.
 - "Clear all" in the Command Bar at the bottom, where Brise puts actions.
 
+The background is opaque from the factory. Action Center Transparency, in Personalization, lets the app behind show through it. Its slider goes from 0% to 100% of what stays legible: at 100% the background is still 86% opaque, because with less the secondary text of the light theme falls under a contrast of 4.5 over a black app. The user is never told of that limit. It is one background for the controls and the notifications, with no blur.
+
 A quick control is a Small tile: on, it takes the Accent; off, it is neutral. The action center therefore uses the same component as the Tile Grid, not a new one.
 
 Putting the quick controls at the bottom, near the thumb, was considered and not chosen: the row at the top is what people recognize.
@@ -46,7 +48,7 @@ Notifications and Tiles are two views of the same thing. A Derived Tile takes it
 | On expanding | Mobile data, airplane mode, rotation, location, battery saver, hotspot, dark or light theme |
 
 - The first four are the factory row.
-- The user changes the order by holding a control and dragging it, the same gesture as on the Tile Grid.
+- The user changes the order by holding a control and dragging it, the same gesture as on the Tile Grid. Holding one and letting go without moving opens its page in Settings.
 - Below the controls sits a brightness slider, and at the end of the row a shortcut to Settings.
 
 ## Open

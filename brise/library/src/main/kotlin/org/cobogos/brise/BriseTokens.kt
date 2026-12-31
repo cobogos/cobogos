@@ -102,6 +102,8 @@ class BriseTokens(
     val sizeStatusIcon: Dp = 16f.dp
     val sizeSlider: Dp = 4f.dp
     val sizeSliderThumb: Dp = 20f.dp
+    val actionCenterOpacity: Float = 1f
+    val actionCenterOpacityLeast: Float = 0.86f
     val tileGap: Dp = 8f.dp
     val tilePadding: Dp = 12f.dp
     val tileReceded: Float = 0.4f

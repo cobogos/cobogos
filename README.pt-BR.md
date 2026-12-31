@@ -23,7 +23,7 @@ Veja no [roadmap](./docs/roadmap.md) o que vem primeiro.
 
 - **Imersão Completa.** Você nunca vê outro sistema por baixo. Uma tela do sistema fora do Brise é tratada como bug.
 - **Tiles vivos para todo app.** O sistema desenha todos os tiles. Um app pode publicar no próprio tile por uma API pública; para os que não publicam, o sistema monta o tile com o que o Android já expõe: notificações, o que está tocando e progresso ao vivo.
-- **Do seu jeito, dentro de um intervalo desenhado.** Estilo de canto, cor de destaque, tema, densidade da grade e movimento são escolhas com poucos valores validados cada uma, de modo que nenhuma delas deixa o sistema feio ou ilegível. A opacidade dos tiles é um controle deslizante, como era no Windows 10 Mobile. O estilo de canto chamado Classic não tem arredondamento nenhum, para quem quer exatamente como era.
+- **Do seu jeito, dentro de um intervalo desenhado.** Estilo de canto, cor de destaque, tema, densidade da grade e movimento são escolhas com poucos valores validados cada uma, de modo que nenhuma delas deixa o sistema feio ou ilegível. A transparência dos tiles é um controle deslizante, como era no Windows 10 Mobile. O estilo de canto chamado Classic não tem arredondamento nenhum, para quem quer exatamente como era.
 - **Três botões embaixo.** Voltar, início e multitarefa vêm de fábrica, como era. Gestos são uma opção.
 - **Aberto.** Apache 2.0, construído sobre o LineageOS, feito para rodar em muitos aparelhos e não em um só.
 

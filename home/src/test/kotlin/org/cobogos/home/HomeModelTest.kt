@@ -158,7 +158,7 @@ class HomeModelTest {
 
     @Test
     fun `preferences are kept`() {
-        val chosen = BrisePreferences(theme = Theme.Light, accent = Accent.entries.last(), tileOpacity = 0.4f)
+        val chosen = BrisePreferences(theme = Theme.Light, accent = Accent.entries.last(), tileOpacity = 0.4f, actionCenterOpacity = 0.9f)
         LocalPreferences(saved).change { chosen }
         assertEquals(chosen, LocalPreferences(saved).preferences.value)
         LocalPreferences(saved).change { it.copy(tileOpacity = null) }

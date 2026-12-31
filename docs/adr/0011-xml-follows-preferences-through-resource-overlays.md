@@ -12,6 +12,6 @@ Settings, dialogs, and the Adapted apps are not written in Compose, and they hav
 
 - An overlay is a package of its own, so the image carries fifteen small packages for each package whose resources they change. The generator writes only their resources; the manifests come with the first component that uses them.
 - An alias stays a reference in the factory resources, so it follows whichever overlay is enabled. Inside an overlay the value is written out, and the generator refuses one that would depend on another preference.
-- Tile Opacity is a slider. Its resource holds the factory value, and the system sets another at runtime.
+- Tile Transparency is a slider. Its resource holds the factory value, and the system sets another at runtime.
 - The generated resources name the font as a system font family, `source-sans-3`, which the image has to register.
 - Whether an overlay takes effect can only be tested on a running Android.
