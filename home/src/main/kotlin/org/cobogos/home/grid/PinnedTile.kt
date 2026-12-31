@@ -1,0 +1,129 @@
+package org.cobogos.home.grid
+
+import org.cobogos.brise.Accent
+import org.cobogos.brise.GridDensity
+import org.cobogos.tiles.TileContent
+import org.cobogos.tiles.TileSize
+import org.cobogos.tiles.TileTemplate
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+
+/** What a Tile stands for: an app of a user, or with [tile] a destination inside it (a Secondary Tile). */
+data class TileId(val packageName: String, val activity: String, val user: Long = 0, val tile: String? = null)
+
+/** A Tile as the user arranged it. What it shows is not kept here. */
+data class PinnedTile(
+    val id: TileId,
+    val size: TileSize = TileSize.Small,
+    /** Null means the user's Accent. */
+    val color: Accent? = null,
+    /** The name of a Brise icon the user chose over the app's own. */
+    val icon: String? = null,
+    /** A plain shortcut, with no live content. */
+    val static: Boolean = false,
+    /** Live content is there, but its words and numbers are not shown. */
+    val hidesContent: Boolean = false,
+)
+
+val GridDensity.units: Int get() = when (this) {
+    GridDensity.Four -> 4
+    GridDensity.Six -> 6
+}
+
+/** The template a Tile is drawn in. It falls back to Icon where the content has no form for the Tile's size. */
+fun drawnTemplate(tile: PinnedTile, content: TileContent, density: GridDensity): TileTemplate = when {
+    tile.static -> TileTemplate.Icon
+    tile.size !in sizesFor(content.template, density) -> TileTemplate.Icon
+    content is TileContent.Count && content.count == 0 -> TileTemplate.Icon
+    else -> content.template
+}
+
+/** The sizes a template can be drawn in. At six units across, a Small tile is too small for a value. */
+fun sizesFor(template: TileTemplate, density: GridDensity): Set<TileSize> =
+    if (template == TileTemplate.Value && density == GridDensity.Six) template.sizes - TileSize.Small else template.sizes
+
+/** The size after this one when the user taps Resize, among those the content can be drawn in. */
+fun nextSize(tile: PinnedTile, content: TileContent, density: GridDensity): TileSize {
+    val allowed = sizesFor(if (tile.static) TileTemplate.Icon else content.template, density).sorted()
+    return allowed.firstOrNull { it > tile.size } ?: allowed.first()
+}
+
+/** How many lines of text fit, and at six units across, one fewer. */
+fun lineLimit(size: TileSize, density: GridDensity): Int {
+    val limit = when (size) {
+        TileSize.Small -> 0
+        TileSize.Medium -> 2
+        TileSize.Wide -> 3
+        TileSize.Large -> 5
+    }
+    return (if (density == GridDensity.Six) limit - 1 else limit).coerceAtLeast(0)
+}
+
+fun rowLimit(size: TileSize, density: GridDensity): Int {
+    val limit = if (size == TileSize.Large) 5 else 2
+    return if (density == GridDensity.Six) limit - 1 else limit
+}
+
+/** How many Tile Actions fit. A Small tile never has any. */
+fun actionLimit(template: TileTemplate, size: TileSize, density: GridDensity): Int = when {
+    size == TileSize.Small -> 0
+    template == TileTemplate.Media && size == TileSize.Medium -> 1
+    template == TileTemplate.Media && size == TileSize.Wide && density == GridDensity.Six -> 2
+    else -> template.maxActions
+}
+
+/** The user's grid, in order. Every change gives a new one. */
+data class TileGridState(val tiles: List<PinnedTile> = emptyList()) {
+    operator fun get(id: TileId): PinnedTile? = tiles.find { it.id == id }
+
+    fun isPinned(id: TileId) = this[id] != null
+
+    fun pin(id: TileId): TileGridState = if (isPinned(id)) this else copy(tiles = tiles + PinnedTile(id))
+
+    fun unpin(id: TileId): TileGridState = copy(tiles = tiles.filter { it.id != id })
+
+    fun change(id: TileId, change: (PinnedTile) -> PinnedTile): TileGridState = copy(tiles = tiles.map { if (it.id == id) change(it) else it })
+
+    /** Puts one Tile in the place of another, which makes room. */
+    fun move(id: TileId, onto: TileId): TileGridState {
+        val from = tiles.indexOfFirst { it.id == id }
+        val to = tiles.indexOfFirst { it.id == onto }
+        return if (from < 0 || to < 0 || from == to) this else copy(tiles = tiles.moved(from, to))
+    }
+
+    /** Drops the Tiles of apps that are gone. */
+    fun keepOnly(exists: (TileId) -> Boolean): TileGridState = copy(tiles = tiles.filter { exists(it.id) })
+
+    fun toJson(): String = JSONObject().put("version", 1).put("tiles", JSONArray(tiles.map { tile ->
+        JSONObject()
+            .put("package", tile.id.packageName)
+            .put("activity", tile.id.activity)
+            .put("user", tile.id.user)
+            .putOpt("tile", tile.id.tile)
+            .put("size", tile.size.name)
+            .putOpt("color", tile.color?.name)
+            .putOpt("icon", tile.icon)
+            .put("static", tile.static)
+            .put("hidesContent", tile.hidesContent)
+    })).toString()
+
+    companion object {
+        /** Null when there is nothing saved, or nothing that can be read. */
+        fun fromJson(text: String?): TileGridState? = try {
+            val saved = JSONObject(text.orEmpty()).getJSONArray("tiles")
+            TileGridState((0 until saved.length()).map { saved.getJSONObject(it) }.map { tile ->
+                PinnedTile(
+                    TileId(tile.getString("package"), tile.getString("activity"), tile.optLong("user"), tile.optString("tile").ifEmpty { null }),
+                    TileSize.entries.find { it.name == tile.optString("size") } ?: TileSize.Small,
+                    Accent.entries.find { it.name == tile.optString("color") },
+                    tile.optString("icon").ifEmpty { null },
+                    tile.optBoolean("static"),
+                    tile.optBoolean("hidesContent"),
+                )
+            }.distinctBy { it.id })
+        } catch (_: JSONException) {
+            null
+        }
+    }
+}
