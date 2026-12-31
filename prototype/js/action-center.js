@@ -13,20 +13,7 @@
   const expand = document.querySelector("#controls-expand");
   const KEY = "cobogos.prototype.controls.v1";
 
-  const GLYPHS = {
-    wifi: "M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01",
-    bluetooth: "M7 7l10 10-5 4V3l5 4L7 17",
-    dnd: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12h8",
-    torch: "M8 3h8v4l-2 3v11h-4V10L8 7zM8 7h8",
-    data: "M7 20V5M4 8l3-3 3 3M17 4v15M14 16l3 3 3-3",
-    plane: "M12 3l2 7 7 4v2l-7-2-1 5 2 1v1l-3-1-3 1v-1l2-1-1-5-7 2v-2l7-4z",
-    rotation: "M4 12a8 8 0 0 1 13.7-5.7M20 4v4h-4M20 12a8 8 0 0 1-13.7 5.7M4 20v-4h4",
-    location: "M12 21s7-6.5 7-11.5a7 7 0 0 0-14 0C5 14.5 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
-    battery: "M3 8h16v8H3zM21 11v2M10 10l-2 2h3l-2 2",
-    hotspot: "M12 13.5h.01M8.5 10a5 5 0 0 1 7 0M5.500 7a9.5 9.5 0 0 1 13 0M12 13.5V21",
-    theme: "M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16",
-  };
-  const glyph = (name) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${GLYPHS[name]}"/></svg>`;
+  const glyph = (id) => window.briseIcon(id === "battery" ? "saver" : id);
 
   const DEFAULT_CONTROLS = [
     ["wifi", "Wi-Fi", true], ["bluetooth", "Bluetooth", false], ["dnd", "Do not disturb", false], ["torch", "Torch", false],
@@ -225,7 +212,7 @@
     for (const app of ["messages", "phone"]) setCount(app, notifications.filter((item) => item.app === app).length);
   }
 
-  const CHEVRON = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const CHEVRON = window.briseIcon("down");
 
   function button(className, label) {
     const node = document.createElement("button");
@@ -235,7 +222,7 @@
     return node;
   }
 
-  const SEND = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg>';
+  const SEND = window.briseIcon("send");
 
   function replyField(item) {
     const field = document.createElement("input");

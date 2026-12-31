@@ -23,27 +23,6 @@
   };
   const ACCENTS = ["cobogo", "cobalto", "anil", "acai", "pitanga", "urucum", "caramelo", "ipe", "mata", "jade", "mare", "grafite"];
 
-  const ICONS = {
-    phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
-    camera: "M3 8h4l2-3h6l2 3h4v11H3zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
-    gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1",
-    message: "M4 5h16v11H9l-5 4z",
-    note: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5",
-    music: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
-    calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
-    photo: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01",
-    weather: "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
-    timer: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6",
-    workout: "M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12",
-    grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
-    prev: "M6 5v14M19 5v14L9 12z",
-    next: "M18 5v14M5 5v14l10-7z",
-    pause: "M8 5v14M16 5v14",
-    play: "M7 5v14l12-7z",
-    unpin: "M9 4h6l-1 6 3 3H7l3-3zM12 13v7M4 4l16 16",
-    resize: "M8 16l8-8M10 8h6v6",
-    check: "M5 12l5 5 9-10",
-  };
   const ICON_CHOICES = ["message", "note", "music", "calendar", "photo", "weather", "timer", "workout", "phone", "camera", "gear", "grid"];
 
   const DEFAULT_TILES = [
@@ -81,8 +60,7 @@
 
   const density = () => (root.dataset.density === "six" ? 6 : 4);
   const escape = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const icon = (name, cls = "tile__icon") =>
-    `<svg class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name] || ICONS.grid}"/></svg>`;
+  const icon = (name, cls = "tile__icon") => window.briseIcon(name, { cls, weight: 1.6 });
   const clock = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   const footer = (tile, extra = "") => `<span class="tile__footer"><span class="tile__name type-caption">${escape(tile.name)}</span>${extra}</span>`;
 

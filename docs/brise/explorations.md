@@ -198,6 +198,19 @@ The same apps in three drawings.
 | Typographic | Large title, loose light letters in the Accent, icons with no box, the alphabet at the side | Chosen, with the icons in the primary text color so the drawing helps find the app |
 | Icon grid | Four columns of icons with names below | Rejected: it is any Android's app drawer, and it resembles the Tile Grid without being it |
 
+## Base icon set
+
+Four open sets, each on every screen of the prototype beside the icons drawn by hand for it. Coverage was checked by name, for 28 icons an Android system needs.
+
+| Set | What it is | Outcome |
+|---|---|---|
+| Lucide | The closest to the hand-drawn icons; stroke weight can be set; lacks only screen rotation | Chosen |
+| Tabler | Smaller and rounder; stroke weight can be set; the largest stroke set, but without a flashlight, a missed call, or voicemail | Rejected |
+| Phosphor | Thinner; drawn as outlines, so its weight is fixed; lacks VPN, automatic brightness, and a missed call | Rejected |
+| Material Symbols | Lacks nothing, but some icons are filled, its weight is fixed, and it looks like any Android | Rejected |
+
+Icons drawn for Brise will sit beside the base ones for a long time, so a stroke that can be matched decided it. See [Icons](./icons.md).
+
 ## Adjustments made while building the prototype
 
 Decisions that changed once they could be seen and touched. Each records what it was, what it became, and why.

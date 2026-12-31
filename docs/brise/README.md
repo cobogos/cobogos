@@ -35,7 +35,7 @@ Mock-ups and the Brise prototype are written in English. Layouts must also hold 
 | [Status bar, action center, and notifications](./status-and-actions.md) | Decided and built in the prototype; notification actions open |
 | [Lock screen](./lock-screen.md) | Decided and built in the prototype; unlocking with a PIN and what it shows open |
 | [Motion](./motion.md) | Decided; values accepted for the first version, to be tuned further on a real device |
-| [Icons](./icons.md) | Decided, except the base set |
+| [Icons](./icons.md) | Decided |
 | [Sound](./sound.md) | Decided, except the sounds themselves |
 | [Components](./components.md) | As built in the prototype |
 | [Explorations](./explorations.md) | The comparisons behind each decision, and what changed while the prototype was built |

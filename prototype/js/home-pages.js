@@ -14,8 +14,8 @@
   let selectedApp = null;
 
   const APPS = [
-    ["browser", "Browser", "grid"], ["calculator", "Calculator", "grid"], ["calendar", "Calendar", "calendar"], ["camera", "Camera", "camera"],
-    ["clock", "Clock", "timer"], ["contacts", "Contacts", "message"], ["files", "Files", "note"], ["maps", "Maps", "grid"],
+    ["browser", "Browser", "browser"], ["calculator", "Calculator", "calculator"], ["calendar", "Calendar", "calendar"], ["camera", "Camera", "camera"],
+    ["clock", "Clock", "clock"], ["contacts", "Contacts", "contact"], ["files", "Files", "files"], ["maps", "Maps", "maps"],
     ["messages", "Messages", "message"], ["music", "Music", "music"], ["notes", "Notes", "note"], ["phone", "Phone", "phone"],
     ["photos", "Photos", "photo"], ["settings", "Settings", "gear"], ["sample", "Sample", "grid"], ["timer", "Timer", "timer"],
     ["weather", "Weather", "weather"], ["workout", "Workout", "workout"],
@@ -171,7 +171,7 @@
     const groups = query
       ? [
           ["Apps", APPS.filter((app) => matches(app.name)).map((app) => row(app))],
-          ["People", PEOPLE.filter(matches).map((name) => row({ name, icon: "message" }, { plain: true, detail: "Contact" }))],
+          ["People", PEOPLE.filter(matches).map((name) => row({ name, icon: "contact" }, { plain: true, detail: "Contact" }))],
           ["Settings", SETTINGS.filter(matches).map((name) => row({ name, icon: "gear" }, { plain: true, detail: "Setting" }))],
         ]
       : [["Recent", ["messages", "music", "notes"].map((id) => row(APPS.find((app) => app.id === id)))]];

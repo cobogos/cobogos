@@ -15,9 +15,9 @@
   <div class="device__screen brise">
     <button class="status-bar" type="button" id="status-bar" aria-label="Open the action center" aria-expanded="false">
       <span class="status-bar__icons" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20v-3M9 20v-7M14 20V9M19 20V4"/></svg>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></svg>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h16v8H3zM21 11v2"/><path d="M6 11v2M9 11v2M12 11v2"/></svg>
+        <svg data-icon="signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <svg data-icon="wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        <svg data-icon="battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
       </span>
       <span class="status-bar__clock type-caption" id="status-clock"></span>
     </button>
@@ -47,7 +47,7 @@
         <div class="action-center__header">
           <p class="type-overline" id="action-date"></p>
           <button class="icon-button" type="button" id="controls-expand" aria-label="Show all controls" aria-expanded="false">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            <svg aria-hidden="true" data-icon="down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg>
           </button>
         </div>
         <div class="tile-grid quick-controls" id="quick-controls"></div>
@@ -59,7 +59,7 @@
       </div>
       <div class="command-bar">
         <button class="command-bar__action" type="button" id="clear-notifications">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <svg aria-hidden="true" data-icon="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg>
           Clear all
         </button>
       </div>
@@ -76,10 +76,10 @@
             <div class="tile-grid" id="tile-grid"></div>
             <div class="home__pager">
               <button class="icon-button" type="button" data-page="0" aria-label="Search">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+                <svg aria-hidden="true" data-icon="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg>
               </button>
               <button class="icon-button" type="button" data-page="2" aria-label="All apps">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5l7 7-7 7M20 12H4"/></svg>
+                <svg aria-hidden="true" data-icon="right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg>
               </button>
             </div>
           </div>
@@ -92,14 +92,14 @@
       </div>
       <div class="swatch-strip" id="tile-colors" hidden></div>
       <div class="command-bar command-bar--stacked" id="tile-commands" hidden>
-        <button class="command-bar__action" type="button" data-tile-action="color"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/></svg>Color</button>
-        <button class="command-bar__action" type="button" data-tile-action="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 13h7v7h-7zM4 13h7v7H4z"/><circle cx="16.5" cy="7.5" r="3.5"/></svg>Icon</button>
-        <button class="command-bar__action" type="button" data-tile-action="static"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span data-label>Static</span></button>
-        <button class="command-bar__action" type="button" data-tile-action="hide"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 4l16 16"/></svg><span data-label>Hide</span></button>
+        <button class="command-bar__action" type="button" data-tile-action="color"><svg aria-hidden="true" data-icon="personal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg>Color</button>
+        <button class="command-bar__action" type="button" data-tile-action="icon"><svg aria-hidden="true" data-icon="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg>Icon</button>
+        <button class="command-bar__action" type="button" data-tile-action="static"><svg aria-hidden="true" data-icon="bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg><span data-label>Static</span></button>
+        <button class="command-bar__action" type="button" data-tile-action="hide"><svg aria-hidden="true" data-icon="eyeoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg><span data-label>Hide</span></button>
       </div>
       <div class="command-bar" id="app-commands" hidden>
         <button class="command-bar__action" type="button" data-app-action="pin">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>
+          <svg aria-hidden="true" data-icon="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg>
           <span data-label>Pin to Tile Grid</span>
         </button>
       </div>
@@ -122,13 +122,13 @@
           <span class="tile__footer"><span class="type-caption">Messages</span><span class="tile__count">3</span></span>
         </button>
         <button class="tile tile--small" type="button" aria-label="Phone">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+          <span class="tile__center"><svg class="tile__icon" aria-hidden="true" data-icon="phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></svg></span>
         </button>
         <button class="tile tile--small" type="button" aria-label="Camera">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <span class="tile__center"><svg class="tile__icon" aria-hidden="true" data-icon="camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></svg></span>
         </button>
         <button class="tile tile--small tile--static" type="button" aria-label="Settings">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+          <span class="tile__center"><svg class="tile__icon" aria-hidden="true" data-icon="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></svg></span>
         </button>
         <button class="tile tile--small" type="button">
           <span class="type-title">04:32</span>
@@ -201,14 +201,14 @@
       <div class="multitask__row"></div>
       <div class="command-bar">
         <button class="command-bar__action" type="button" data-action="close-all">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          <svg aria-hidden="true" data-icon="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg>
           Close all
         </button>
       </div>
       <!-- Takes the place of the bar above while a card is held. -->
       <div class="command-bar" id="task-commands" role="group" hidden>
-        <button class="command-bar__action" type="button" data-task-action="info"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"/></svg>App info</button>
-        <button class="command-bar__action" type="button" data-task-action="split"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v7H4zM4 13h16v7H4z"/></svg>Split screen</button>
+        <button class="command-bar__action" type="button" data-task-action="info"><svg aria-hidden="true" data-icon="about" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg>App info</button>
+        <button class="command-bar__action" type="button" data-task-action="split"><svg aria-hidden="true" data-icon="split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg>Split screen</button>
       </div>
     </section>
     <div class="scrim" id="dialog-scrim" hidden>
@@ -316,6 +316,8 @@
   </div>
 </form>
 
+<script src="generated/icons.js"></script>
+<script src="js/icons.js"></script>
 <script src="js/preferences.js"></script>
 <script src="js/multitasking.js"></script>
 <script src="js/home.js"></script>

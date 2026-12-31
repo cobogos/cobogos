@@ -12,6 +12,7 @@ Open `index.html` in a browser. Nothing needs to be installed or built to look a
 | `generated/tokens.css` | The Brise Tokens as CSS custom properties. Generated; never edited. |
 | `css/brise.css` | The Brise components. It may use only tokens. |
 | `css/shell.css` | The prototype's own chrome: the page, the device frame, the panel. Not part of Brise. |
+| `generated/icons.js`, `js/icons.js` | The icons, generated from [`brise/icons/`](../brise/icons/README.md), and what draws them by name |
 | `js/preferences.js` | Sets one data attribute on the page per preference |
 | `js/multitasking.js` | Which surface is on screen, the navigation buttons, and multitasking |
 | `js/home.js` | The Tile Grid: drawing each Tile from data, live content, and arrangement |

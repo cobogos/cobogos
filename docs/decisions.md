@@ -32,8 +32,7 @@ Nothing here blocks the specification. Each item is assigned to the [roadmap](./
 | With gestures on, how the Pivot, Home, and multitasking behave when a sideways swipe starts at the screen edge | 0.3 Home |
 | The fields of each Tile Template as the API will expose them | 0.4 Live tiles |
 | Fine-tuning the motion values, accepted for the first version, on a real device | 0.3 Home |
-| The base icon set. The prototype draws its own few icons by hand. | 0.1 Foundation |
-| Confirmation that Lawnicons may be bundled, after reading its license and usage policy | 0.1 Foundation |
+| Confirmation from the maintainer that Lawnicons is bundled. Its license, now read, allows it ([icons.md](./brise/icons.md)). | 0.1 Foundation |
 | The exact prefix that marks a CobogOS commit in a fork | 0.1 Foundation |
 | Whether 0.x versions carry a codename | 0.1 Foundation |
 | Whether the workstation can be used and extended for full builds | 0.1 Foundation, which requires the first full build |

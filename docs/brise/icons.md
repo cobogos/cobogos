@@ -8,7 +8,7 @@ A Brise icon is a single stroke of one weight, with rounded ends, no fill, and n
 
 The system adopts an open, freely licensed stroke icon set as its base, and redraws for Brise the icons that define the identity: system navigation, home, quick controls, and the Settings categories. Redrawn icons follow the same grid and stroke weight as the base set.
 
-The base set is still to be chosen, by comparing candidates side by side.
+The base set is [Lucide](https://lucide.dev), chosen by comparing four sets on the screens of the prototype ([explorations](./explorations.md#base-icon-set)). It follows the drawing rules above, and its stroke weight can be set, so base icons and redrawn ones sit side by side. The icons in use are in [`brise/icons/`](../../brise/icons/README.md), by name. System navigation is already drawn for Brise.
 
 ### Gradual migration
 
@@ -26,4 +26,4 @@ A Tile shows a flat, single-color symbol over its fill. The symbol is resolved i
 
 The user can change the icon of any Tile, in the same place the Tile's color is changed.
 
-Lawnicons (Apache 2.0) is the candidate for level 2. Its license and usage policy must be read before it is bundled, and it must be credited: those symbols are other apps' marks redrawn by that community, not CobogOS's work.
+Lawnicons is the candidate for level 2. It is under the Apache License 2.0, which allows bundling it with its license and credit, and its README, contribution guide, and design guidelines, read on 2026-12-30, add no other condition. It must be credited: those symbols are other apps' marks redrawn by that community, not CobogOS's work.

@@ -8,20 +8,7 @@
   const surface = document.querySelector('main.app[data-app="settings"]');
   const scrim = document.querySelector("#dialog-scrim");
 
-  const GLYPHS = {
-    network: "M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01",
-    personal: "M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z",
-    display: "M4 5h16v11H4zM9 20h6M12 16v4",
-    bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4",
-    apps: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
-    battery: "M3 8h16v8H3zM21 11v2",
-    system: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 3v3M12 18v3M3 12h3M18 12h3",
-    about: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
-    theme: "M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16",
-    home: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
-    sound: "M5 10v4h3l4 4V6l-4 4zM15.5 9a4 4 0 0 1 0 6",
-  };
-  const glyph = (name) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${GLYPHS[name]}"/></svg>`;
+  const glyph = (name) => window.briseIcon(name);
 
   const CATEGORIES = [
     ["network", "Network", "Wi-Fi, mobile data, hotspot"],

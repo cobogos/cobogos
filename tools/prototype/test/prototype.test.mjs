@@ -39,6 +39,13 @@ for (const corner of ["classic", "soft", "modern"]) {
   }
 }
 
+test("every icon on a Tile has the size its token gives", async () => {
+  await page.open();
+  await page.evaluate(`brise.openApp("sample")`);
+  await page.until(`brise.foreground() === "sample"`);
+  assert.deepEqual(await page.evaluate(`[...new Set([...document.querySelectorAll('[data-app="sample"] .tile svg')].map((icon) => icon.getBoundingClientRect().width))]`), [30]);
+});
+
 test("the prototype asks nothing of the network", async () => {
   await page.open();
   assert.ok(page.requests.length > 5);
