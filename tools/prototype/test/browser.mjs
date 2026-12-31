@@ -111,9 +111,12 @@ export async function launch() {
     },
     async close() {
       const gone = new Promise((resolve) => chrome.once("exit", resolve));
-      chrome.kill();
+      send("Browser.close").catch(() => {});                  // lets Chrome stop its own processes
+      const slow = setTimeout(() => chrome.kill("SIGKILL"), 5000);
       await gone;
-      rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      clearTimeout(slow);
+      // One of them may still be writing. A leftover temporary folder is not a failed test.
+      try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {}
     },
   };
 }
