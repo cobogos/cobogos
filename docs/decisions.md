@@ -30,7 +30,7 @@ Nothing here blocks the specification. Each item is assigned to the [roadmap](./
 | The fields of each Tile Template as the API will expose them | 0.4 Live tiles |
 | Fine-tuning the motion values, accepted for the first version, on a real device | 0.3 Home |
 | Whether the workstation can be used and extended for full builds | 0.1 Foundation, which requires the first full build |
-| Sourcing and selecting the core sounds | 0.5 System image |
-| Bootloader unlock path for the test phone | Before 0.5, once the creator has the phone back |
+| Sourcing and selecting the core sounds | No 0.x milestone waits for it. The maintainer chooses them. |
+| Bootloader unlock path for the test phone | No 0.x milestone waits for it |
 | An on-demand build machine, a possible home server, and the monthly infrastructure budget | 0.6 SystemUI, when the first fork starts changing often |
 | The smoothness threshold | 0.3 Home, the first milestone with something to measure |

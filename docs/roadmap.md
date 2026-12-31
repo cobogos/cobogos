@@ -33,7 +33,7 @@ The order is identity, then prototype, then website: the prototype uses the mark
 | 0.2 Brise library | Components: Pivot, Command Bar, lists, buttons, dialogs, controls | All pass the screenshot matrix (three Corner Styles, two themes) and the token analysis |
 | 0.3 Home | Tile Grid with the four Tile Sizes, Grid Density, and arrangement by holding and dragging, with each Tile configured in place; App List; Shelf with search; full-screen wallpaper mode; multitasking as a row of cards | Runs as an ordinary app on unmodified Android; multitasking is drawn and navigable, with the platform service behind an interface until the system image exists |
 | 0.4 Live tiles | Tile service, Derived Tiles from the three sources, Tile Actions, the initial public tile API, wallpaper seen through the tiles | The media tile controls playback; a sample app publishes through the API |
-| 0.5 System image | `vendor_cobogos`, framework theme, typeface and sounds, preferences applying system-wide | The image boots on the emulator with Home; first GSI test on the Redmi 12 |
+| 0.5 System image | `vendor_cobogos`, framework theme, typeface, preferences applying system-wide | The image boots on the emulator with Home. Welcome but not required: the core sounds, and a first GSI test on the Redmi 12 |
 | 0.6 SystemUI | Lock screen, status bar, notifications, quick controls, volume, power menu, navigation buttons | These surfaces are Native in the Surface Inventory |
 | 0.7 Settings | Root in categories, screens in Brise, system dialogs, first-run setup | These surfaces are Native in the Surface Inventory |
 | 1.0 Olinda | Core apps Adapted, smoothness threshold measured, real-device checklist, signing keys, guides | Zero Leaks in the Surface Inventory |
@@ -43,4 +43,4 @@ The order is identity, then prototype, then website: the prototype uses the mark
 - **App tier before system tier.** Milestones 0.2 to 0.4 happen without building Android. That is where feedback is fast and where the identity shows first.
 - **Home is tested privately at 0.3.** At that point there is an app that works as a launcher on any Android. It is shared with the creator's friends for testing and is not published, so that the first public announcement is of the system. CobogOS is not a launcher.
 - **Full-screen wallpaper mode comes before the mode seen through the tiles**, which needs a masked renderer with parallax and carries the performance risk.
-- **The emulator carries the project until the test phone is available.** Unlocking the Redmi 12's bootloader waits until the creator has the phone back. It must be requested before milestone 0.5, because the manufacturer's process can take weeks and wipes the device.
+- **The emulator carries the project.** A test on the Redmi 12, and CobogOS's own sounds, are welcome whenever they come, and no 0.x milestone waits for them. Unlocking the phone's bootloader can take weeks and wipes it.
