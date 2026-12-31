@@ -46,6 +46,7 @@ interface AppRepository {
 
 class PlatformApps(private val context: Context) : AppRepository {
     private val launcher = context.getSystemService(LauncherApps::class.java)
+    private val symbols = SymbolSet { context.assets.open("lawnicons.pack") }
     private val users = context.getSystemService(UserManager::class.java)
 
     override val changes: Flow<String?> = callbackFlow {
@@ -66,10 +67,12 @@ class PlatformApps(private val context: Context) : AppRepository {
         launcher.getActivityList(null, user).map { info -> App(idOf(info), info.label.toString().trim().ifEmpty { info.componentName.packageName }, symbolOf(info)) }
     }
 
+    /** The order of docs/brise/icons.md: the symbol of the app, that of the community set, and only then the icon in its colors. */
     private fun symbolOf(info: LauncherActivityInfo): AppSymbol? {
         val icon = info.getIcon(0) ?: return null
         val monochrome = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) (icon as? AdaptiveIconDrawable)?.monochrome else null
-        return if (monochrome != null) AppSymbol.Monochrome(BitmapDrawable(context.resources, trimmed(monochrome.toBitmap(SYMBOL_PIXELS, SYMBOL_PIXELS)))) else AppSymbol.Color(icon)
+        val symbol = monochrome?.toBitmap(SYMBOL_PIXELS, SYMBOL_PIXELS) ?: symbols.symbolOf(info.componentName.packageName, info.componentName.className) ?: return AppSymbol.Color(icon)
+        return AppSymbol.Monochrome(BitmapDrawable(context.resources, trimmed(symbol)))
     }
 
     override fun isInstalled(id: TileId): Boolean {
