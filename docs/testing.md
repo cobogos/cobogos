@@ -54,10 +54,21 @@ A threshold exists and is mandatory. Its value is fixed at the first milestone t
 
 ## What exists today
 
-- **Token tests** (`tools/tokens/test_brise_tokens.py`), part of layer 3. They check that the token files follow the Design Tokens format, that every context of every preference resolves, that text is legible on every Accent in both themes, that the semantic colors are legible and the error red is more vivid than Cobogó and Urucum, that the Radius Scale never grows inwards, that the generated files are up to date with their source, and that the Kotlin and the XML are written as intended. They neither compile the Kotlin nor load the XML. Until the app build does, check a change to either output by hand: compile the Kotlin against Compose, and install the resources and their overlays on an emulator, then read the values with `cmd overlay lookup`. On 2026-12-30 every token but the type roles and easings was read this way on Android 17, with each overlay enabled, in both themes, and matched its source; type roles and easings were only compiled.
+- **Token tests** (`tools/tokens/test_brise_tokens.py`), part of layer 3. They check that the token files follow the Design Tokens format, that every context of every preference resolves, that text is legible on every Accent in both themes, that the semantic colors are legible and the error red is more vivid than Cobogó and Urucum, that the Radius Scale never grows inwards, that the generated files are up to date with their source, that the Kotlin and the XML are written as intended, and that the XML gives the values of the source for every combination of preferences.
+- **Compose check** (`tools/tokens/check_compose.py`). Compiles `BriseTokens.kt` against Compose and compares every token with its source, for every combination of preferences. The compiler and the libraries are pinned by checksum. It gives way to the app build once that exists.
+- **Resource check** (`tools/tokens/check_resources.py`). Compiles and links the XML with Android's own tools, each overlay as a package of its own. Whether an overlay takes effect on a running Android is checked by hand: install the resources and their overlays on an emulator and read the values with `cmd overlay lookup`. On 2026-12-30 every token but the type roles and easings was read this way on Android 17, with each overlay enabled, in both themes, and matched its source.
+- **Prototype tests** (`tools/prototype/test/`). Real mouse and keyboard input in headless Chrome: every surface opens in the three Corner Styles and both themes, multitasking, a reply to a notification, and the boot sequence. Any script error or failed request fails them, and so does any request to the network. They check behavior; how a surface looks is still judged by looking.
 - **Repository checks** (`tools/ci/`), with their own tests. One checks that each commit of a pull request has a scope, its author's sign-off, and no other trailer; the other, that every link between the documents leads to a file and a heading that exist. Links to other websites are not followed.
-- **CI** (`.github/workflows/checks.yml`) runs the token tests and the link check on every pull request and on `main`, and the commit check on every pull request.
-- **The prototype** has no automated tests of its own. It was verified by driving it with scripted pointer and click events in a headless browser, and by looking at screenshots of the result.
+
+### Security
+
+- **Secrets** (`tools/ci/check_secrets.sh`). Gitleaks reads every commit, looking for passwords, keys, and tokens. A key planted at each run proves that it still finds them.
+- **CodeQL** reads the Python, the JavaScript, and the workflows, looking for vulnerabilities. Kotlin joins with the app build.
+- **Workflow rules** (`tools/ci/test_workflows.py`). Every action is pinned to a commit, permissions are read-only unless a job asks for more, and no workflow gives secrets to code from a fork or runs text taken from an event.
+
+### In CI
+
+`.github/workflows/checks.yml` and `codeql.yml` run all of this on every pull request, on `main`, and every Monday, when newer rules may find something in old code. The commit check runs on pull requests only.
 
 ### A check that passes is not a screen that was seen
 

@@ -54,7 +54,8 @@ The full strategy is in [docs/testing.md](./docs/testing.md).
 
 ## Pull requests
 
-- The main branch is protected. Everything lands by pull request, with the automated checks passing and one approval.
+- Everything lands by pull request. The main branch is protected: it takes only commits that passed the automated checks, and its history is never rewritten.
+- A maintainer reviews and lands every pull request. Its commits enter the main branch as they are, by fast-forward, so their signatures stay valid: rebase onto the main branch if it has moved on.
 - A pull request that contradicts a recorded decision brings a new decision record that supersedes the old one.
 - When something is postponed, it is added to [docs/deferred.md](./docs/deferred.md) with the reason and what brings it back.
 
