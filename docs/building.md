@@ -69,7 +69,9 @@ What is hidden is left out of the image without a word, and the image may then n
 | `hidden.sh <product>` | Which packages of the image are hidden | One line: the LineageOS fonts, which ours replace |
 | `missing.sh <product without release> <target>` | Which modules the target needs and does not find. Run it after `build.sh <product> nothing`. | `nothing missing` |
 
-Close the browser and stop Gradle (`./gradlew --stop`) while it builds.
+Close the browser, the emulator, and Gradle (`./gradlew --stop`) while it builds. On a desktop with `systemd-oomd`, such as Ubuntu, a shortage of memory that lasts ends the whole desktop session and not the build: it looks as if the machine had restarted. `journalctl -b | grep oomd` says if that was it.
+
+Reading the tree takes about 21 GB whatever `JOBS` is. Lowering `BUILD_MEMORY` below that does not help: it pushes the build into swap, which is what brings `systemd-oomd` in.
 
 ## Building one part
 
