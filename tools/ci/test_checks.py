@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import check_commits
+import check_docs
 import check_links
 
 SIGN_OFF = "Signed-off-by: Ana Lima <ana@example.org>"
@@ -68,6 +69,24 @@ class LinkTest(unittest.TestCase):
 
     def test_repeated_heading_gets_a_number(self):
         self.assertEqual(self.broken({"a.md": "# Same\n# Same\n[x](#same-1)"}), [])
+
+
+class DocsTest(unittest.TestCase):
+    def test_a_directory_without_a_page_is_found(self):
+        self.assertEqual(check_docs.without_page({"home/a.kt", "tiles/README.md", "docs/x.md", "README.md"}), ["home"])
+
+    def test_what_a_page_does_not_name_is_found(self):
+        pages = {"home/README.md": "`grid/` and `HomeModel`"}
+        files = {"home/README.md", "home/k/grid/A.kt", "home/k/HomeModel.kt", "home/k/tiles/B.kt", "home/k/test_x.py"}
+        self.assertEqual(check_docs.unnamed(files, pages.get, {"home/README.md": "home/k"}), [("home/README.md", "tiles")])
+
+    def test_a_page_nobody_links_to_is_found(self):
+        pages = {"README.md": "[d](./docs/a.md) [adr](docs/adr/)", "docs/a.md": "[up](../README.md#x)", "docs/adr/1.md": "", "docs/lost.md": "[r](a.md)"}
+        self.assertEqual(check_docs.unreachable(set(pages), pages.get, ["README.md"]), ["docs/lost.md"])
+
+    def test_a_directory_with_a_readme_leads_only_to_it(self):
+        pages = {"README.md": "[h](home)", "home/README.md": "", "home/other.md": ""}
+        self.assertEqual(check_docs.unreachable(set(pages), pages.get, ["README.md"]), ["home/other.md"])
 
 
 if __name__ == "__main__":

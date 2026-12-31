@@ -36,6 +36,17 @@ A component that needs a system permission declares it in the permissions file b
 
 New behavior arrives with a test; for logic, write the test first. A bug fix arrives with a regression test that fails before the fix. Where two components meet, cover the seam with an integration test. Put privileged platform features behind an interface with a test implementation.
 
+## Documentation
+
+Everything is documented: what it is for, how it works, and how to change it. Read [docs/documentation.md](./docs/documentation.md) before writing any.
+
+- A change updates the page that owns what it changed, in the same commit or pull request. Without that it is not done.
+- Each fact has one owner. Link to it; do not write it twice.
+- A new directory, package, or script is named in the README beside it. A new directory at the root brings a README.
+- Write only what is true today, and only commands you ran. Say what was not checked.
+- After a change, search the documentation for the names, commands, and paths it made old.
+- Run `python3 tools/ci/check_docs.py` and `python3 tools/ci/check_links.py`.
+
 ## Verifying a surface
 
 After changing a System Surface, look at it: render it and read the screenshot. For the prototype, `tools/prototype/drive.sh` drives it in a headless browser and writes one. An assertion about its contents can pass while it is drawn in the wrong place. Say plainly what was looked at, what was only measured, and what was not checked. Motion cannot be verified from a screenshot; report it as untested by eye.
@@ -64,6 +75,8 @@ When a change touches a System Surface, replace that surface's base-set icons wi
 
 | Before | Read |
 |---|---|
+| Changing anything for the first time | [docs/changing.md](./docs/changing.md): which file holds it, and what to run after |
+| Writing documentation, or adding a directory, package, or script | [docs/documentation.md](./docs/documentation.md) |
 | Changing how any System Surface looks, moves, or sounds | The matching chapter under [docs/brise/](./docs/brise/), and how it is built in [prototype/](./prototype/README.md) |
 | Proposing an approach to architecture, the base, tiles, core apps, Google services, or upstream tracking | [docs/adr/](./docs/adr/): the approach may already be decided, with its rejected alternatives |
 | Writing or changing tests, or adding a System Surface | [docs/testing.md](./docs/testing.md) |

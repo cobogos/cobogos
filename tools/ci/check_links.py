@@ -6,6 +6,7 @@ Links to other websites are not followed: a check must not fail because of the n
     python3 tools/ci/check_links.py
 """
 
+import posixpath
 import re
 import subprocess
 import sys
@@ -31,6 +32,17 @@ def anchors(text):
     return names
 
 
+def links(text):
+    """The links of a page to other files of the repository, as they are written."""
+    return [link for link in LINK.findall(CODE.sub("", FENCE.sub("", text))) if not re.match(r"[a-z][a-z0-9+.-]*:", link, re.IGNORECASE)]
+
+
+def resolve(page, link):
+    """The path a link leads to, from the root of the repository."""
+    path = unquote(link).partition("#")[0]
+    return posixpath.normpath(posixpath.join(posixpath.dirname(page), path)) if path else page
+
+
 def broken(root, files):
     """Return 'file: link: reason' for every link that leads nowhere."""
     root = root.resolve()
@@ -38,9 +50,7 @@ def broken(root, files):
     for file in files:
         file = file.resolve()
         text = file.read_text(encoding="utf-8")
-        for link in LINK.findall(CODE.sub("", FENCE.sub("", text))):
-            if re.match(r"[a-z][a-z0-9+.-]*:", link, re.IGNORECASE):
-                continue
+        for link in links(text):
             path, _, anchor = unquote(link).partition("#")
             target = (file.parent / path).resolve() if path else file
             if not target.is_relative_to(root) or target == root and path:

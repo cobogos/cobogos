@@ -41,6 +41,7 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover tools/ci
       - run: python3 tools/ci/check_links.py
+      - run: python3 tools/ci/check_docs.py
 
   tokens:
     name: Brise Tokens
