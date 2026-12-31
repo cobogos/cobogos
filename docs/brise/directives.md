@@ -40,7 +40,8 @@ The module of [the mark](../brand.md) is the only ornament, and it always means 
 1. **How much is left is a block that empties**: the battery in the status bar and in Settings, the storage, the timer.
 2. **What is entered is a row or a wall of blocks**: the digits of a PIN, the pattern of the [lock screen](./lock-screen.md).
 3. **What takes over the phone takes the whole screen, in the Accent**: a [call](./phone.md#a-call), an [alarm](./clock.md#an-alarm-that-sounds). It has one title, one line, and at most two answers.
-4. **Color is flat**, and it is the Accent of the user. No shadow, no gradient, and no outline around what is already apart. The one exception is the darkening of a picture behind text.
+4. **Not everything is a block.** What floats over a picture, and what is round in the world, is [round](./shape.md#round), as in [Camera](./camera.md).
+5. **Color is flat**, and it is the Accent of the user. No shadow, no gradient, and no outline around what is already apart. The one exception is the darkening of a picture behind what is read on it.
 
 ## Icons
 

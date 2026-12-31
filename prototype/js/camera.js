@@ -1,5 +1,5 @@
 // Camera: the picture fills the screen, and everything that is touched sits at the bottom
-// (docs/brise/camera.md). The scene is drawn: no camera is used.
+// (docs/brise/camera.md). The scene is a wallpaper: no camera is used.
 
 (() => {
   const { onBack, motionAllowed, duration } = window.brise;
@@ -22,7 +22,7 @@
   const options = { timer: false, guides: false };
 
   const page = el(`<div class="camera__page">
-    <div class="camera__scene" aria-hidden="true"><div class="camera__view"><span class="camera__sun"></span><span class="camera__hill"></span><span class="camera__sea"></span></div><div class="camera__guides"></div></div>
+    <div class="camera__scene" aria-hidden="true"><div class="camera__view"></div><div class="camera__guides"></div></div>
     <p class="camera__time type-title" role="timer" hidden></p>
     <div class="camera__controls">
       <div class="camera__more" hidden></div>
@@ -52,7 +52,7 @@
     part("time").hidden = !recording;
     part("more").hidden = !more || mode === "Scan";
     part("more").replaceChildren(...[["timer", "timer", "Timer"], ["guides", "guides", "Grid"]].map(([id, glyph, label]) => {
-      const tile = el(`<button class="call__control" type="button">${icon(glyph)}<span class="type-caption">${label}</span></button>`);
+      const tile = el(`<button class="camera__option" type="button">${icon(glyph)}<span class="type-caption">${label}</span></button>`);
       tile.setAttribute("aria-pressed", String(options[id]));
       tile.addEventListener("click", () => { options[id] = !options[id]; render(); });
       return tile;

@@ -26,7 +26,7 @@ Open `index.html` in a browser. Nothing needs to be installed or built to look a
 | `js/phone.js` | Phone, and the screen of a call |
 | `js/unlock.js` | What the lock screen asks: PIN, pattern, or password |
 | `js/clock.js` | Clock, and the screen of an alarm that sounds |
-| `js/camera.js` | Camera, over a drawn scene |
+| `js/camera.js` | Camera, over a wallpaper |
 | `js/setup.js` | First-run setup |
 | `js/boot.js` | Starting the phone: loading, the boot sequence, and the lock screen |
 | `fonts/` | Source Sans 3 by Adobe, under the SIL Open Font License ([license](./fonts/LICENSE.md)) |
