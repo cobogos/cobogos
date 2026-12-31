@@ -66,6 +66,48 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover tools/icons
 
+  surfaces:
+    name: Brise rules and Surface Inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover tools/rules
+      - run: python3 tools/rules/check_kotlin.py
+      - run: python3 -m unittest discover tools/surfaces
+      - run: python3 tools/surfaces/surfaces.py check
+
+  android:
+    name: Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      # It also refuses a Gradle wrapper that is not one Gradle published.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Tests, with every screenshot compared to its reference
+        run: ./gradlew verifyRoborazziDebug testDebugUnitTest --continue
+      - name: The apps, as they go into the image
+        run: ./gradlew :home:assembleRelease :tiles:sample:assembleDebug
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: what-differs
+          path: |
+            **/build/outputs/roborazzi/
+            **/build/reports/tests/
+          retention-days: 7
+
   prototype:
     name: Prototype
     runs-on: ubuntu-24.04
