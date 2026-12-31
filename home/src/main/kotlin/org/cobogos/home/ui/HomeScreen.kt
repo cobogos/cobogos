@@ -61,6 +61,7 @@ import org.cobogos.brise.ICON_WEIGHT_ON_TILE
 import org.cobogos.brise.Icon
 import org.cobogos.brise.IconButton
 import org.cobogos.brise.MotionLevel
+import org.cobogos.brise.Theme
 import org.cobogos.brise.pressable
 import org.cobogos.brise.shapeControl
 import org.cobogos.home.R
@@ -148,9 +149,15 @@ fun wallpaperScrim(tokens: BriseTokens, factoryOpacity: Float): Float {
     return tokens.tileScrim * share.coerceIn(0f, 1f)
 }
 
+/** What is drawn straight on the wallpaper takes the color the wallpaper asks for, and the theme's when that is not known. */
+fun darkOnWallpaper(tokens: BriseTokens, scrim: Float, darkMarks: Boolean?): Boolean = when {
+    darkMarks == null -> tokens.theme == Theme.Light
+    else -> darkMarks && scrim == 0f
+}
+
 /** The three pages of Home, over the wallpaper. */
 @Composable
-fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHomeUi(), modifier: Modifier = Modifier, factoryOpacity: Float = 0.85f) {
+fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHomeUi(), modifier: Modifier = Modifier, factoryOpacity: Float = 0.85f, darkMarks: Boolean? = null) {
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
@@ -174,7 +181,7 @@ fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHome
         HorizontalPager(ui.pages, Modifier.weight(1f), beyondViewportPageCount = 1, userScrollEnabled = ui.arrangement.dragged == null) { page ->
             when (page) {
                 SHELF -> Shelf(ui.query, state.results, state.recent, { actions.open(it.id) }, actions::openPerson, actions::openSetting, focus = ui.searchFocus)
-                TILE_GRID -> GridPage(state, actions, ui, wallpaperScrim(tokens, factoryOpacity), { scope.launch { ui.goTo(SHELF, tokens); ui.searchFocus.requestFocus() } }, ::goTo)
+                TILE_GRID -> GridPage(state, actions, ui, wallpaperScrim(tokens, factoryOpacity), darkMarks, { scope.launch { ui.goTo(SHELF, tokens); ui.searchFocus.requestFocus() } }, ::goTo)
                 APP_LIST -> AppList(state.letters, ui.heldApp, { actions.open(it.id) }, { ui.heldApp = it?.id }, bottom = if (ui.isHolding) 0.dp else pageBottom())
             }
         }
@@ -187,7 +194,7 @@ fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHome
 }
 
 @Composable
-private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: Float, onSearch: () -> Unit, goTo: (Int) -> Unit) {
+private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: Float, darkMarks: Boolean?, onSearch: () -> Unit, goTo: (Int) -> Unit) {
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
     val scroll = rememberScrollState()
@@ -222,7 +229,11 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
             Spacer(Modifier.weight(1f))
             // They come after the last Tile, and rest at the bottom when the Tiles do not fill the page.
             if (!ui.isHolding) {
-                val color = if (scrim > 0f) tokens.colorTextPrimary else tokens.colorTextSecondary
+                val color = when {
+                    darkMarks != null -> if (darkOnWallpaper(tokens, scrim, darkMarks)) tokens.colorNeutralInk else tokens.colorNeutralOffWhite
+                    scrim > 0f -> tokens.colorTextPrimary
+                    else -> tokens.colorTextSecondary
+                }
                 Row(Modifier.fillMaxWidth().padding(top = tokens.space4, bottom = tokens.space2 + pageBottom()), Arrangement.SpaceBetween) {
                     IconButton(BriseIcons.Search, stringResource(R.string.search), { onSearch() }, color = color)
                     IconButton(BriseIcons.Right, stringResource(R.string.all_apps), { goTo(APP_LIST) }, color = color)

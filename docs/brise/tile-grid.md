@@ -74,6 +74,8 @@ The cost is legibility: the lower the value, the more a bright or busy wallpaper
 
 Only the wallpaper behind the Tile Grid is darkened. The Shelf, the App List, and the lock screen stay as they are.
 
+The search and App List buttons, and the status bar, sit straight on the wallpaper. They are dark or light according to the wallpaper, not to the theme, and always light once the wallpaper is darkened.
+
 ## Arrangement
 
 - The grid scrolls vertically. It has no pages.

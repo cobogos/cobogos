@@ -11,19 +11,27 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Rect
+import androidx.core.view.WindowCompat
+import org.cobogos.brise.Brise
+import org.cobogos.brise.Theme
 import org.cobogos.brise.resolve
 import org.cobogos.home.apps.Person
 import org.cobogos.home.apps.SettingEntry
 import org.cobogos.home.grid.PinnedTile
 import org.cobogos.home.grid.TileId
+import org.cobogos.home.system.darkMarksOnWallpaper
 import org.cobogos.home.ui.HomeActions
 import org.cobogos.home.ui.HomeScreen
 import org.cobogos.home.ui.HomeTheme
 import org.cobogos.home.ui.HomeUi
+import org.cobogos.home.ui.TILE_GRID
 import org.cobogos.home.ui.TileMotion
+import org.cobogos.home.ui.darkOnWallpaper
 import org.cobogos.home.ui.rememberHomeUi
+import org.cobogos.home.ui.wallpaperScrim
 
 class HomeActivity : ComponentActivity(), HomeActions {
     private val home get() = application as HomeApplication
@@ -38,7 +46,13 @@ class HomeActivity : ComponentActivity(), HomeActions {
             HomeTheme {
                 val ui = rememberHomeUi().also { ui = it }
                 LaunchedEffect(ui) { snapshotFlow { ui.query.text.toString() }.collect(model::search) }
-                HomeScreen(state, this@HomeActivity, ui, factoryOpacity = preferences.copy(tileOpacity = null).resolve().tileOpacity)
+                val factoryOpacity = preferences.copy(tileOpacity = null).resolve().tileOpacity
+                val tokens = Brise.tokens
+                val darkMarks by remember { darkMarksOnWallpaper() }.collectAsState(null)
+                // Only the Tile Grid shows the wallpaper as it is; the other pages have a surface of the theme.
+                val dark = if (ui.pages.targetPage == TILE_GRID) darkOnWallpaper(tokens, wallpaperScrim(tokens, factoryOpacity), darkMarks) else tokens.theme == Theme.Light
+                LaunchedEffect(dark, tokens.theme) { WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = dark }
+                HomeScreen(state, this@HomeActivity, ui, factoryOpacity = factoryOpacity, darkMarks = darkMarks)
             }
         }
     }

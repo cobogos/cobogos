@@ -2,12 +2,14 @@ package org.cobogos.home
 
 import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.MotionLevel
+import org.cobogos.brise.Theme
 import org.cobogos.brise.resolve
 import org.cobogos.home.apps.App
 import org.cobogos.home.apps.byLetter
 import org.cobogos.home.apps.search
 import org.cobogos.home.grid.Cell
 import org.cobogos.home.ui.countText
+import org.cobogos.home.ui.darkOnWallpaper
 import org.cobogos.home.ui.delaysOf
 import org.cobogos.home.ui.headingPositions
 import org.cobogos.home.ui.mediaActions
@@ -59,6 +61,17 @@ class AppsTest {
         assertEquals(0f, scrim(0.85f))
         assertTrue(scrim(0.8f) > 0f)
         assertEquals(0.55f, scrim(0f))
+    }
+
+    @Test
+    fun `what is drawn on the wallpaper follows it, and the theme only when it is unknown`() {
+        for (theme in Theme.entries) {
+            val tokens = BrisePreferences(theme = theme).resolve()
+            assertEquals(true, darkOnWallpaper(tokens, 0f, true))
+            assertEquals(false, darkOnWallpaper(tokens, 0f, false))
+            assertEquals("the scrim makes any wallpaper dark", false, darkOnWallpaper(tokens, 0.3f, true))
+            assertEquals(theme == Theme.Light, darkOnWallpaper(tokens, 0f, null))
+        }
     }
 
     @Test
