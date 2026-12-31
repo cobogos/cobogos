@@ -33,7 +33,7 @@ It writes these files, all kept in the repository:
 |---|---|
 | `prototype/generated/tokens.css` | The prototype: custom properties, with one data attribute per preference |
 | `brise/library/src/main/kotlin/org/cobogos/brise/BriseTokens.kt` | Compose: the class `BriseTokens`, which takes the preferences and gives every token as a property |
-| `brise/xml/res/` | Android XML: the factory values, with the theme as night resources |
+| `brise/xml/res/` | Android XML: the factory values, with the theme as night resources. The [icons](../icons/README.md) are written beside them. |
 | `brise/xml/overlays/` | One resource overlay per other choice of a preference ([ADR-0011](../../docs/adr/0011-xml-follows-preferences-through-resource-overlays.md)) |
 
 Android's own colors and shapes have names of their own. `brise/platform/roles.json` gives each a Brise Token, and a second command writes the resources of the framework from it, with one overlay per other Accent and Corner Style:

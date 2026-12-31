@@ -6,12 +6,13 @@ Every icon the system uses, by the name it is used under ([icons.md](../../docs/
 |---|---|
 | `icons.json` | The name of each icon, and the file that draws it |
 | `base/` | Icons of the base set, [Lucide](https://lucide.dev) 1.97.0, unchanged. Under the ISC license, and the MIT license for those that come from Feather: see [LICENSE.md](./base/LICENSE.md) |
+| `brise/` | Icons drawn for Brise, Apache 2.0 like the rest of the repository |
 
-An icon drawn for Brise goes in a folder of its own, `brise/`, and its name in `icons.json` then points there. Nothing that uses the icon changes.
+An icon of the base set is replaced by drawing it in `brise/` and pointing its name in `icons.json` there. Nothing that uses the icon changes.
 
 ```
 python3 tools/icons/brise_icons.py
 python3 -m unittest discover tools/icons
 ```
 
-The first command writes `prototype/generated/icons.js` for the prototype and `BriseIcons.kt` in [the library](../library/README.md) for Android. Neither is edited by hand.
+The first command writes `prototype/generated/icons.js` for the prototype, `BriseIcons.kt` in [the library](../library/README.md) for Compose, and one drawable per icon in `brise/xml/res/drawable/`, for the apps of Android that CobogOS changes. None is edited by hand.

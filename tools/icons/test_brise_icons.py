@@ -45,6 +45,10 @@ class RepositoryTest(unittest.TestCase):
     def test_generated_kotlin_is_up_to_date(self):
         self.assertEqual(bi.KOTLIN.read_text(), bi.to_kotlin(), "Regenerate with: python3 tools/icons/brise_icons.py")
 
+    def test_generated_drawables_are_up_to_date(self):
+        written = {file.name: file.read_text() for file in bi.XML.glob("brise_icon_*.xml")}
+        self.assertEqual(written, bi.to_xml(), "Regenerate with: python3 tools/icons/brise_icons.py")
+
     def test_generated_file_is_up_to_date(self):
         self.assertEqual(bi.OUTPUT.read_text(), bi.to_js(), "Regenerate with: python3 tools/icons/brise_icons.py")
 
