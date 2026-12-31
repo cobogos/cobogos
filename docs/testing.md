@@ -76,3 +76,11 @@ A threshold exists and is mandatory. Its value is fixed at the first milestone t
 Building the prototype showed this more than once: assertions about a surface's contents passed while the surface was drawn in the wrong place, or with the wrong alignment. Each was caught only by looking at a screenshot. This is why layer 2 compares images, and why a change to a System Surface is not verified until someone, or some test, has looked at it.
 
 Motion is the part no screenshot verifies. Positions can be measured at a frozen instant, but whether a movement feels right is judged by a person watching it, on a real device.
+
+## Dependencies
+
+Every dependency of the Android build is checked against the hash recorded in `gradle/verification-metadata.xml`, and a build with an unknown one fails. After adding or updating a dependency, record it again and read the difference:
+
+```
+./gradlew --write-verification-metadata sha256 :home:assembleRelease :tiles:sample:assembleDebug verifyRoborazziDebug testDebugUnitTest
+```
