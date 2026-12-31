@@ -1,0 +1,75 @@
+# Repositories and dependencies
+
+What each repository is, what it takes from the others, and what the project depends on from outside. The layers of the system itself are in [architecture.md](./architecture.md).
+
+## How they connect
+
+```mermaid
+flowchart LR
+    subgraph ours["CobogOS"]
+        cobogos["cobogos<br/>design, own code, documentation"]
+        vendor["vendor_cobogos<br/>what goes into the image"]
+        manifest["manifest<br/>which repositories, at which version"]
+        forks["Forks<br/>none yet"]
+        website["website<br/>cobogos.org"]
+    end
+    lineage["LineageOS 24<br/>1,243 repositories"]
+    tree["Source tree"]
+    image["System image"]
+
+    cobogos -->|"Home, colors, shapes, typeface,<br/>permissions, boot animation"| vendor
+    cobogos -->|"tokens, typeface, brand,<br/>prototype"| website
+    lineage -->|"fixed commits"| manifest
+    vendor --> manifest
+    cobogos --> manifest
+    forks -.->|"take the place of<br/>the LineageOS original"| manifest
+    manifest -->|"repo sync"| tree
+    tree -->|"build"| image
+```
+
+`cobogos` depends on none of the others. Everything flows from it to the image, and nothing flows back.
+
+| Repository | What it is | Takes from the others | Without it |
+|---|---|---|---|
+| `cobogos` | The design language, the project's own code, and all documentation of the system | Nothing | There is no project |
+| `vendor_cobogos` | The product definition: which packages, overlays, typeface, defaults, and boot animation turn LineageOS into CobogOS. Lives at `vendor/cobogos` in the source tree. | `tools/assemble.py` builds Home and copies the rest from `cobogos` | The image is plain LineageOS |
+| `manifest` | The list of repositories that make up the source tree: those of LineageOS at fixed commits, and ours at their main branch until the first release | The names of the others | Nobody can get the same source tree twice |
+| Forks | A LineageOS repository with our patches on top, one per repository that needs one | The LineageOS original | The surfaces that no overlay reaches stay as LineageOS draws them |
+| `website` | The site at `cobogos.org`. Private. | `tools/sync.sh` copies from `cobogos` | The system is unaffected |
+
+The source tree is put together by [`repo`](https://gerrit.googlesource.com/git-repo/), the tool Android itself uses. The `manifest` repository does for it what submodules would do in a single repository, so no repository here has submodules.
+
+## Inside `cobogos`
+
+```mermaid
+flowchart LR
+    tokens["brise/tokens<br/>the source of every value"] -->|"tools/tokens"| library["brise/library<br/>Compose components"]
+    tokens -->|"tools/tokens"| platform["brise/platform<br/>Android colors and shapes"]
+    icons["brise/icons"] -->|"tools/icons"| library
+    library --> home["home<br/>Home"]
+    api["tiles/api<br/>public tile API"] --> home
+    api --> sample["tiles/sample<br/>an app with every Tile Template"]
+    library --> sample
+    stubs["platform/stubs<br/>hidden Android interfaces"] -.->|"only to compile"| home
+```
+
+| Module | Its own page |
+|---|---|
+| Brise Tokens | [brise/tokens](../brise/tokens/README.md) |
+| Platform stubs | [platform](../platform/README.md) |
+| Surface Inventory | [surfaces](../surfaces/README.md) |
+| Prototype | [prototype](../prototype/README.md) |
+
+## What it depends on from outside
+
+| Dependency | For | Version fixed in |
+|---|---|---|
+| LineageOS 24 (Android 17) | Everything under Brise | `lineage-24.0.lock.xml`, in `manifest` |
+| Jetpack Compose, AndroidX, Kotlin, and coroutines | Home and the Brise library | `gradle/libs.versions.toml`, and the hash of every file in `gradle/verification-metadata.xml` |
+| Robolectric, Roborazzi, JUnit | Tests only; not in the image | The same two files |
+| Lucide | The base set of icons | [brise/icons](../brise/icons/README.md) |
+| Lawnicons | Symbols for apps that have none | [home/LAWNICONS.md](../home/LAWNICONS.md) |
+| Source Sans 3 | The typeface | [Its license](../brise/library/FONT-LICENSE.md) |
+| Python 3, standard library only | The generators and checks under `tools/` | Not fixed |
+
+How a dependency is checked and updated is in [testing.md](./testing.md).

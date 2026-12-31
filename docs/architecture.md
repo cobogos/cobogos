@@ -122,7 +122,7 @@ Each release ships in two variants from the same build: a vanilla image, which i
 
 ## Repositories
 
-All in the `cobogos` organization on GitHub.
+All in the `cobogos` organization on GitHub. How they connect, and what they depend on, is in [repositories.md](./repositories.md).
 
 | Repository | Holds | Upstream |
 |---|---|---|

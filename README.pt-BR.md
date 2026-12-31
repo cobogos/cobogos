@@ -46,6 +46,7 @@ A documentação técnica está em inglês.
 | Documento | O que guarda |
 |---|---|
 | [Arquitetura](./docs/architecture.md) | Como o sistema é montado |
+| [Repositórios e dependências](./docs/repositories.md) | O que é cada repositório, e como eles se conectam |
 | [Brise](./docs/brise/README.md) | A linguagem visual, capítulo por capítulo |
 | [Glossário](./CONTEXT.md) | O vocabulário do projeto |
 | [Decisões](./docs/adr/) | As decisões com troca real, e o que foi rejeitado |

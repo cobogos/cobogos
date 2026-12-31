@@ -35,6 +35,16 @@ See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The fir
 - **Confirm how the platform's recents service works** in the current LineageOS branch, to size Home providing multitasking ([brise/navigation.md](./brise/navigation.md) says what is known and how it was learned).
 - **The first full build:** an unmodified LineageOS 24 from a `manifest` repository, booted on the emulator. The workstation has 16 cores, about 30 GB of memory, and about 260 GB of free disk, which is short of what a full build needs; check before starting.
 
+### 3. Document how to build and install
+
+Asked for by the maintainer on 2026-12-31. The commands go in only after they were run and worked, so this waits for the first image to boot.
+
+- **`docs/building.md`:** what the machine needs, getting the source, building the image, and building a specific one: for the emulator, a Generic System Image, or a phone. It includes what a machine with 32 GB of memory needs to finish the build.
+- **`docs/installing/`**, in English and pt-BR: how to install an image. Images will be published as releases on GitHub; until then the guide starts from an image built at home. One page per phone, written by the people who own it, from a template that says what a page must hold and who tested it.
+- **The README of each repository** says what it is, what it depends on, and where the build guide is.
+
+[repositories.md](./repositories.md) is done: what each repository is and how they connect.
+
 ## How to check work here
 
 | To check | Do |

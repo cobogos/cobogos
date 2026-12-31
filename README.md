@@ -44,6 +44,7 @@ These are stated up front so nobody is surprised.
 | Document | What it holds |
 |---|---|
 | [Architecture](./docs/architecture.md) | How the system is put together |
+| [Repositories and dependencies](./docs/repositories.md) | What each repository is, and how they connect |
 | [Brise](./docs/brise/README.md) | The design language, chapter by chapter |
 | [Glossary](./CONTEXT.md) | The project's vocabulary |
 | [Decisions](./docs/adr/) | The decisions with real trade-offs, and what was rejected |
