@@ -18,6 +18,8 @@ Going to the Tile Grid plays the classic arrival: every Tile turns in from the l
 
 Opening an app from a Tile is the same in reverse, and the Tile that was tapped lingers: it is the last to leave.
 
+In the system image the app then turns in by the Turnstile, and so does every screen that opens or closes over another, in any app. Android can stretch the window of an app but not turn it in depth, so there the door is drawn as seen from the front: hinged on the left edge, and as wide as its angle leaves it.
+
 Only the Tiles on screen take part, so the length of the grid does not lengthen the motion.
 
 ## Motion Level
@@ -43,6 +45,7 @@ Reduced is also selected automatically when Android's accessibility setting to r
 | Where | What moves |
 |---|---|
 | Action center | Slides down from the top of the screen, and back up on closing |
+| Quick controls | On expanding, the ones beyond the first row arrive as the Tiles do, and what is below follows the rows |
 | The Pivot title | Shrinks with the scroll, following the finger, until it reaches the Pivot size, while the icons of the sections fade; all of it returns only when the content is back at its top. Reduced: it changes at once |
 | Starting the phone | The mark loads and assembles itself, the name rises below it, and the lock screen appears (see [Brand](../brand.md)) |
 | Lock screen | Follows the finger upwards; released past a third of the way it leaves, otherwise it settles back |

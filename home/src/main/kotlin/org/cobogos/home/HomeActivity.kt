@@ -75,8 +75,9 @@ class HomeActivity : ComponentActivity(), HomeActions {
     }
 
     override fun open(id: TileId, from: Rect?) {
-        // The Tiles carry the motion, so the app comes without one of its own.
-        val options = ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle()
+        // The Tiles leave by themselves. In the image Android then turns the app in, by the same Turnstile;
+        // elsewhere its motion would be another, so the app comes without one.
+        val options = if (home.inImage) null else ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle()
         val offered = model.offerOf(id)
         val opened = if (offered != null) start(Intent(offered).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), options) else home.apps.open(id, options)
         if (opened) model.opened(id.copy(tile = null)) else ui?.motion?.settle()
