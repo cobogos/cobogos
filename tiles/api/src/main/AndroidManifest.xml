@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Lets an app see whether the tile service is there. Without it, publishing does nothing. -->
+    <queries>
+        <provider android:authorities="org.cobogos.tiles" />
+    </queries>
+</manifest>
