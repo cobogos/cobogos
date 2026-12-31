@@ -19,3 +19,4 @@ rootProject.name = "cobogos"
 include(":brise:library")
 include(":tiles:api")
 include(":home")
+include(":tiles:sample")
