@@ -34,6 +34,7 @@ Nothing here blocks the specification. Each item is assigned to the [roadmap](./
 | Bootloader unlock path for the test phone | No 0.x milestone waits for it |
 | An on-demand build machine, a possible home server, and the monthly infrastructure budget | 0.6 SystemUI, when the first fork starts changing often |
 | On first-run setup, chosen without a prototype: titles in the Pivot role, because a long word breaks in the Display role; no icon over the title; the Turnstile between pages. Still open: the pages there are and their order, whether the Accent and the Corner Style are chosen there, and the last page, which asks for a tap on a round button | The session on what V1 left open |
+| Which core apps are rewritten in Brise before 1.0. On 2026-12-31 the maintainer asked for the Pivot of the prototype in every app of the system, beginning with Phone and Settings. [ADR-0004](./adr/0004-core-apps-adapted-first-rewritten-later.md) accepts Adapted core apps in 1.0, so asking for more there takes a new ADR | The maintainer, before Phone is started |
 | On the volume panel, chosen without a prototype: it stays vertical at the right, with the slider of Brise and the icon of the sound below it | The session on what V1 left open |
 | On the power menu, chosen without a prototype: each action is drawn as a Quick Control, two by two, and Emergency keeps the red of Android | The session on what V1 left open |
 | On a dialog: actions go one above the other when their names do not fit, which the prototype does not show | The session on what V1 left open |
