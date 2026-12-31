@@ -36,6 +36,14 @@ It writes these files, all kept in the repository:
 | `brise/xml/res/` | Android XML: the factory values, with the theme as night resources |
 | `brise/xml/overlays/` | One resource overlay per other choice of a preference ([ADR-0011](../../docs/adr/0011-xml-follows-preferences-through-resource-overlays.md)) |
 
+Android's own colors and shapes have names of their own. `brise/platform/roles.json` gives each a Brise Token, and a second command writes the resources of the framework from it, with one overlay per other Accent and Corner Style:
+
+```
+python3 tools/tokens/platform_colors.py
+```
+
+Android has three accents and Brise has one, so its second and third are neutrals. The tests check that what Android writes on each surface is legible with every Accent, in both themes.
+
 `BriseTokens` also takes what a closed set cannot give: the font, which the caller loads, and Tile Opacity, whose factory value is the default.
 
 The generator is in [`tools/tokens/`](../../tools/tokens/), with its tests beside it. It implements the part of the specification Brise uses and has no dependencies outside the Python standard library.

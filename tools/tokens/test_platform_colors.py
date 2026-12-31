@@ -1,0 +1,54 @@
+import json
+import pathlib
+import sys
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import brise_tokens as brise  # noqa: E402
+import platform_colors  # noqa: E402
+
+# What Android writes on what, by the names of its roles.
+PAIRS = [("on_surface", "surface"), ("on_surface", "surface_container"), ("on_surface", "surface_container_highest"),
+         ("on_surface_variant", "surface"), ("on_surface_variant", "surface_container_high"), ("on_background", "background"),
+         ("primary", "surface"), ("primary", "surface_container"), ("on_primary", "primary"), ("on_primary_container", "primary_container"),
+         ("on_secondary_container", "secondary_container"), ("on_secondary", "secondary"), ("on_tertiary_container", "tertiary_container"),
+         ("on_error", "error"), ("error", "surface"), ("on_error_container", "error_container"), ("inverse_on_surface", "inverse_surface"),
+         ("on_shade_active", "shade_active"), ("on_shade_inactive", "shade_inactive"), ("on_theme_app", "theme_app")]
+
+
+class PlatformColors(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = brise.load(brise.DEFAULT_RESOLVER)
+        cls.roles = json.loads(platform_colors.ROLES.read_text(encoding="utf-8"))
+
+    def test_the_generated_files_are_current(self):
+        files = platform_colors.outputs()
+        for name, content in files.items():
+            self.assertEqual((platform_colors.OUTPUT / name).read_text(encoding="utf-8"), content, name)
+        self.assertEqual({str(path.relative_to(platform_colors.OUTPUT)) for path in platform_colors.OUTPUT.rglob("*.xml")}, set(files))
+
+    def test_there_is_an_overlay_for_every_choice_but_the_factory_one(self):
+        overlays = [name.split("/")[1] for name in platform_colors.outputs() if name.startswith("overlays/")]
+        self.assertEqual((sum(name.startswith("accent_") for name in overlays), sum(name.startswith("corner_") for name in overlays)), (11, 2))
+
+    def test_every_token_exists(self):
+        values = brise.resolve(self.doc, {})
+        for name, token, _ in platform_colors.entries(self.roles):
+            self.assertIn(token, values, name)
+
+    def test_what_android_writes_is_legible_on_every_accent(self):
+        weak = []
+        for theme in ("dark", "light"):
+            for accent in self.doc.modifiers["accent"].contexts:
+                values = brise.resolve(self.doc, {"theme": theme, "accent": accent})
+                for text, under in PAIRS:
+                    ratio = brise.contrast(values[self.roles["themed"][text]], values[self.roles["themed"][under]])
+                    # 4.5 for text, and 3 for the Accent, which Android uses for large words and marks.
+                    if ratio < (3 if "primary" in (text, under) or "error" in text + under else 4.5):
+                        weak.append(f"{theme} {accent}: {text} on {under} is {ratio:.2f}")
+        self.assertEqual(weak, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
