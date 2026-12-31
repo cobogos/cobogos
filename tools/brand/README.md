@@ -31,7 +31,7 @@ python3 tools/brand/boot_animation.py
 python3 -m unittest discover tools/brand
 ```
 
-It renders `boot.svg` as frames, at the length the Brise Tokens give, and writes `brand/bootanimation.zip`. It needs Google Chrome or Chromium, and Pillow. The sequence plays once and the finished mark stays until the system is ready.
+It writes `brand/bootanimation.zip`, with the lengths the Brise Tokens give. The loading mark turns for as long as the system takes to start. When the system is ready, the mark turns away, `boot.svg` plays once, and the finished mark rests before the lock screen. The prototype starts the same way. It needs Google Chrome or Chromium, and Pillow.
 
 ## Raster files
 

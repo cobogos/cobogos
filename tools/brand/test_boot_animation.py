@@ -6,7 +6,7 @@ import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import boot_animation as boot  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageChops  # noqa: E402
 
 
 class BootAnimation(unittest.TestCase):
@@ -14,25 +14,50 @@ class BootAnimation(unittest.TestCase):
     def setUpClass(cls):
         cls.archive = zipfile.ZipFile(boot.OUTPUT)
 
-    def frame(self, name):
-        return Image.open(io.BytesIO(self.archive.read(name))).convert("RGB")
+    def frames(self, part):
+        """The frames of a part, each put back where Android draws it."""
+        names = sorted(name for name in self.archive.namelist() if name.startswith(f"part{part}/") and name.endswith(".png"))
+        trims = self.archive.read(f"part{part}/trim.txt").decode().split()
+        self.assertEqual(len(names), len(trims))
+        whole = []
+        for name, trim in zip(names, trims):
+            frame = Image.new("RGB", (boot.WIDTH, boot.HEIGHT))
+            image = Image.open(io.BytesIO(self.archive.read(name))).convert("RGB")
+            size, x, y = trim.split("+")
+            self.assertEqual(size, f"{image.width}x{image.height}")
+            frame.paste(image, (int(x), int(y)))
+            whole.append(frame)
+        return whole
 
-    def test_android_can_read_it(self):
+    def assertAlike(self, first, second):
+        """Alike to the eye: antialiasing may differ by a little."""
+        worst = max(high for _, high in ImageChops.difference(first, second).getextrema())
+        self.assertLess(worst, 60)
+
+    def test_the_loading_mark_turns_until_the_system_is_ready_and_the_sequence_follows(self):
         self.assertTrue(all(entry.compress_type == zipfile.ZIP_STORED for entry in self.archive.infolist()))
-        names = self.archive.namelist()
-        self.assertEqual(names, ["desc.txt", *sorted(names[1:])])
-        self.assertEqual(self.archive.read("desc.txt").split(b"\n")[0].decode(), f"{boot.WIDTH} {boot.HEIGHT} {boot.FPS}")
+        rest = round(boot.durations()["bootRest"] * boot.FPS / 1000)
+        self.assertEqual(self.archive.read("desc.txt").decode().split("\n"),
+                         [f"{boot.WIDTH} {boot.HEIGHT} {boot.FPS}", "c 0 0 part0", "c 1 0 part1", "c 1 0 part2", f"c {rest} 0 part3", ""])
 
-    def test_it_lasts_what_the_tokens_say(self):
-        self.assertEqual(len(self.archive.namelist()) - 1, round(boot.length() * boot.FPS / 1000) + 1)
+    def test_each_stage_lasts_what_the_tokens_say(self):
+        tokens = boot.durations()
+        self.assertEqual(len(self.frames(0)), round(tokens["loading"] * boot.FPS / 1000))
+        self.assertEqual(len(self.frames(2)), round(tokens["bootName"] * boot.FPS / 1000))
 
-    def test_it_starts_empty_and_nothing_is_cut_at_the_edge(self):
-        names = self.archive.namelist()[1:]
-        self.assertIsNone(self.frame(names[0]).getbbox())
-        for name in names[1:]:
-            box = self.frame(name).getbbox()
-            if box:
-                self.assertTrue(box[0] > 0 and box[1] > 0 and box[2] < boot.WIDTH and box[3] < boot.HEIGHT, f"{name}: {box}")
+    def test_one_stage_ends_where_the_next_begins(self):
+        loading, away, complete = self.frames(0), self.frames(1), self.frames(2)
+        self.assertAlike(loading[-1], loading[0])   # The loop closes.
+        self.assertAlike(loading[0], away[0])       # The whole mark, about to turn away.
+        self.assertIsNone(away[-1].getbbox())       # Nothing left, and the sequence starts from nothing.
+        self.assertAlike(complete[-1], self.frames(3)[0])
+
+    def test_nothing_is_cut_at_the_edge(self):
+        for part in range(4):
+            for number, frame in enumerate(self.frames(part)):
+                box = frame.getbbox()
+                if box:
+                    self.assertTrue(box[0] > 0 and box[1] > 0 and box[2] < boot.WIDTH and box[3] < boot.HEIGHT, f"part{part} {number}: {box}")
 
 
 if __name__ == "__main__":
