@@ -10,7 +10,7 @@ By taking part you agree to the [Code of Conduct](./CODE_OF_CONDUCT.md). To repo
 |---|---|
 | Find which file to change, and what to run after | [How to change something](./docs/changing.md) |
 | Understand how the system is put together | [Architecture](./docs/architecture.md) |
-| Change how something looks, moves, or sounds | The matching chapter of [Brise](./docs/brise/README.md) |
+| Change how something looks, moves, or sounds, or draw a screen | The [directives of the interface](./docs/brise/directives.md) and the matching chapter of [Brise](./docs/brise/README.md) |
 | Propose a feature | [Deferred and out of scope](./docs/deferred.md): it may already be planned, or decided against |
 | Propose a different approach | The [decision records](./docs/adr/): it may already have been considered |
 | Name anything | The [glossary](./CONTEXT.md) |

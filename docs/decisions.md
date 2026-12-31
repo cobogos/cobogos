@@ -23,7 +23,8 @@ Nothing here blocks the specification. Each item is assigned to the [roadmap](./
 | Item | Settled at |
 |---|---|
 | A version of the mark drawn for the pixel grid at 16 px | Brand identity, when a designer refines the mark |
-| On the lock screen: the PIN and biometric step, the app that supplies the temperature, and how the media controls are drawn | 0.6 SystemUI |
+| On the lock screen: the app that supplies the temperature, and how the media controls are drawn | 0.6 SystemUI |
+| The drawings of messages, contacts, calculator, files, gallery, and browser, one by one, and of the other apps the image carries (calendar, music, recorder) | Before 1.0 ([ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md)) |
 | Where each setting of Android goes in the categories of Settings, whose sections are [proposed](./brise/navigation.md#settings) | 0.7 Settings |
 | What the Shelf shows before a search, beyond recent apps | 0.3 Home |
 | With gestures on, how the Pivot, Home, and multitasking behave when a sideways swipe starts at the screen edge | 0.3 Home |

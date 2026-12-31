@@ -11,9 +11,13 @@ Brise can be tried in the [prototype](../../prototype/README.md), where every ch
 With rounded corners as the factory default, Brise's identity rests on four things, and none of them is optional:
 
 - large, light typography as the primary element;
-- flat color, with no shadows and no gradients;
+- flat color, with no shadows and no gradients, except the darkening of a picture behind text;
 - the Tile Grid and its closed set of Tile Sizes;
 - motion.
+
+## The rules of a screen
+
+What every screen of the system follows, from the Pivot to the icons, is in the [directives of the interface](./directives.md). Read them before drawing one.
 
 ## Little text
 
@@ -27,13 +31,14 @@ Mock-ups and the Brise prototype are written in English. Layouts must also hold 
 
 | Chapter | Status |
 |---|---|
+| [Directives of the interface](./directives.md) | Decided |
 | [Shape](./shape.md) | Decided |
 | [Typography](./typography.md) | Decided |
 | [Color](./color.md) | Decided |
 | [Tile Grid](./tile-grid.md) | Decided |
 | [Navigation](./navigation.md) | Decided |
 | [Status bar, action center, and notifications](./status-and-actions.md) | Decided and built in the prototype; notification actions open |
-| [Lock screen](./lock-screen.md) | Decided and built in the prototype; unlocking with a PIN and what it shows open |
+| [Lock screen](./lock-screen.md) | Decided and built in the prototype; unlocking with a PIN, a pattern, a password, a fingerprint, or a face included; what is open is listed there |
 | [First-run setup](./first-run.md) | Designed and built in the prototype; pages still missing are listed there |
 | [Clock](./clock.md) | Designed and built in the prototype; what is open is listed there |
 | [Camera](./camera.md) | Designed and built in the prototype; what is open is listed there |

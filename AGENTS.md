@@ -10,6 +10,8 @@ An open Android distribution, based on LineageOS, whose every System Surface is 
 
 Full Immersion is the directive every change is judged by: the user never sees a different system underneath. A System Surface outside Brise is a Leak, and a Leak is a bug.
 
+Every screen follows the [directives of the interface](./docs/brise/directives.md): the Pivot, where actions go, how much a screen says, the block, and the icons.
+
 A change to a System Surface is done when that surface is Native or Adapted in all three Corner Styles and both themes, and its entry in the Surface Inventory says so.
 
 ## Vocabulary
@@ -77,7 +79,7 @@ When a change touches a System Surface, replace that surface's base-set icons wi
 |---|---|
 | Changing anything for the first time | [docs/changing.md](./docs/changing.md): which file holds it, and what to run after |
 | Writing documentation, or adding a directory, package, or script | [docs/documentation.md](./docs/documentation.md) |
-| Changing how any System Surface looks, moves, or sounds | The matching chapter under [docs/brise/](./docs/brise/), and how it is built in [prototype/](./prototype/README.md) |
+| Changing how any System Surface looks, moves, or sounds, or drawing an app | The [directives of the interface](./docs/brise/directives.md), the matching chapter under [docs/brise/](./docs/brise/), and how it is built in [prototype/](./prototype/README.md) |
 | Proposing an approach to architecture, the base, tiles, core apps, Google services, or upstream tracking | [docs/adr/](./docs/adr/): the approach may already be decided, with its rejected alternatives |
 | Writing or changing tests, or adding a System Surface | [docs/testing.md](./docs/testing.md) |
 | Proposing a feature | [docs/deferred.md](./docs/deferred.md): it may be deferred with a trigger, or out of scope |
