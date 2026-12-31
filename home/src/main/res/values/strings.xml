@@ -25,6 +25,7 @@
     <string name="nothing_found">Nothing found</string>
     <string name="pin">Pin to Tile Grid</string>
     <string name="unpin_from_grid">Unpin from Tile Grid</string>
+    <string name="uninstall">Uninstall</string>
     <string name="app_info">App info</string>
     <string name="split_screen">Split screen</string>
     <string name="close_all">Close all</string>

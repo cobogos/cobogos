@@ -1,5 +1,6 @@
 package org.cobogos.home.apps
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherActivityInfo
@@ -39,6 +40,12 @@ interface AppRepository {
     fun isInstalled(id: TileId): Boolean
     fun open(id: TileId, options: Bundle?): Boolean
 
+    /** Opens the page Android has about the app. */
+    fun showInfo(id: TileId): Boolean
+
+    /** What asks Android to remove the app: it confirms with the user, and does it. */
+    fun removal(id: TileId): Intent?
+
     /** Apps that asked for no Tile content to be derived from them. */
     fun refusesDerived(packageName: String): Boolean
     fun factoryGrid(): TileGridState
@@ -64,7 +71,7 @@ class PlatformApps(private val context: Context) : AppRepository {
     private fun idOf(info: LauncherActivityInfo) = TileId(info.componentName.packageName, info.componentName.className, users.getSerialNumberForUser(info.user))
 
     override fun load(): List<App> = launcher.profiles.flatMap { user ->
-        launcher.getActivityList(null, user).map { info -> App(idOf(info), info.label.toString().trim().ifEmpty { info.componentName.packageName }, symbolOf(info)) }
+        launcher.getActivityList(null, user).map { info -> App(idOf(info), info.label.toString().trim().ifEmpty { info.componentName.packageName }, symbolOf(info), info.applicationInfo.isRemovable) }
     }
 
     /** The order of docs/brise/icons.md: the symbol of the app, that of the community set, and only then the icon in its colors. */
@@ -85,15 +92,24 @@ class PlatformApps(private val context: Context) : AppRepository {
         }
     }
 
-    override fun open(id: TileId, options: Bundle?): Boolean {
+    override fun open(id: TileId, options: Bundle?) = attempt(id) { app, user -> launcher.startMainActivity(app, user, null, options) }
+
+    override fun showInfo(id: TileId) = attempt(id) { app, user -> launcher.startAppDetailsActivity(app, user, null, null) }
+
+    private fun attempt(id: TileId, start: (ComponentName, UserHandle) -> Unit): Boolean {
         val user = users.getUserForSerialNumber(id.user) ?: return false
         return try {
-            launcher.startMainActivity(android.content.ComponentName(id.packageName, id.activity), user, null, options)
+            start(ComponentName(id.packageName, id.activity), user)
             true
         } catch (error: RuntimeException) {
             Log.w("PlatformApps", "cannot open ${id.packageName}", error)
             false
         }
+    }
+
+    override fun removal(id: TileId): Intent? {
+        val user = users.getUserForSerialNumber(id.user) ?: return null
+        return Intent(Intent.ACTION_DELETE, Uri.fromParts("package", id.packageName, null)).putExtra(Intent.EXTRA_USER, user)
     }
 
     override fun refusesDerived(packageName: String): Boolean = try {

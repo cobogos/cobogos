@@ -51,6 +51,8 @@ class HomeModelTest {
         override fun load() = all
         override fun isInstalled(id: TileId) = id.packageName in paused || all.any { it.id.packageName == id.packageName }
         override fun open(id: TileId, options: Bundle?) = true
+        override fun showInfo(id: TileId) = true
+        override fun removal(id: TileId) = null
         override fun refusesDerived(packageName: String) = packageName in refusing
         override fun factoryGrid() = TileGridState(listOf(PinnedTile(Samples.id("Music"), TileSize.Wide), PinnedTile(Samples.id("Mail"), TileSize.Medium)))
     }

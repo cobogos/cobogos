@@ -25,7 +25,7 @@ import org.cobogos.tiles.TileSize
 /** The same Tiles the prototype shows, so that the two can be laid side by side. */
 object Samples {
     fun id(name: String) = TileId("sample.${name.lowercase()}", "Main")
-    fun app(name: String) = App(id(name), name)
+    fun app(name: String) = App(id(name), name, removable = name in setOf("Notes", "Maps"))
 
     val artwork: Bitmap by lazy {
         val tokens = BrisePreferences().resolve()
@@ -66,6 +66,8 @@ class RecordingActions : HomeActions {
     override fun openWallpaper() { log += "wallpaper" }
     override fun pin(id: TileId) { log += "pin ${id.packageName}" }
     override fun unpin(id: TileId) { log += "unpin ${id.packageName}" }
+    override fun showInfo(id: TileId) { log += "info ${id.packageName}" }
+    override fun uninstall(id: TileId) { log += "uninstall ${id.packageName}" }
     override fun move(id: TileId, onto: TileId) { log += "move ${id.packageName} onto ${onto.packageName}" }
     override fun resize(id: TileId) { log += "resize ${id.packageName}" }
     override fun change(id: TileId, change: (PinnedTile) -> PinnedTile) { log += "change ${id.packageName}: ${change(PinnedTile(id))}" }

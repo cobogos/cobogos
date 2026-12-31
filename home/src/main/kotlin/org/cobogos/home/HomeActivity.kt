@@ -99,6 +99,8 @@ class HomeActivity : ComponentActivity(), HomeActions {
 
     override fun pin(id: TileId) = model.pin(id)
     override fun unpin(id: TileId) = model.unpin(id)
+    override fun showInfo(id: TileId) { home.apps.showInfo(id) }
+    override fun uninstall(id: TileId) { home.apps.removal(id)?.let { start(it) } }
     override fun move(id: TileId, onto: TileId) = model.move(id, onto)
     override fun resize(id: TileId) = model.resize(id)
     override fun change(id: TileId, change: (PinnedTile) -> PinnedTile) = model.change(id, change)

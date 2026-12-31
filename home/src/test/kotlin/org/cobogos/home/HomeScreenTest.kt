@@ -24,6 +24,7 @@ import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.BriseTheme
 import org.cobogos.brise.MotionLevel
 import org.cobogos.home.apps.SearchResults
+import org.cobogos.home.apps.byLetter
 import org.cobogos.home.grid.TileGridState
 import org.cobogos.home.grid.TileId
 import org.cobogos.home.ui.HomeActions
@@ -35,6 +36,7 @@ import org.cobogos.home.ui.rememberHomeUi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -169,6 +171,35 @@ class HomeScreenTest {
         compose.onNodeWithText("Camera").performTouchInput { longClick() }
         compose.onNodeWithText("Unpin from Tile Grid").performClick()
         assertEquals(listOf("pin sample.clock", "unpin sample.camera"), recorded.log)
+    }
+
+    @Test
+    fun `an app held in the list shows its information, and can be uninstalled unless it came with the phone`() {
+        show()
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.onNodeWithText("Clock").performTouchInput { longClick() }
+        compose.onAllNodesWithText("Uninstall").assertCountEquals(0)
+        compose.onNodeWithText("App info").performClick()
+        compose.onNodeWithText("Maps").performTouchInput { longClick() }
+        compose.onNodeWithText("Uninstall").performClick()
+        assertEquals(listOf("info sample.clock", "uninstall sample.maps"), recorded.log)
+        assertNull(ui.heldApp)
+    }
+
+    @Test
+    fun `the bar never covers the app that is held`() {
+        val names = (10..60).map { "App $it" }
+        state = state.copy(letters = byLetter(names.map(Samples::app)))
+        show()
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        val bottom = compose.onRoot().fetchSemanticsNode().size.height
+        val lowest = names.last { name -> compose.onAllNodesWithText(name).fetchSemanticsNodes().any { it.positionInRoot.y + it.size.height / 2 < bottom } }
+        compose.onNodeWithText(lowest).performTouchInput { longClick() }
+        compose.waitForIdle()
+        val row = compose.onNodeWithText(lowest).fetchSemanticsNode()
+        val bar = compose.onNodeWithText("App info").fetchSemanticsNode().positionInRoot.y
+        assertTrue("$lowest ends at ${row.positionInRoot.y + row.size.height}, under the bar at $bar", row.positionInRoot.y + row.size.height <= bar)
     }
 
     @Test

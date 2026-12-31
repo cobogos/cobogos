@@ -1,11 +1,13 @@
 package org.cobogos.home
 
+import android.content.pm.ApplicationInfo
 import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.MotionLevel
 import org.cobogos.brise.Theme
 import org.cobogos.brise.resolve
 import org.cobogos.home.apps.App
 import org.cobogos.home.apps.byLetter
+import org.cobogos.home.apps.isRemovable
 import org.cobogos.home.apps.search
 import org.cobogos.home.grid.Cell
 import org.cobogos.home.ui.countText
@@ -30,6 +32,14 @@ class AppsTest {
         assertEquals(listOf('#', 'a', 'e', 'z'), letters.map { it.letter })
         assertEquals(listOf("eBook", "Éden"), letters[2].apps.map { it.name })
         assertEquals(mapOf('#' to 1, 'a' to 4, 'e' to 6, 'z' to 9), headingPositions(letters))
+    }
+
+    @Test
+    fun `an app that came with the phone cannot be removed, even once updated`() {
+        fun removable(flags: Int) = ApplicationInfo().also { it.flags = flags }.isRemovable
+        assertTrue(removable(ApplicationInfo.FLAG_HAS_CODE))
+        assertEquals(false, removable(ApplicationInfo.FLAG_SYSTEM))
+        assertEquals(false, removable(ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))
     }
 
     @Test

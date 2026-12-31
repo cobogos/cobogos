@@ -1,5 +1,6 @@
 package org.cobogos.home.apps
 
+import android.content.pm.ApplicationInfo
 import android.graphics.drawable.Drawable
 import java.text.Collator
 import java.text.Normalizer
@@ -14,7 +15,10 @@ sealed interface AppSymbol {
     data class Color(val drawable: Drawable) : AppSymbol
 }
 
-data class App(val id: TileId, val name: String, val symbol: AppSymbol? = null)
+data class App(val id: TileId, val name: String, val symbol: AppSymbol? = null, val removable: Boolean = false)
+
+/** An app that came with the phone cannot be removed, not even after an update from a store. */
+val ApplicationInfo.isRemovable: Boolean get() = flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0
 
 /** A letter of the App List with its apps. */
 data class Letter(val letter: Char, val apps: List<App>)

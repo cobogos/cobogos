@@ -1,5 +1,11 @@
 package org.cobogos.home.ui
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -77,6 +83,18 @@ fun AppList(letters: List<Letter>, held: TileId?, onOpen: (App) -> Unit, onHold:
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
     val positions = remember(letters) { headingPositions(letters) }
+    val height by remember(list) { derivedStateOf { list.layoutInfo.viewportSize.height } }
+    val before = remember { mutableIntStateOf(0) }
+    // Holding an app brings the Command Bar, and the list gets shorter: the app must not end up under it.
+    LaunchedEffect(held, height) {
+        val lost = before.intValue - height
+        before.intValue = height
+        if (held == null) return@LaunchedEffect
+        val row = list.layoutInfo.visibleItemsInfo.find { it.key == held.toString() }
+        val hidden = if (row != null) row.offset + row.size - list.layoutInfo.viewportEndOffset else lost
+        if (hidden <= 0) return@LaunchedEffect
+        if (tokens.motion == MotionLevel.Reduced) list.scrollBy(hidden.toFloat()) else list.animateScrollBy(hidden.toFloat())
+    }
     Row(modifier.fillMaxSize().background(tokens.colorBackground.copy(alpha = tokens.surfaceScrim))) {
         LazyColumn(
             Modifier.weight(1f).fillMaxHeight(),

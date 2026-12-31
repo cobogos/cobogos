@@ -87,6 +87,8 @@ interface HomeActions {
     fun openWallpaper()
     fun pin(id: TileId)
     fun unpin(id: TileId)
+    fun showInfo(id: TileId)
+    fun uninstall(id: TileId)
     fun move(id: TileId, onto: TileId)
     fun resize(id: TileId)
     fun change(id: TileId, change: (PinnedTile) -> PinnedTile)
@@ -274,9 +276,18 @@ private fun HeldCommands(state: HomeState, actions: HomeActions, ui: HomeUi) {
         ))
     } else if (heldApp != null) {
         val pinned = state.tiles.any { it.pinned.id == heldApp }
-        CommandBar(listOf(
+        val removable = state.letters.any { letter -> letter.apps.any { it.id == heldApp && it.removable } }
+        CommandBar(listOfNotNull(
             Command(if (pinned) BriseIcons.Unpin else BriseIcons.Pin, stringResource(if (pinned) R.string.unpin_from_grid else R.string.pin)) {
                 if (pinned) actions.unpin(heldApp) else actions.pin(heldApp)
+                ui.letGo()
+            },
+            Command(BriseIcons.About, stringResource(R.string.app_info)) {
+                actions.showInfo(heldApp)
+                ui.letGo()
+            },
+            if (!removable) null else Command(BriseIcons.Trash, stringResource(R.string.uninstall)) {
+                actions.uninstall(heldApp)
                 ui.letGo()
             },
         ))

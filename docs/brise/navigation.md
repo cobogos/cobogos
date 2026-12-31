@@ -78,6 +78,7 @@ The App List is typographic: the type organizes it, with no boxes.
 - The alphabet runs down the right edge. Tapping a letter, or sliding along the edge, jumps to it. Letters with no apps are dimmed.
 - Tapping an app opens it.
 - Holding an app selects it, the same gesture as holding a Tile, and the Command Bar offers to pin it to the Tile Grid, or to unpin it if it is already there. A newly pinned app arrives as a Small tile in the Icon template.
+- The Command Bar also opens the page Android has about the app, and offers to uninstall it, when it can be: an app that came with the phone does not have the option. Android asks for confirmation. The app's Tiles leave the Tile Grid with it.
 
 ### Shelf
 

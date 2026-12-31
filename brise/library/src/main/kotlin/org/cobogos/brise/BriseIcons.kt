@@ -64,11 +64,12 @@ object BriseIcons {
     val Theme = BriseIcon("theme", "M2,12A10,10 0 1 0 22,12A10,10 0 1 0 2,12ZM12 18a6 6 0 0 0 0-12z")
     val Timer = BriseIcon("timer", "M10,2L14,2M12,14L15,11M4,14A8,8 0 1 0 20,14A8,8 0 1 0 4,14Z")
     val Torch = BriseIcon("torch", "M12 13v1M17 2a1 1 0 0 1 1 1v4a3 3 0 0 1-.6 1.8l-.6.8A4 4 0 0 0 16 12v8a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-8a4 4 0 0 0-.8-2.4l-.6-.8A3 3 0 0 1 6 7V3a1 1 0 0 1 1-1zM6 6h12")
+    val Trash = BriseIcon("trash", "M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2")
     val Unpin = BriseIcon("unpin", "M12 17v5M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89M2 2l20 20M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11")
     val Weather = BriseIcon("weather", "M8,12A4,4 0 1 0 16,12A4,4 0 1 0 8,12ZM12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41")
     val Wifi = BriseIcon("wifi", "M12 20h.01M2 8.82a15 15 0 0 1 20 0M5 12.859a10 10 0 0 1 14 0M8.5 16.429a5 5 0 0 1 7 0")
     val Workout = BriseIcon("workout", "M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829zM2.5 21.5l1.4-1.4M20.1 3.9l1.4-1.4M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829zM9.6 14.4l4.8-4.8")
 
     /** Every icon, by the name it has in brise/icons/icons.json. */
-    val all: List<BriseIcon> = listOf(About, Apps, Battery, Bell, Bluetooth, Bolt, Browser, Calculator, Calendar, Camera, Check, Clock, Close, Contact, Data, Display, Dnd, Down, Eyeoff, Files, Gear, Grid, Home, Hotspot, Icon, Location, Maps, Message, Music, Network, Next, Note, Pause, Personal, Phone, Photo, Pin, Plane, Play, Prev, Resize, Right, Rotation, Saver, Search, Send, Signal, Sound, Split, System, Theme, Timer, Torch, Unpin, Weather, Wifi, Workout)
+    val all: List<BriseIcon> = listOf(About, Apps, Battery, Bell, Bluetooth, Bolt, Browser, Calculator, Calendar, Camera, Check, Clock, Close, Contact, Data, Display, Dnd, Down, Eyeoff, Files, Gear, Grid, Home, Hotspot, Icon, Location, Maps, Message, Music, Network, Next, Note, Pause, Personal, Phone, Photo, Pin, Plane, Play, Prev, Resize, Right, Rotation, Saver, Search, Send, Signal, Sound, Split, System, Theme, Timer, Torch, Trash, Unpin, Weather, Wifi, Workout)
 }

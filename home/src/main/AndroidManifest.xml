@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- To ask Android to remove an app. The user confirms each one. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <!-- Only the system image gives these. Each is explained in permissions.json. -->
     <uses-permission android:name="android.permission.REAL_GET_TASKS" />

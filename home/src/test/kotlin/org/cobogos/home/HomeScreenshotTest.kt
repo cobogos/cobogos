@@ -65,6 +65,8 @@ class HomeScreenshotTest(private val theme: Theme, private val corner: CornerSty
 
     @Test fun appList() = capture("apps", APP_LIST)
 
+    @Test fun appHeld() = capture("apps_held", APP_LIST) { heldApp = Samples.id("Maps") }
+
     @Test fun shelf() = capture("shelf", SHELF)
 
     @Test fun search() = capture("search", SHELF, results = SearchResults(Samples.apps.filter { it.name.startsWith("Ca") }, listOf(Person("Carla", "")), listOf(SettingEntry("Mobile data", ""))))
