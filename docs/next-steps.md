@@ -46,7 +46,11 @@ See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The fir
 1. Build Clock, Phone, Settings, and Camera from the Brise library, to match their drawings.
 2. Draw the others in the prototype, one by one: messages, contacts, calculator, files, gallery, browser, calendar, music, and recorder. Then adapt each to its drawing.
 
-### 4. Images other than the emulator's
+### 4. A notification arriving
+
+Draw in the prototype how a notification appears over the screen and how it is dismissed, which is [still open](./decisions.md#open), and show it to the maintainer. Then build it in the fork of SystemUI.
+
+### 5. Images other than the emulator's
 
 [building.md](./building.md) and [installing/](./installing/README.md) say what was tried and what was not. A phone, a Generic System Image, and a build from an empty machine come next.
 

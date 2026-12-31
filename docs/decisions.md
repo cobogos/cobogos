@@ -34,6 +34,7 @@ Nothing here blocks the specification. Each item is assigned to the [roadmap](./
 | Sourcing and selecting the core sounds | No 0.x milestone waits for it. The maintainer chooses them. |
 | Bootloader unlock path for the test phone | No 0.x milestone waits for it |
 | An on-demand build machine, a possible home server, and the monthly infrastructure budget | 0.6 SystemUI, when the first fork starts changing often |
+| How a notification arrives while the phone is in use: how it appears over the screen, how long it stays, how it is opened, answered, and dismissed, and what changes over a full-screen app, during a call, and with Do not disturb. Android draws its own until then. | 0.6 SystemUI, after it is drawn in the prototype |
 | On first-run setup, chosen without a prototype: titles in the Pivot role, because a long word breaks in the Display role; no icon over the title; the Turnstile between pages. Still open: the pages there are and their order, whether the Accent and the Corner Style are chosen there, and the last page, which asks for a tap on a round button | The session on what V1 left open |
 | On the volume panel, chosen without a prototype: it stays vertical at the right, with the slider of Brise and the icon of the sound below it | The session on what V1 left open |
 | On the power menu, chosen without a prototype: each action is drawn as a Quick Control, two by two, and Emergency keeps the red of Android | The session on what V1 left open |
