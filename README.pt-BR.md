@@ -51,6 +51,8 @@ A documentação técnica está em inglês.
 | [Arquitetura](./docs/architecture.md) | Como o sistema é montado |
 | [Repositórios e dependências](./docs/repositories.md) | O que é cada repositório, e como eles se conectam |
 | [Como mudar algo](./docs/changing.md) | Qual arquivo guarda o quê, e o que rodar depois |
+| [Compilando a imagem](./docs/building.md) | Do código a um CobogOS que liga, e o que a máquina precisa ter |
+| [Instalando](./docs/installing/README.pt-BR.md) | O que já dá para instalar hoje, e uma página para cada celular |
 | [Como a documentação é escrita](./docs/documentation.md) | Onde mora cada informação |
 | [Brise](./docs/brise/README.md) | A linguagem visual, capítulo por capítulo |
 | [Glossário](./CONTEXT.md) | O vocabulário do projeto |

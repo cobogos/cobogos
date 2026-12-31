@@ -16,6 +16,8 @@ Each fact is written in one place, and every other page links to it. Two copies 
 | A value: a color, a size, a duration | The file in `brise/tokens/`. Pages give the token's name, not its number. |
 | How the system is put together | [architecture.md](./architecture.md) |
 | What each repository is, and what it depends on | [repositories.md](./repositories.md) |
+| How to build an image, and what the machine needs | [building.md](./building.md) |
+| How to install on a phone, and who tested it | [installing/](./installing/README.md), one page per phone |
 | Which file to change for what | [changing.md](./changing.md) |
 | How a directory works inside | The `README.md` in it |
 | What a class, function, or script does | A comment on it, in the code |

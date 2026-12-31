@@ -13,7 +13,7 @@ Four repositories exist, in the `cobogos` organization on GitHub:
 | `vendor_cobogos` | What goes into the image | Private until the Android code is on `main`: its pages link there |
 | `manifest` | Which repositories make up the system | Private, for the same reason |
 
-The three steps that come before the first version number are done at working level (see [roadmap.md](./roadmap.md)): the brand identity, the Brise prototype, which the maintainer closed on 2026-12-30, and the website. Home, the tile API, and the build configuration of the image are written. The first image for the emulator is being built, and nothing has been seen running in one yet.
+The three steps that come before the first version number are done at working level (see [roadmap.md](./roadmap.md)): the brand identity, the Brise prototype, which the maintainer closed on 2026-12-30, and the website. Home, the tile API, and the build configuration of the image are written. The first image for the emulator started on 2026-12-31, and the Action Center and Settings have the look of Brise in it since the same day.
 
 ## What only the maintainer can do
 
@@ -34,17 +34,12 @@ The website is online at `cobogos.org`. `cobogos.dev`, `www.cobogos.dev`, and `w
 
 See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The first tasks:
 
-- **The first image,** `lineage_sdk_cobogos_x86_64` from `vendor_cobogos`, booted on the emulator. Then look at the boot animation, Home, multitasking, and the colors, corners, and typeface of the rest of the phone, and correct [the Surface Inventory](../surfaces/README.md).
+- **Walk the system.** Open each System Surface in the image, in the three Corner Styles and both themes, and correct [the Surface Inventory](../surfaces/README.md). The first-run wizard still shows the brand of LineageOS.
+- **The fork of `frameworks/base`.** The Action Center is a series of patches on it, which so far exists on one machine only. It needs a repository in the organization, and its lines in the manifest.
 
-### 3. Document how to build and install
+### 3. Images other than the emulator's
 
-Asked for by the maintainer on 2026-12-31. The commands go in only after they were run and worked, so this waits for the first image to boot.
-
-- **`docs/building.md`:** what the machine needs, getting the source, building the image, and building a specific one: for the emulator, a Generic System Image, or a phone. It includes what a machine with 32 GB of memory needs to finish the build.
-- **`docs/installing/`**, in English and pt-BR: how to install an image. Images will be published as releases on GitHub; until then the guide starts from an image built at home. One page per phone, written by the people who own it, from a template that says what a page must hold and who tested it.
-- **The README of each repository** links to both.
-
-The rest is done, and [documentation.md](./documentation.md) says how it is kept: [repositories.md](./repositories.md), [changing.md](./changing.md), and a page in every directory.
+[building.md](./building.md) and [installing/](./installing/README.md) say what was tried and what was not. A phone, a Generic System Image, and a build from an empty machine come next.
 
 ## How to check work here
 

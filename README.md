@@ -49,6 +49,8 @@ These are stated up front so nobody is surprised.
 | [Architecture](./docs/architecture.md) | How the system is put together |
 | [Repositories and dependencies](./docs/repositories.md) | What each repository is, and how they connect |
 | [How to change something](./docs/changing.md) | Which file holds what, and what to run after |
+| [Building the image](./docs/building.md) | From the source to a CobogOS that starts, and what the machine needs |
+| [Installing](./docs/installing/README.md) | What can be installed today, and a page for each phone |
 | [How documentation is written](./docs/documentation.md) | Where each fact lives |
 | [Brise](./docs/brise/README.md) | The design language, chapter by chapter |
 | [Glossary](./CONTEXT.md) | The project's vocabulary |
