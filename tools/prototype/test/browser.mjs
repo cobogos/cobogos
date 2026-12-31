@@ -74,12 +74,16 @@ export async function launch() {
     return [box.left + box.width / 2, box.top + box.height / 2];
   })()`);
 
+  let visits = 0;
   return {
     problems, requests, evaluate, until, center,
-    async open(preferences = {}) {
+    /** Opens the prototype on the Tile Grid, or with another `hash` as a visitor would. */
+    async open(preferences = {}, hash = "#home") {
       problems.length = requests.length = 0;
-      await send("Page.navigate", { url: PAGE });
-      await until(`location.href.endsWith("prototype/index.html") && document.readyState === "complete" && !!window.brise`);
+      // Without a new query, going from one hash to another would not load the page again.
+      const url = `${PAGE}?${++visits}${hash}`;
+      await send("Page.navigate", { url });
+      await until(`location.href === ${JSON.stringify(url)} && document.readyState === "complete" && !!window.brise`);
       for (const [name, value] of Object.entries({ motion: "reduced", ...preferences })) {
         await evaluate(`document.querySelector('.panel input[name="${name}"][value="${value}"]').click()`);
       }

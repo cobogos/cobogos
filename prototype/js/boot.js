@@ -11,7 +11,7 @@
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   async function start() {
-    if (!boot.hidden) return;
+    if (button.disabled) return;
     button.disabled = true;
     boot.hidden = false;
     const animated = motionAllowed();
@@ -50,6 +50,12 @@
   }
 
   button.addEventListener("click", start);
-  // Opened as index.html#boot, the prototype starts from the boot.
-  if (location.hash === "#boot") start();
+  // The page arrives with the boot screen on it, so nothing shows before it. Opened as
+  // index.html#home, it goes straight to the Tile Grid: the tests and the captures do.
+  if (location.hash === "#home") {
+    boot.hidden = true;
+    delete boot.dataset.stage;
+  } else {
+    start();
+  }
 })();

@@ -6,7 +6,7 @@
 # The JavaScript runs inside the page 400 ms after it loads, in an async function,
 # with `sleep(ms)` available. Anything it assigns to `window.__log` is printed,
 # together with any script error, at the bottom of the screenshot and on stdout.
-# Output goes to $OUT, or /tmp/cobogos-prototype-check.
+# The page opens on the Tile Grid, without the boot. Output goes to $OUT, or /tmp/cobogos-prototype-check.
 #
 # Example: open the action center and count the notifications.
 #   tools/prototype/drive.sh ac 'document.documentElement.dataset.motion="reduced";
@@ -40,7 +40,7 @@ open(f"{out}/prototype/{name}.html", "w").write(page)
 P
 CHROME="${CHROME:-google-chrome}"
 "$CHROME" --headless=new --disable-gpu --no-sandbox --hide-scrollbars --window-size=900,860 --virtual-time-budget=7000 \
-  --screenshot="$OUT/$NAME.png" "file://$OUT/prototype/$NAME.html" >/dev/null 2>&1
+  --screenshot="$OUT/$NAME.png" "file://$OUT/prototype/$NAME.html#home" >/dev/null 2>&1
 "$CHROME" --headless=new --disable-gpu --no-sandbox --window-size=900,860 --virtual-time-budget=7000 \
-  --dump-dom "file://$OUT/prototype/$NAME.html" 2>/dev/null | tr '\n' ' ' | grep -o '<pre id="out"[^>]*>[^<]*' | sed 's/<pre[^>]*>//'
+  --dump-dom "file://$OUT/prototype/$NAME.html#home" 2>/dev/null | tr '\n' ' ' | grep -o '<pre id="out"[^>]*>[^<]*' | sed 's/<pre[^>]*>//'
 echo "screenshot: $OUT/$NAME.png"

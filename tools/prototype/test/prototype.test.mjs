@@ -108,6 +108,17 @@ test("a reply sent from a notification takes its card away", async () => {
   await page.until(`document.querySelectorAll(".notification").length === ${count - 1}`);
 });
 
+test("opened by a visitor, it starts from the boot and ends on the lock screen", async () => {
+  await page.open({}, "");
+  assert.equal(await page.evaluate(`document.querySelector("#boot").hidden`), false);
+  await page.until(`document.querySelector("#boot").hidden && !document.querySelector("#lock").hidden`, 12000);
+});
+
+test("opened at #home, it goes straight to the Tile Grid", async () => {
+  await page.open();
+  assert.ok(await page.evaluate(`document.querySelector("#boot").hidden && document.querySelector("#lock").hidden && brise.foreground() === "home"`));
+});
+
 test("restarting goes through the boot sequence to the lock screen", async () => {
   await page.open();
   await page.evaluate(`brise.openApp("settings"); document.querySelector("#restart-phone").click()`);
