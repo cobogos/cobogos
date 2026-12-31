@@ -24,7 +24,11 @@ They are on screen all day, so they are where CobogOS is recognized at a glance.
 | `vibrate`, `silent` | The phone between its own shaking; a speaker cut by a line |
 | `airplane`, `alarm`, `dnd` | A plane, a clock with two bells, a disc with a bar |
 
-They are in [`brise/icons/status/`](../../brise/icons/README.md). The others Android can show there (Bluetooth, hotspot, VPN, location, and the rest) are still to be drawn. The three directions compared are in [explorations](./explorations.md#status-bar-icons).
+| `bluetooth`, `hotspot`, `cast`, `display`, `headset`, `headsetmic` | What the phone is connected to |
+| `vpn`, `ethernet`, `ethernet0`, `firewall`, `datasaver`, `roaming` | How it is connected. A VPN with no internet is `vpnerror`; the wall of the firewall is a cobogó |
+| `record`, `record1` to `record3`, `portrait`, `landscape`, `tty`, `sensorsoff`, `alarmdim` | The screen being recorded and its countdown, the rotation, a text telephone, the sensors off, an alarm that do not disturb silences |
+
+They are in [`brise/icons/status/`](../../brise/icons/README.md), and cover every icon SystemUI has for the bar of a phone. The letters of the mobile network, such as 5G, and the chip that shows an app using the camera, the microphone, or the location are still Android's. The three directions compared are in [explorations](./explorations.md#status-bar-icons).
 
 ## System icons
 
