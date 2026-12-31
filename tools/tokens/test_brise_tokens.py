@@ -242,6 +242,94 @@ class KotlinTest(unittest.TestCase):
             self.kotlin({"a": {"$type": "number", "bC": {"$value": 1}, "b": {"c": {"$value": 2}}}})
 
 
+class XmlTest(unittest.TestCase):
+    DEFAULTS = "res/values/brise_tokens.xml"
+
+    def xml(self, base, modifiers=None, files=None):
+        with tempfile.TemporaryDirectory() as folder:
+            helper = ResolveTest()
+            helper.write(folder, "base.tokens.json", base)
+            for name, data in (files or {}).items():
+                helper.write(folder, f"{name}.tokens.json", data)
+            return bt.to_xml(bt.load(helper.resolver(folder, modifiers)))
+
+    def modifier(self, default, *contexts):
+        return {"contexts": {c: [{"$ref": f"{c}.tokens.json"}] for c in contexts}, "default": default}
+
+    def test_each_type_becomes_its_resource(self):
+        files = self.xml({
+            "c": {"$type": "color", "onDark": {"$value": color("#ff0000", [1, 0, 0])}},
+            "d": {"$type": "dimension", "$value": px(12)},
+            "t": {"$type": "duration", "$value": {"value": 0.5, "unit": "s"}},
+            "n": {"$type": "number", "$value": 0.85},
+            "f": {"$type": "fontFamily", "$value": ["Source Sans 3", "sans-serif"]},
+            "e": {"$type": "cubicBezier", "$value": [0.2, 0.8, 0.2, 1]}})
+        for line in ('<color name="brise_c_on_dark">#FFFF0000</color>', '<dimen name="brise_d">12dp</dimen>',
+                     '<integer name="brise_t">500</integer>',
+                     '<item name="brise_n" type="dimen" format="float">0.85</item>',
+                     '<string name="brise_f" translatable="false">source-sans-3</string>'):
+            with self.subTest(line=line):
+                self.assertIn(f"    {line}\n", files[self.DEFAULTS])
+        self.assertIn('android:controlX1="0.2"', files["res/interpolator/brise_e.xml"])
+
+    def test_type_role_becomes_a_style(self):
+        files = self.xml({
+            "font": {"$type": "fontFamily", "brise": {"$value": ["Source Sans 3"]}},
+            "type": {"$type": "typography", "bodyStrong": {"$value": {
+                "fontFamily": "{font.brise}", "fontSize": px(20), "fontWeight": 600,
+                "letterSpacing": px(1), "lineHeight": 1.4}}}})
+        for line in ('<style name="Brise.Type.BodyStrong" parent="">',
+                     '    <item name="android:fontFamily">@string/brise_font_brise</item>',
+                     '    <item name="android:textFontWeight">600</item>',
+                     '    <item name="android:textSize">20sp</item>',
+                     '    <item name="android:letterSpacing">0.05</item>',
+                     '    <item name="android:lineHeight">28sp</item>'):
+            with self.subTest(line=line):
+                self.assertIn(f"    {line}\n", files[self.DEFAULTS])
+
+    def test_theme_uses_night_resources_and_keeps_its_aliases(self):
+        files = self.xml(
+            {"c": {"$type": "color", "ink": {"$value": color("#000000", [0, 0, 0])},
+                   "white": {"$value": color("#ffffff", [1, 1, 1])}}},
+            {"theme": self.modifier("dark", "dark", "light")},
+            {"dark": {"text": {"$value": "{c.white}"}}, "light": {"text": {"$value": "{c.ink}"}}})
+        self.assertIn('<color name="brise_text">@color/brise_c_ink</color>', files[self.DEFAULTS])
+        self.assertIn('<color name="brise_text">@color/brise_c_white</color>',
+                      files["res/values-night/brise_tokens.xml"])
+        self.assertFalse([path for path in files if path.startswith("overlays/")])
+
+    def test_every_other_context_becomes_an_overlay_with_plain_values(self):
+        files = self.xml(
+            {"p": {"$type": "color", "red": {"$value": color("#ff0000", [1, 0, 0])},
+                   "blue": {"$value": color("#0000ff", [0, 0, 1])}}, "link": {"$value": "{fill}"}},
+            {"accent": self.modifier("warm", "warm", "cold")},
+            {"warm": {"fill": {"$value": "{p.red}"}}, "cold": {"fill": {"$value": "{p.blue}"}}})
+        overlay = files["overlays/accent_cold/res/values/brise_tokens.xml"]
+        self.assertIn('<color name="brise_fill">#FF0000FF</color>', overlay)
+        self.assertNotIn("brise_link", overlay)
+        self.assertIn('<color name="brise_link">@color/brise_fill</color>', files[self.DEFAULTS])
+        self.assertNotIn("overlays/accent_warm/res/values/brise_tokens.xml", files)
+
+    def test_overlay_value_that_depends_on_another_preference_is_an_error(self):
+        with self.assertRaises(bt.TokenError):
+            self.xml({"z": {"$type": "number", "$value": 1}},
+                     {"m": self.modifier("one", "one", "two"), "o": self.modifier("three", "three")},
+                     {"one": {"a": {"$type": "number", "$value": 1}}, "two": {"a": {"$value": "{b}"}},
+                      "three": {"b": {"$type": "number", "$value": 3}}})
+
+    def test_build_removes_a_generated_file_that_is_no_longer_written(self):
+        with tempfile.TemporaryDirectory() as folder:
+            old = Path(folder) / "overlays" / "accent_gone" / "brise_tokens.xml"
+            kept = Path(folder) / "by_hand.xml"
+            old.parent.mkdir(parents=True)
+            old.write_text(f"<!-- {bt.GENERATED} -->")
+            kept.write_text("<resources/>")
+            bt.write_tree(Path(folder), {"res/a.xml": "x"})
+            self.assertFalse(old.exists())
+            self.assertTrue(kept.exists())
+            self.assertEqual((Path(folder) / "res" / "a.xml").read_text(), "x")
+
+
 class BriseTokensTest(unittest.TestCase):
     """The real token files of the project."""
 
@@ -318,6 +406,11 @@ class BriseTokensTest(unittest.TestCase):
 
     def test_generated_kotlin_in_the_repository_is_up_to_date(self):
         self.assertEqual(bt.DEFAULT_KOTLIN.read_text(), bt.to_kotlin(self.doc),
+                         "Regenerate with: python3 tools/tokens/brise_tokens.py build")
+
+    def test_generated_xml_in_the_repository_is_up_to_date(self):
+        written = {str(path.relative_to(bt.DEFAULT_XML)): path.read_text() for path in bt.DEFAULT_XML.rglob("*.xml")}
+        self.assertEqual(written, bt.to_xml(self.doc),
                          "Regenerate with: python3 tools/tokens/brise_tokens.py build")
 
     def test_tile_opacity_is_given_at_runtime(self):

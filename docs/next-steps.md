@@ -33,7 +33,6 @@ The website is online at `cobogos.org`. `cobogos.dev`, `www.cobogos.dev`, and `w
 
 See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The first tasks:
 
-- **The XML output of the token generator.** The source, the CSS output, and the Compose output exist. Add the XML output to `tools/tokens/brise_tokens.py`, test-first. How XML follows a preference changed at runtime is still to be decided.
 - **Confirm how the platform's recents service works** in the current LineageOS branch, to size Home providing multitasking ([brise/navigation.md](./brise/navigation.md) says what is known and how it was learned).
 - **Read Lawnicons' license and usage policy** before it is bundled ([brise/icons.md](./brise/icons.md)).
 - **Choose the base icon set**, by comparing candidates side by side.
