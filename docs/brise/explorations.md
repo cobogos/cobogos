@@ -211,6 +211,18 @@ Four open sets, each on every screen of the prototype beside the icons drawn by 
 
 Icons drawn for Brise will sit beside the base ones for a long time, so a stroke that can be matched decided it. See [Icons](./icons.md).
 
+## Status bar icons
+
+Three directions, for nine icons each, shown enlarged and at 16 in a dark and a light bar, on 2026-12-31.
+
+| Direction | What it is | Outcome |
+|---|---|---|
+| Modules | Solid blocks and quarter discs, with the cut of the mark | Chosen: the most legible when small, and the one that looks like the mark |
+| Stroke | One line, like the rest of the icons, with its own geometry | Rejected: consistent, but close to any Android |
+| Cobogó | Everything divided into equal small blocks | Rejected: the most distinctive, but it clogs at the real size |
+
+The clock was drawn with the hour strong and the minutes light, as the wordmark sets one part light and the other strong. Without the colon it read as one number, so the colon stayed.
+
 ## Adjustments made while building the prototype
 
 Decisions that changed once they could be seen and touched. Each records what it was, what it became, and why.

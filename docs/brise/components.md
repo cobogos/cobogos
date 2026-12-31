@@ -64,7 +64,7 @@ Over whatever is on screen, which steps back behind a scrim of the background co
 
 ## Status bar
 
-28 tall, with no background of its own. Signal, Wi-Fi, and battery at the left as 16 icons; the clock at the right in the Caption role, Semibold.
+28 tall, with no background of its own. Signal, Wi-Fi, and battery at the left as 16 icons; the clock at the right in the Caption role, the hour in Semibold and the rest in Light.
 
 ## Quick control
 

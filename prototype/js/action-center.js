@@ -51,11 +51,26 @@
 
   function tick() {
     const now = new Date();
-    document.querySelector("#status-clock").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    // The hour is strong and the rest light, whatever the format of the language.
+    document.querySelector("#status-clock").replaceChildren(...new Intl.DateTimeFormat([], { hour: "2-digit", minute: "2-digit" })
+      .formatToParts(now).map(({ type, value }) => {
+        if (type !== "hour") return value;
+        const hour = document.createElement("strong");
+        hour.textContent = value;
+        return hour;
+      }));
     document.querySelector("#action-date").textContent = now.toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long" });
   }
   tick();
   setInterval(tick, 20000);
+
+  // The status bar follows the quick controls. How strong a signal is, and the battery, are made up.
+  function showStatus() {
+    const on = (id) => controls.find((control) => control.id === id).on;
+    const icons = [on("plane") ? "airplane" : "signal3", on("wifi") && "wifi3", "battery", on("dnd") && "dnd"].filter(Boolean);
+    document.querySelector("#status-icons").innerHTML = icons.map(window.briseStatusIcon).join("");
+  }
+  showStatus();
 
   const isOpen = () => !panel.hidden;
 
@@ -128,6 +143,7 @@
 
   function toggle(control) {
     control.on = !control.on;
+    showStatus();
     if (control.id === "theme") {
       const input = document.querySelector(`input[name="theme"][value="${control.on ? "dark" : "light"}"]`);
       if (input) input.click();

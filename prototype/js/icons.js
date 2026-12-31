@@ -7,4 +7,11 @@ window.briseIcon = (name, { cls = "", weight = 1.8 } = {}) => {
   return `<svg class="${cls}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>`;
 };
 
+// The icons of the status bar are solid, in a box of their own.
+window.briseStatusIcon = (name) => {
+  const shapes = window.briseStatusIcons[name];
+  if (!shapes) throw new Error(`no status icon named ${name}`);
+  return `<svg data-status="${name}" viewBox="0 0 16 16" fill="currentColor">${shapes}</svg>`;
+};
+
 for (const svg of document.querySelectorAll("svg[data-icon]")) svg.innerHTML = window.briseIcons[svg.dataset.icon];

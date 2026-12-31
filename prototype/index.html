@@ -14,11 +14,7 @@
 <div class="device">
   <div class="device__screen brise">
     <button class="status-bar" type="button" id="status-bar" aria-label="Open the action center" aria-expanded="false">
-      <span class="status-bar__icons" aria-hidden="true">
-        <svg data-icon="signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-        <svg data-icon="wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-        <svg data-icon="battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-      </span>
+      <span class="status-bar__icons" id="status-icons" aria-hidden="true"></span>
       <span class="status-bar__clock type-caption" id="status-clock"></span>
     </button>
     <div class="boot" id="boot" role="status" aria-label="CobogOS is starting" data-stage="loading">

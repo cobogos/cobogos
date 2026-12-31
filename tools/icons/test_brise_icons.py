@@ -46,15 +46,23 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(bi.KOTLIN.read_text(), bi.to_kotlin(), "Regenerate with: python3 tools/icons/brise_icons.py")
 
     def test_generated_drawables_are_up_to_date(self):
-        written = {file.name: file.read_text() for file in bi.XML.glob("brise_icon_*.xml")}
+        written = {file.name: file.read_text() for file in bi.XML.glob("brise_*.xml")}
         self.assertEqual(written, bi.to_xml(), "Regenerate with: python3 tools/icons/brise_icons.py")
 
     def test_generated_file_is_up_to_date(self):
         self.assertEqual(bi.OUTPUT.read_text(), bi.to_js(), "Regenerate with: python3 tools/icons/brise_icons.py")
 
+    def test_a_status_icon_is_solid_or_off_and_nothing_else(self):
+        head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor">'
+        self.assertEqual(bi.solids(f'{head}<path d="M0 0h1"/><path opacity="0.3" fill-rule="evenodd" d="M1 1h2"/></svg>', "x"),
+                         [("M0 0h1", False, False), ("M1 1h2", True, True)])
+        for shape in ("", '<path stroke="red" d="M0 0"/>', '<path opacity="0.5" d="M0 0"/>', '<circle r="1"/>'):
+            with self.subTest(shape=shape), self.assertRaises(bi.IconError):
+                bi.solids(f"{head}{shape}</svg>", "x")
+
     def test_every_drawing_is_used(self):
         used = set(json.loads((bi.SOURCE / "icons.json").read_text()).values())
-        self.assertEqual({str(path.relative_to(bi.SOURCE)) for path in bi.SOURCE.rglob("*.svg")}, used)
+        self.assertEqual({str(path.relative_to(bi.SOURCE)) for path in bi.SOURCE.rglob("*.svg") if path.parent.name != "status"}, used)
 
     def test_every_icon_on_the_page_exists(self):
         page = (bi.REPO / "prototype" / "index.html").read_text()

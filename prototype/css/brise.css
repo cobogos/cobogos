@@ -224,7 +224,8 @@
 .status-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 5; height: var(--size-status-bar); padding: 0 var(--space-5); border: 0; background: transparent; color: var(--color-text-primary); font: inherit; display: flex; align-items: center; justify-content: space-between; cursor: pointer; touch-action: none; }
 .status-bar__icons { display: flex; align-items: center; gap: var(--space-2); }
 .status-bar__icons svg { width: var(--size-status-icon); height: var(--size-status-icon); }
-.status-bar__clock { font-weight: var(--type-body-strong-font-weight); }
+.status-bar__clock { font-weight: var(--type-display-font-weight); font-variant-numeric: tabular-nums; }
+.status-bar__clock strong { font-weight: var(--type-body-strong-font-weight); }
 
 /* ---- pivot: every section visible under the title, switched by swiping sideways */
 .pivot { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-1); }

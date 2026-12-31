@@ -4,7 +4,7 @@ These three sit over every other surface of the system.
 
 ## Status bar
 
-Discreet, as in Windows Phone. The clock is always visible, at the right. Signal, Wi-Fi, and battery sit at the left.
+Discreet, as in Windows Phone. The clock is always visible, at the right, with the hour in Semibold and the rest in Light. Signal, Wi-Fi, and battery sit at the left, followed by what is out of the ordinary, such as do not disturb. In airplane mode the plane takes the place of the signal. The icons are [their own set](./icons.md#status-bar-icons).
 
 Swiping down from the status bar, or tapping it, opens the action center. Swiping up on the action center, the back action, or the home action closes it.
 

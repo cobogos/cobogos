@@ -146,6 +146,15 @@ test("first-run setup skips what is not chosen, applies what is, and ends on the
   await page.until(`!(${shown("#setup")}) && brise.foreground() === "home"`);
 });
 
+test("the status bar follows the quick controls", async () => {
+  await page.open();
+  const icons = `[...document.querySelectorAll("#status-icons svg")].map((icon) => icon.dataset.status).join(" ")`;
+  assert.equal(await page.evaluate(icons), "signal3 wifi3 battery");
+  await page.evaluate(`document.querySelector("#controls-expand").click()`);
+  await page.evaluate(`for (const name of ["Airplane", "Do not disturb", "Wi-Fi"]) [...document.querySelectorAll("#quick-controls .tile")].find((tile) => tile.textContent.includes(name)).dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))`);
+  assert.equal(await page.evaluate(icons), "airplane battery dnd");
+});
+
 test("the keypad offers the person a number belongs to", async () => {
   await page.open();
   await page.evaluate(`brise.openApp("phone").then(() => brisePhone.open(1))`);
