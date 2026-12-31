@@ -56,9 +56,12 @@ object Brise {
 fun BriseTheme(preferences: BrisePreferences = BrisePreferences(), content: @Composable () -> Unit) {
     val tokens = remember(preferences) { preferences.resolve() }
     val platform = LocalViewConfiguration.current
-    val viewConfiguration = remember(platform, tokens) {
+    val hold = tokens.motionDurationHold.toLong()
+    // Compose drops every touch in progress when this object changes, so it must outlive a change of
+    // preference: dragging the Tile Opacity changes one at each step.
+    val viewConfiguration = remember(platform, hold) {
         object : ViewConfiguration by platform {
-            override val longPressTimeoutMillis = tokens.motionDurationHold.toLong()
+            override val longPressTimeoutMillis = hold
         }
     }
     val selection = remember(tokens) {
