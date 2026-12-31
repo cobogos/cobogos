@@ -13,12 +13,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
@@ -26,9 +26,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -38,14 +40,16 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import org.cobogos.brise.Accent
 import org.cobogos.brise.Brise
@@ -107,6 +111,16 @@ class HomeUi(val pages: PagerState, val query: TextFieldState = TextFieldState()
     /** Set when Home is on screen again after an app was opened from a Tile. */
     var returned by mutableStateOf(false)
 
+    /** How often Home was asked for while it was already on screen. */
+    internal var asked by mutableIntStateOf(0)
+        private set
+
+    /** Back to the Tile Grid, with nothing held. It can be called from outside the composition. */
+    fun comeHome() {
+        letGo()
+        asked++
+    }
+
     fun letGo() {
         arrangement.leave()
         heldApp = null
@@ -124,8 +138,8 @@ enum class Strip { Color, Icon }
 
 @Composable
 fun rememberHomeUi(): HomeUi {
-    val pages = rememberPagerState(TILE_GRID) { 3 }
-    return remember(pages) { HomeUi(pages) }
+    // Not saved: Home always starts on the Tile Grid.
+    return remember { HomeUi(PagerState(TILE_GRID) { 3 }) }
 }
 
 /** How dark the wallpaper behind the Tiles gets, so that a see-through Tile stays legible (docs/brise/tile-grid.md). */
@@ -139,16 +153,20 @@ fun wallpaperScrim(tokens: BriseTokens, factoryOpacity: Float): Float {
 fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHomeUi(), modifier: Modifier = Modifier, factoryOpacity: Float = 0.85f) {
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
-    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
     fun goTo(page: Int) = scope.launch { ui.goTo(page, tokens) }
 
     // Changing page lets go of whatever is held, and closes the keyboard.
     LaunchedEffect(ui) {
         snapshotFlow { ui.pages.currentPage }.drop(1).collect { page ->
             ui.letGo()
-            if (page != SHELF) { keyboard?.hide(); ui.query.edit { replace(0, length, "") } }
+            if (page != SHELF) {
+                focus.clearFocus()
+                ui.query.edit { replace(0, length, "") }
+            }
         }
     }
+    LaunchedEffect(ui.asked) { if (ui.asked > 0) ui.goTo(TILE_GRID, tokens) }
     // Back never leaves Home: it lets go, or returns to the Tile Grid.
     BackHandler { if (ui.isHolding) ui.letGo() else if (ui.pages.currentPage != TILE_GRID) goTo(TILE_GRID) }
 
@@ -156,16 +174,20 @@ fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHome
         HorizontalPager(ui.pages, Modifier.weight(1f), beyondViewportPageCount = 1, userScrollEnabled = ui.arrangement.dragged == null) { page ->
             when (page) {
                 SHELF -> Shelf(ui.query, state.results, state.recent, { actions.open(it.id) }, actions::openPerson, actions::openSetting, focus = ui.searchFocus)
-                TILE_GRID -> GridPage(state, actions, ui, wallpaperScrim(tokens, factoryOpacity), ::goTo)
-                APP_LIST -> AppList(state.letters, ui.heldApp, { actions.open(it.id) }, { ui.heldApp = it?.id })
+                TILE_GRID -> GridPage(state, actions, ui, wallpaperScrim(tokens, factoryOpacity), { scope.launch { ui.goTo(SHELF, tokens); ui.searchFocus.requestFocus() } }, ::goTo)
+                APP_LIST -> AppList(state.letters, ui.heldApp, { actions.open(it.id) }, { ui.heldApp = it?.id }, bottom = if (ui.isHolding) 0.dp else pageBottom())
             }
         }
-        HeldCommands(state, actions, ui)
+        // The bar is the last thing on the screen, so its surface goes on behind the navigation bar.
+        Column(Modifier.background(tokens.colorSurface)) {
+            HeldCommands(state, actions, ui)
+            if (ui.isHolding) Spacer(Modifier.height(pageBottom()))
+        }
     }
 }
 
 @Composable
-private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: Float, goTo: (Int) -> Unit) {
+private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: Float, onSearch: () -> Unit, goTo: (Int) -> Unit) {
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
     val scroll = rememberScrollState()
@@ -178,7 +200,7 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
                 .verticalScroll(scroll)
                 .heightIn(min = maxHeight)
                 .pointerInput(ui) { detectTapGestures { ui.letGo() } }
-                .padding(start = tokens.space3, top = tokens.space8, end = tokens.space3),
+                .padding(start = tokens.space3, top = pageTop(), end = tokens.space3),
         ) {
             TileGrid(
                 state.tiles,
@@ -201,8 +223,8 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
             // They come after the last Tile, and rest at the bottom when the Tiles do not fill the page.
             if (!ui.isHolding) {
                 val color = if (scrim > 0f) tokens.colorTextPrimary else tokens.colorTextSecondary
-                Row(Modifier.fillMaxWidth().padding(top = tokens.space4, bottom = tokens.space2), Arrangement.SpaceBetween) {
-                    IconButton(BriseIcons.Search, stringResource(R.string.search), { goTo(SHELF) }, color = color)
+                Row(Modifier.fillMaxWidth().padding(top = tokens.space4, bottom = tokens.space2 + pageBottom()), Arrangement.SpaceBetween) {
+                    IconButton(BriseIcons.Search, stringResource(R.string.search), { onSearch() }, color = color)
                     IconButton(BriseIcons.Right, stringResource(R.string.all_apps), { goTo(APP_LIST) }, color = color)
                 }
             } else {
@@ -210,11 +232,12 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
             }
         }
     }
-    // Coming back to Home, the Tiles arrive.
-    LaunchedEffect(ui.motion.phase, ui.returned, places.isEmpty()) {
-        if (ui.motion.phase == TileMotion.Phase.Gone && ui.returned && places.isNotEmpty()) {
+    // Coming back to Home, the Tiles arrive. The effect is not keyed by what it changes, or it would cancel itself.
+    val current by rememberUpdatedState(tokens)
+    LaunchedEffect(ui) {
+        snapshotFlow { ui.returned && ui.motion.phase == TileMotion.Phase.Gone && places.isNotEmpty() }.filter { it }.collect {
             ui.returned = false
-            ui.motion.arrive(visible(places, scroll.value, page.height, page.width), tokens)
+            ui.motion.arrive(visible(places, scroll.value, page.height, page.width), current)
         }
     }
 }

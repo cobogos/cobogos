@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -53,8 +54,9 @@ fun Shelf(
         modifier
             .fillMaxSize()
             .background(tokens.colorBackground.copy(alpha = tokens.surfaceScrim))
+            .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(start = tokens.space5, top = tokens.space8, end = tokens.space5, bottom = tokens.space6),
+            .padding(start = tokens.space5, top = pageTop(), end = tokens.space5, bottom = tokens.space6 + pageBottom()),
         Arrangement.spacedBy(tokens.space3),
     ) {
         Overline(stringResource(R.string.search))

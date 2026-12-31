@@ -30,6 +30,7 @@ import org.cobogos.home.ui.HomeActions
 import org.cobogos.home.ui.HomeScreen
 import org.cobogos.home.ui.HomeUi
 import org.cobogos.home.ui.TILE_GRID
+import org.cobogos.home.ui.TileMotion
 import org.cobogos.home.ui.rememberHomeUi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -77,6 +78,17 @@ class HomeScreenTest {
         tile("Phone").performClick()
         compose.waitForIdle()
         assertEquals(listOf("open sample.phone"), recorded.log)
+    }
+
+    @Test
+    fun `back from an app, the tiles are in their place again`() {
+        show(MotionLevel.Full)
+        tile("Phone").performClick()
+        compose.waitForIdle()
+        assertEquals(TileMotion.Phase.Gone, ui.motion.phase)
+        compose.runOnUiThread { ui.returned = true }
+        compose.waitForIdle()
+        assertEquals(TileMotion.Phase.Still, ui.motion.phase)
     }
 
     @Test
@@ -133,6 +145,19 @@ class HomeScreenTest {
         assertEquals(TILE_GRID, ui.pages.currentPage)
         compose.onRoot().performTouchInput { swipeRight() }
         compose.onNodeWithText("Recent", ignoreCase = true).assertExists()
+    }
+
+    @Test
+    fun `asking for home while it is on screen returns to the grid, in full motion too`() {
+        show(MotionLevel.Full)
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        compose.onNodeWithText("Clock").performTouchInput { longClick() }
+        // As the activity does it: from outside the composition, which has no clock for the motion.
+        compose.runOnUiThread { ui.comeHome() }
+        compose.waitForIdle()
+        assertEquals(TILE_GRID, ui.pages.currentPage)
+        assertNull(ui.heldApp)
     }
 
     @Test

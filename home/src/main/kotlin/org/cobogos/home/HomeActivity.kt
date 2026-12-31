@@ -10,17 +10,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toArgb
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import org.cobogos.brise.Brise
 import org.cobogos.brise.BriseTheme
 import org.cobogos.brise.Theme
@@ -32,7 +27,6 @@ import org.cobogos.home.grid.TileId
 import org.cobogos.home.ui.HomeActions
 import org.cobogos.home.ui.HomeScreen
 import org.cobogos.home.ui.HomeUi
-import org.cobogos.home.ui.TILE_GRID
 import org.cobogos.home.ui.TileMotion
 import org.cobogos.home.ui.rememberHomeUi
 
@@ -56,7 +50,7 @@ class HomeActivity : ComponentActivity(), HomeActions {
                 }
                 val ui = rememberHomeUi().also { ui = it }
                 LaunchedEffect(ui) { snapshotFlow { ui.query.text.toString() }.collect(model::search) }
-                HomeScreen(state, this, ui, Modifier.navigationBarsPadding().imePadding(), preferences.copy(tileOpacity = null).resolve().tileOpacity)
+                HomeScreen(state, this@HomeActivity, ui, factoryOpacity = preferences.copy(tileOpacity = null).resolve().tileOpacity)
             }
         }
     }
@@ -69,10 +63,7 @@ class HomeActivity : ComponentActivity(), HomeActions {
     /** Home was asked for while it is already on screen: it goes back to the Tile Grid. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        val ui = ui ?: return
-        ui.letGo()
-        val tokens = home.preferences.preferences.value.resolve()
-        lifecycleScope.launch { ui.goTo(TILE_GRID, tokens) }
+        ui?.comeHome()
     }
 
     override fun open(id: TileId, from: Rect?) {

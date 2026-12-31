@@ -59,4 +59,4 @@ fun matchRank(name: String, query: String): Int? {
 }
 
 fun <T> List<T>.search(query: String, name: (T) -> String): List<T> =
-    mapNotNull { item -> matchRank(name(item), query)?.let { it to item } }.sortedBy { it.first }.map { it.second }
+    mapNotNull { item -> matchRank(name(item), query)?.let { it to item } }.sortedWith(compareBy({ it.first }, { name(it.second).folded() })).map { it.second }

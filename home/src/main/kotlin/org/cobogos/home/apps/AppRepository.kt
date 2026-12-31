@@ -6,6 +6,7 @@ import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -17,6 +18,7 @@ import android.provider.CalendarContract
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Log
+import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -67,7 +69,7 @@ class PlatformApps(private val context: Context) : AppRepository {
     private fun symbolOf(info: LauncherActivityInfo): AppSymbol? {
         val icon = info.getIcon(0) ?: return null
         val monochrome = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) (icon as? AdaptiveIconDrawable)?.monochrome else null
-        return if (monochrome != null) AppSymbol.Monochrome(monochrome) else AppSymbol.Color(icon)
+        return if (monochrome != null) AppSymbol.Monochrome(BitmapDrawable(context.resources, trimmed(monochrome.toBitmap(SYMBOL_PIXELS, SYMBOL_PIXELS)))) else AppSymbol.Color(icon)
     }
 
     override fun isInstalled(id: TileId): Boolean {

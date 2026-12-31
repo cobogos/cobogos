@@ -32,7 +32,7 @@ class AppsTest {
 
     @Test
     fun `a search ignores accents and puts names that start with it first`() {
-        assertEquals(listOf("Café", "My Cafe", "Decaf"), listOf("Decaf", "My Cafe", "Café", "Tea").search("cáf") { it })
+        assertEquals(listOf("Café", "Cafeteria", "My Cafe", "Decaf"), listOf("Decaf", "Cafeteria", "My Cafe", "Café", "Tea").search("cáf") { it })
         assertEquals(emptyList<String>(), listOf("a").search("  ") { it })
     }
 

@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import kotlinx.coroutines.launch
 import org.cobogos.brise.Brise
 import org.cobogos.brise.ICON_WEIGHT
@@ -72,7 +73,7 @@ internal fun headingPositions(letters: List<Letter>): Map<Char, Int> {
 }
 
 @Composable
-fun AppList(letters: List<Letter>, held: TileId?, onOpen: (App) -> Unit, onHold: (App?) -> Unit, modifier: Modifier = Modifier, list: LazyListState = rememberLazyListState()) {
+fun AppList(letters: List<Letter>, held: TileId?, onOpen: (App) -> Unit, onHold: (App?) -> Unit, modifier: Modifier = Modifier, bottom: Dp = pageBottom(), list: LazyListState = rememberLazyListState()) {
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
     val positions = remember(letters) { headingPositions(letters) }
@@ -80,7 +81,7 @@ fun AppList(letters: List<Letter>, held: TileId?, onOpen: (App) -> Unit, onHold:
         LazyColumn(
             Modifier.weight(1f).fillMaxHeight(),
             list,
-            PaddingValues(start = tokens.space5, top = tokens.space8, end = tokens.space2, bottom = tokens.space6),
+            PaddingValues(start = tokens.space5, top = pageTop(), end = tokens.space2, bottom = tokens.space6 + bottom),
             verticalArrangement = Arrangement.spacedBy(tokens.space1),
         ) {
             item(key = "title") { Text(stringResource(R.string.apps_title), Modifier.semantics { heading() }, tokens.typeDisplay, maxLines = 1) }
@@ -93,7 +94,7 @@ fun AppList(letters: List<Letter>, held: TileId?, onOpen: (App) -> Unit, onHold:
                 }
             }
         }
-        Alphabet(positions.keys) { letter ->
+        Alphabet(positions.keys, bottom) { letter ->
             val to = positions[letter] ?: return@Alphabet
             scope.launch { if (tokens.motion == MotionLevel.Reduced) list.scrollToItem(to) else list.animateScrollToItem(to) }
         }
@@ -102,7 +103,7 @@ fun AppList(letters: List<Letter>, held: TileId?, onOpen: (App) -> Unit, onHold:
 
 /** The alphabet at the side: a tap, or a finger sliding along it, jumps to a letter. */
 @Composable
-private fun Alphabet(present: Set<Char>, onLetter: (Char) -> Unit) {
+private fun Alphabet(present: Set<Char>, bottom: Dp, onLetter: (Char) -> Unit) {
     val tokens = Brise.tokens
     val shown = remember(present) { (if (OTHER_LETTER in present) listOf(OTHER_LETTER) else emptyList()) + ALPHABET.toList() }
     Column(
@@ -126,7 +127,7 @@ private fun Alphabet(present: Set<Char>, onLetter: (Char) -> Unit) {
                     drag(down.id) { at(it.position.y); it.consume() }
                 }
             }
-            .padding(top = tokens.space8, bottom = tokens.space4),
+            .padding(top = pageTop(), bottom = tokens.space4 + bottom),
         Arrangement.SpaceBetween,
         Alignment.CenterHorizontally,
     ) {
