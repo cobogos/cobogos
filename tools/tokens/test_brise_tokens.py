@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 import brise_tokens as bt
 
@@ -412,6 +413,29 @@ class BriseTokensTest(unittest.TestCase):
         written = {str(path.relative_to(bt.DEFAULT_XML)): path.read_text() for path in bt.DEFAULT_XML.rglob("*.xml")}
         self.assertEqual(written, bt.to_xml(self.doc),
                          "Regenerate with: python3 tools/tokens/brise_tokens.py build")
+
+    def test_xml_gives_the_values_of_the_source_for_every_combination(self):
+        """Reads the resources as Android does: overlays win, and references are followed afterwards."""
+        files = {path: {item.get("name"): item.text for item in ElementTree.fromstring(content.encode())
+                        if item.tag != "style"}
+                 for path, content in bt.to_xml(self.doc).items() if "/interpolator/" not in path}
+        defaults = bt.choose(self.doc, {})
+        _, _, type_of = bt.by_token(self.doc)
+        for inputs in self.every_combination_of(*self.doc.modifiers):
+            table = dict(files["res/values/brise_tokens.xml"])
+            if inputs["theme"] == "dark":
+                table.update(files["res/values-night/brise_tokens.xml"])
+            for name, context in inputs.items():
+                if name != "theme" and context != defaults[name]:
+                    table.update(files[f"overlays/{name}_{context}/res/values/brise_tokens.xml"])
+            for path, value in bt.resolve(self.doc, inputs).items():
+                if type_of(path) in ("typography", "cubicBezier"):
+                    continue
+                text = table[bt.xml_name(path)]
+                while text.startswith("@"):
+                    text = table[text.split("/")[1]]
+                if text != bt.xml_value(type_of(path), value):
+                    self.fail(f"{path} with {inputs}: XML has {text}, the source has {value}")
 
     def test_tile_opacity_is_given_at_runtime(self):
         self.assertIn("    val tileOpacity: Float = 0.85f,\n", bt.to_kotlin(self.doc))
