@@ -3,12 +3,12 @@
   "privileged": {
     "android.permission.REAL_GET_TASKS": "Multitasking lists the recent apps of the phone.",
     "android.permission.CHANGE_OVERLAY_PACKAGES": "The Accent and the Corner Style apply to the whole phone.",
-    "android.permission.MODIFY_DAY_NIGHT_MODE": "So does the theme."
+    "android.permission.MODIFY_DAY_NIGHT_MODE": "So does the theme.",
+    "android.permission.START_TASKS_FROM_RECENTS": "Tapping a card returns to that app."
   },
   "signature": {
     "android.permission.READ_FRAME_BUFFER": "Multitasking shows the last picture of each app.",
-    "android.permission.REMOVE_TASKS": "Swiping a card up, and Close all, end those apps.",
-    "android.permission.START_TASKS_FROM_RECENTS": "Tapping a card returns to that app."
+    "android.permission.REMOVE_TASKS": "Swiping a card up, and Close all, end those apps."
   },
   "granted": {
     "android.permission.READ_CONTACTS": "The Shelf finds people."

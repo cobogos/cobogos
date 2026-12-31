@@ -97,6 +97,6 @@ It builds Home and writes again every generated file of `vendor_cobogos`. Then t
 
 **A new System Surface.** Draw it, add it to [the Surface Inventory](../surfaces/README.md) with the commands that open it, and give it a screenshot test. It counts as Native or Adapted only after it was seen in the three Corner Styles and both themes.
 
-**A new system permission for Home.** Declare it in `home/src/main/AndroidManifest.xml`, and in `home/permissions.json` with the reason. As an ordinary app Home will not have it, so put the feature behind an interface with a second implementation that does without, as `RecentTasks` does.
+**A new system permission for Home.** Declare it in `home/src/main/AndroidManifest.xml`, and in `home/permissions.json` with the reason: under `privileged` when its protection level in Android's own manifest has `privileged`, under `signature` otherwise. In the wrong one the phone does not start, so assembling the image refuses it. As an ordinary app Home will not have it, so put the feature behind an interface with a second implementation that does without, as `RecentTasks` does.
 
 **A decision that a document already records.** An [ADR](./adr/) is not edited to say something else. Write a new one that supersedes it.
