@@ -39,3 +39,17 @@ Nothing here blocks the specification. Each item is assigned to the [roadmap](./
 | On a dialog: actions go one above the other when their names do not fit, which the prototype does not show | The session on what V1 left open |
 | Whether the pure black background of LineageOS stays as an option, in the setup and in Settings | The session on what V1 left open |
 | The smoothness threshold | 0.3 Home, the first milestone with something to measure |
+
+## Ideas to weigh
+
+Seen on 2026-12-31 in two references the maintainer pointed to: [a comparison of Windows Phone 8.1 and Windows 10 Mobile](https://www.tudocelular.com/windows/noticias/n57610/windows-10-mobile-phone-8-1-comparativo.html) and [AzulejoOS](https://github.com/luisbaker/AzulejoOS). They are ideas, not decisions, and nothing is copied from either. The session on what V1 left open goes through them.
+
+| Idea | Where it would go |
+|---|---|
+| A greeting made of a few large light phrases, each with one line under it, and the two actions side by side at the bottom | First-run setup |
+| A dial pad of flat keys from edge to edge, with no circles, and the call button as wide as the pad | Phone |
+| The screen of a call filled with the Accent, with the name in the Display role | Phone |
+| The Pivot of the clock with an icon over each of its four sections | Clock |
+| A Tile that fills like a gauge, for the battery | Tile Grid |
+| Holding the home button brings the top of the screen down to the thumb | System navigation |
+| Undoing instead of asking first, when what was done can be undone | Every System Surface |
