@@ -43,7 +43,7 @@ flowchart TB
 | SystemUI | Lock screen, status bar, notifications, quick controls, volume, power menu | Fork, modified in the presentation layer |
 | Settings | Root in categories, shared list components restyled | Fork, modified little and overlaid much |
 | Framework theme | Type, color, shape, motion, dialogs, sounds, system-wide | Resource overlays and minimal patches |
-| Core apps | Phone, messages, contacts, clock, calculator, files, camera, gallery, browser | Adapted first, rewritten later ([ADR-0004](./adr/0004-core-apps-adapted-first-rewritten-later.md)) |
+| Core apps | Phone, messages, contacts, clock, calculator, files, camera, gallery, browser | Phone, clock, and camera rewritten in Brise for 1.0 ([ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md)); the others adapted first, rewritten later ([ADR-0004](./adr/0004-core-apps-adapted-first-rewritten-later.md)) |
 | Base | LineageOS 24 (Android 17) | Tracked by weekly rebase ([ADR-0006](./adr/0006-rebased-patch-series-on-latest-upstream.md)) |
 
 The project's own code is Kotlin with Jetpack Compose, under the package prefix `org.cobogos`.

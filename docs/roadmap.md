@@ -36,7 +36,7 @@ The order is identity, then prototype, then website: the prototype uses the mark
 | 0.5 System image | `vendor_cobogos`, framework theme, typeface, preferences applying system-wide | The image boots on the emulator with Home. Welcome but not required: the core sounds, and a first GSI test on the Redmi 12 |
 | 0.6 SystemUI | Lock screen, status bar, notifications, quick controls, volume, power menu, navigation buttons | These surfaces are Native in the Surface Inventory |
 | 0.7 Settings | Root in categories, screens in Brise, system dialogs, first-run setup | These surfaces are Native in the Surface Inventory |
-| 1.0 Olinda | Core apps Adapted, smoothness threshold measured, real-device checklist, signing keys, guides | Zero Leaks in the Surface Inventory |
+| 1.0 Olinda | Phone, Camera, and Clock rewritten in Brise ([ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md)), the other core apps Adapted, smoothness threshold measured, real-device checklist, signing keys, guides | Zero Leaks in the Surface Inventory |
 
 ## Choices built into this order
 
