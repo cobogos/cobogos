@@ -5,6 +5,7 @@
     "android.permission.CHANGE_OVERLAY_PACKAGES": "The Accent and the Corner Style apply to the whole phone.",
     "android.permission.MODIFY_DAY_NIGHT_MODE": "So does the theme.",
     "android.permission.WRITE_SECURE_SETTINGS": "SystemUI reads Action Center Transparency from there.",
+    "android.permission.READ_WALLPAPER_INTERNAL": "The status bar is dark or light by the top of the wallpaper.",
     "android.permission.START_TASKS_FROM_RECENTS": "Tapping a card returns to that app."
   },
   "signature": {

@@ -50,9 +50,9 @@ class HomeActivity : ComponentActivity(), HomeActions {
                 val tokens = Brise.tokens
                 val darkMarks by remember { darkMarksOnWallpaper() }.collectAsState(null)
                 // Only the Tile Grid shows the wallpaper as it is; the other pages have a surface of the theme.
-                val dark = if (ui.pages.targetPage == TILE_GRID) darkOnWallpaper(tokens, wallpaperScrim(tokens, factoryOpacity), darkMarks) else tokens.theme == Theme.Light
+                val dark = if (ui.pages.targetPage == TILE_GRID) !ui.tilesUnderStatusBar && darkOnWallpaper(tokens, wallpaperScrim(tokens, factoryOpacity), darkMarks?.top) else tokens.theme == Theme.Light
                 LaunchedEffect(dark, tokens.theme) { WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = dark }
-                HomeScreen(state, this@HomeActivity, ui, factoryOpacity = factoryOpacity, darkMarks = darkMarks)
+                HomeScreen(state, this@HomeActivity, ui, factoryOpacity = factoryOpacity, darkMarks = darkMarks?.bottom)
             }
         }
     }

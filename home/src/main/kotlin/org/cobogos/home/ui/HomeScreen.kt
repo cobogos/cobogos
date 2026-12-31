@@ -130,6 +130,10 @@ class HomeUi(val pages: PagerState, val query: TextFieldState = TextFieldState()
         strip = null
     }
 
+    /** The Tiles went up behind the status bar, which then has to be read over them, as their own text is. */
+    var tilesUnderStatusBar by mutableStateOf(false)
+        internal set
+
     val isHolding get() = arrangement.active || heldApp != null
 
     suspend fun goTo(page: Int, tokens: BriseTokens) {
@@ -202,6 +206,7 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
     val scroll = rememberScrollState()
     var page by remember { mutableStateOf(IntSize.Zero) }
     var places by remember { mutableStateOf(emptyMap<TileId, Cell>()) }
+    LaunchedEffect(ui, scroll) { snapshotFlow { scroll.value > 0 }.collect { ui.tilesUnderStatusBar = it } }
     BoxWithConstraints(Modifier.fillMaxSize().onSizeChanged { page = it }.background(tokens.colorNeutralBlack.copy(alpha = scrim))) {
         val viewport = constraints.maxHeight
         Column(

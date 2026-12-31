@@ -35,6 +35,12 @@ flowchart LR
 
 When a Tile is drawn, what the app published comes first, then what the system derives, and last the icon.
 
+## What sits on the wallpaper
+
+The status bar and the two buttons under the Tiles have no surface behind them, so Home looks at the picture to choose dark or light for each ([the rule](../docs/brise/status-and-actions.md)). `Wallpaper.kt`, in `system/`, takes the band of the picture behind each one, and counts over how many of its points black and white reach a contrast of 3 to 1. Once the Tiles scroll up behind the status bar, it is light.
+
+Reading the picture needs a permission that only the image gives. As an ordinary app, and with a live wallpaper, Home uses the hint Android gives for the whole picture.
+
 ## Where things are
 
 Under `src/main/kotlin/org/cobogos/home/`:
