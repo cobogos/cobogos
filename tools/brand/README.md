@@ -33,6 +33,14 @@ python3 -m unittest discover tools/brand
 
 It writes `brand/bootanimation.zip`, with the lengths the Brise Tokens give. The loading mark turns for as long as the system takes to start. When the system is ready, the mark turns away, `boot.svg` plays once, and the finished mark rests before the lock screen. The prototype starts the same way. It needs Google Chrome or Chromium, and Pillow.
 
+## The icon of the apps
+
+```
+python3 tools/brand/app_icon.py
+```
+
+It writes the adaptive icon of Home under `home/src/main/res/`: the mark of `mark.svg` in Cobogó on black, as in `avatar.svg`, and the mark alone for phones that color every icon alike. Its test needs nothing but Python.
+
 ## Raster files
 
 The PNG and ICO files were rendered from the SVG files with Inkscape (`inkscape file.svg --export-type=png --export-filename=file.png -w <width>`) and ImageMagick (`magick favicon-16.png favicon-32.png favicon.ico`).
