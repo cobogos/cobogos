@@ -16,6 +16,8 @@ Five repositories exist, in the `cobogos` organization on GitHub:
 
 The three steps that come before the first version number are done at working level (see [roadmap.md](./roadmap.md)): the brand identity, the Brise prototype, which the maintainer closed on 2026-12-30, and the website. Home, the tile API, and the build configuration of the image are written. The first image for the emulator started on 2026-12-31, and the Action Center and Settings have the look of Brise in it since the same day.
 
+Also on 2026-12-31, designed and built in the prototype, and not in Android: [first-run setup](./brise/first-run.md), [Phone](./brise/phone.md), [Clock](./brise/clock.md), [Camera](./brise/camera.md), the categories of [Settings](./brise/navigation.md#settings), and [unlocking](./brise/lock-screen.md#unlocking). The rules they share were written as the [directives of the interface](./brise/directives.md).
+
 ## What only the maintainer can do
 
 These need the maintainer's own hands or judgment. An agent prepares them and stops.
@@ -37,7 +39,14 @@ See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The fir
 
 - **Walk the system.** Open each System Surface in the image, in the three Corner Styles and both themes, and correct [the Surface Inventory](../surfaces/README.md). The first-run wizard still shows the brand of LineageOS.
 
-### 3. Images other than the emulator's
+### 3. The apps
+
+[ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md) says which are rewritten, and that every other one is redesigned. In order:
+
+1. Build Clock, Phone, Settings, and Camera from the Brise library, to match their drawings.
+2. Draw the others in the prototype, one by one: messages, contacts, calculator, files, gallery, browser, calendar, music, and recorder. Then adapt each to its drawing.
+
+### 4. Images other than the emulator's
 
 [building.md](./building.md) and [installing/](./installing/README.md) say what was tried and what was not. A phone, a Generic System Image, and a build from an empty machine come next.
 

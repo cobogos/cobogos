@@ -250,7 +250,7 @@
       ],
       "state": "Leak",
       "icons": "None",
-      "note": "Ready in brand/, and not in the image yet."
+      "note": "The one of brand/ is in the image. Not seen yet in every condition the state asks for."
     },
     {
       "id": "settings.root",
