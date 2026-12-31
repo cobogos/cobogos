@@ -122,4 +122,4 @@ Home provides multitasking and draws it itself, so the surface is Native from th
 
 In current Android the recent-apps screen is provided by the system launcher, not by SystemUI: the framework binds to a service in the package named by the platform's recents configuration, which by default is the upstream launcher. Since Home replaces the launcher, Home implements that service. The alternative, keeping the upstream launcher in the image only as the provider with its fallback overview Adapted, was rejected: it would deliver Android's arrangement in Brise's colors instead of the row of cards, on a screen used dozens of times a day.
 
-This was read from the platform's source through a search, and must be checked against the current LineageOS branch before it is relied on.
+This was read in the source of LineageOS 24. How the two connect is in [architecture.md](../architecture.md#how-systemui-reaches-multitasking).

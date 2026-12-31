@@ -74,6 +74,12 @@ These are the values in the prototype. The maintainer watched them there and acc
 | Turn easing | 0.4, 0, 0.2, 1 | The loading mark |
 | Settle easing | 0.34, 1.56, 0.64, 1 | Movements that overshoot and settle |
 
+## Starting the phone
+
+The loading mark turns for as long as the system takes to start. When the system is ready, the mark turns away, assembles itself, and the name rises below it; the finished mark rests, and the lock screen follows. The name appears only then, so it closes the start. `tools/brand/boot_animation.py` renders this as Android's boot animation.
+
+## Curves
+
 The prototype uses easing curves. Spring physics, which the rhythm of Brise calls for, comes with the Compose implementation.
 
 ## Open
