@@ -49,7 +49,7 @@ At six units a Small tile is about 47 dp across, too small for a value in any ro
 
 - A Small tile shows an icon, or an icon with a count. The Value template is not available on it; whoever wants the value makes the Tile Medium.
 - Every line limit above drops by one: Medium shows 1 line of text, Wide 2, Large 4.
-- Tile Actions drop by one as well: a Wide media Tile shows two actions instead of three.
+- Tile Actions drop by one as well: a Wide media Tile shows two actions instead of three. A Medium Tile keeps only the one over an artwork: under text, a target of 44 does not fit it.
 
 A smaller type size for this one case was rejected, because it would be a size outside the type scale.
 

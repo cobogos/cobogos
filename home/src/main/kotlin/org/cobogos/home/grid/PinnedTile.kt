@@ -70,6 +70,9 @@ fun actionLimit(template: TileTemplate, size: TileSize, density: GridDensity): I
     size == TileSize.Small -> 0
     template == TileTemplate.Media && size == TileSize.Medium -> 1
     template == TileTemplate.Media && size == TileSize.Wide && density == GridDensity.Six -> 2
+    // Under the text of a Medium tile at six units across, no target of the right size fits.
+    size == TileSize.Medium && density == GridDensity.Six -> 0
+    template == TileTemplate.Progress && density == GridDensity.Six -> 1
     else -> template.maxActions
 }
 

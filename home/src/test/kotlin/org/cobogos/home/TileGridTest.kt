@@ -129,6 +129,7 @@ class TileGridTest {
         assertEquals(listOf(2, 5, 1, 4), GridDensity.entries.flatMap { density -> listOf(Wide, Large).map { rowLimit(it, density) } })
         assertEquals(listOf(0, 1, 3, 3), TileSize.entries.map { actionLimit(TileTemplate.Media, it, GridDensity.Four) })
         assertEquals(listOf(0, 1, 2, 3), TileSize.entries.map { actionLimit(TileTemplate.Media, it, GridDensity.Six) })
+        assertEquals(listOf(0, 0, 1), listOf(Small, Medium, Wide).map { actionLimit(TileTemplate.Progress, it, GridDensity.Six) })
         assertEquals(listOf(4, 6), GridDensity.entries.map { it.units })
     }
 }

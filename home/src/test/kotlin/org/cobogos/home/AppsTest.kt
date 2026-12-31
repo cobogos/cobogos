@@ -1,0 +1,74 @@
+package org.cobogos.home
+
+import org.cobogos.brise.BrisePreferences
+import org.cobogos.brise.MotionLevel
+import org.cobogos.brise.resolve
+import org.cobogos.home.apps.App
+import org.cobogos.home.apps.byLetter
+import org.cobogos.home.apps.search
+import org.cobogos.home.grid.Cell
+import org.cobogos.home.ui.countText
+import org.cobogos.home.ui.delaysOf
+import org.cobogos.home.ui.headingPositions
+import org.cobogos.home.ui.mediaActions
+import org.cobogos.home.ui.visible
+import org.cobogos.home.ui.wallpaperScrim
+import org.cobogos.tiles.TileAction
+import org.cobogos.tiles.TileActionIcon
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AppsTest {
+    private fun apps(vararg names: String) = names.map { App(Samples.id(it), it) }
+
+    @Test
+    fun `apps go under their letter, accents aside, and other names come first`() {
+        val letters = byLetter(apps("Zebra", "Éden", "eBook", "99", "日本", "Agenda"))
+        assertEquals(listOf('#', 'a', 'e', 'z'), letters.map { it.letter })
+        assertEquals(listOf("eBook", "Éden"), letters[2].apps.map { it.name })
+        assertEquals(mapOf('#' to 1, 'a' to 4, 'e' to 6, 'z' to 9), headingPositions(letters))
+    }
+
+    @Test
+    fun `a search ignores accents and puts names that start with it first`() {
+        assertEquals(listOf("Café", "My Cafe", "Decaf"), listOf("Decaf", "My Cafe", "Café", "Tea").search("cáf") { it })
+        assertEquals(emptyList<String>(), listOf("a").search("  ") { it })
+    }
+
+    @Test
+    fun `the tiles nearest the top left come first, and the tapped one goes last`() {
+        val full = BrisePreferences().resolve()
+        val places = mapOf(Samples.id("a") to Cell(0, 0, 2, 2), Samples.id("b") to Cell(2, 0, 2, 2), Samples.id("c") to Cell(0, 2, 4, 2))
+        val delays = delaysOf(places, Samples.id("a"), full)
+        assertTrue(delays.getValue(Samples.id("a")) > delays.getValue(Samples.id("c")))
+        assertEquals(0f, delaysOf(places, null, full).getValue(Samples.id("a")))
+        assertEquals(setOf(0f), delaysOf(places, Samples.id("a"), BrisePreferences(motion = MotionLevel.Reduced).resolve()).values.toSet())
+    }
+
+    @Test
+    fun `only the tiles on screen take part`() {
+        val places = mapOf(Samples.id("a") to Cell(0, 0, 4, 2), Samples.id("b") to Cell(0, 2, 4, 2), Samples.id("c") to Cell(0, 9, 4, 2))
+        assertEquals(setOf(Samples.id("b")), visible(places, scrolled = 200, viewport = 300, width = 400).keys)
+    }
+
+    @Test
+    fun `the wallpaper is darkened below the factory opacity only`() {
+        fun scrim(opacity: Float) = wallpaperScrim(BrisePreferences(tileOpacity = opacity).resolve(), 0.85f)
+        assertEquals(0f, scrim(1f))
+        assertEquals(0f, scrim(0.85f))
+        assertTrue(scrim(0.8f) > 0f)
+        assertEquals(0.55f, scrim(0f))
+    }
+
+    @Test
+    fun `with little room, play stays, then next`() {
+        val all = listOf(TileActionIcon.Previous, TileActionIcon.Pause, TileActionIcon.Next).map { TileAction(it.name, null, it) }
+        assertEquals(listOf("Pause"), mediaActions(all, 1).map { it.label })
+        assertEquals(listOf("Pause", "Next"), mediaActions(all, 2).map { it.label })
+        assertEquals(all, mediaActions(all, 3))
+    }
+
+    @Test
+    fun `a long count is cut`() = assertEquals(listOf("7", "99", "99+"), listOf(7, 99, 100).map(::countText))
+}

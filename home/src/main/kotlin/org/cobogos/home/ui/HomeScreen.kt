@@ -1,0 +1,289 @@
+package org.cobogos.home.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+import org.cobogos.brise.Accent
+import org.cobogos.brise.Brise
+import org.cobogos.brise.BriseIcons
+import org.cobogos.brise.BriseTokens
+import org.cobogos.brise.Command
+import org.cobogos.brise.CommandBar
+import org.cobogos.brise.ICON_WEIGHT_ON_TILE
+import org.cobogos.brise.Icon
+import org.cobogos.brise.IconButton
+import org.cobogos.brise.MotionLevel
+import org.cobogos.brise.pressable
+import org.cobogos.brise.shapeControl
+import org.cobogos.home.R
+import org.cobogos.home.apps.App
+import org.cobogos.home.apps.Letter
+import org.cobogos.home.apps.Person
+import org.cobogos.home.apps.SearchResults
+import org.cobogos.home.apps.SettingEntry
+import org.cobogos.home.grid.Cell
+import org.cobogos.home.grid.PinnedTile
+import org.cobogos.home.grid.TileId
+
+const val SHELF = 0
+const val TILE_GRID = 1
+const val APP_LIST = 2
+
+/** What Home asks of whoever holds its state. */
+interface HomeActions {
+    /** Opens an app. [from] is where its Tile is on the screen, when it was opened from one. */
+    fun open(id: TileId, from: Rect? = null)
+    fun openPerson(person: Person)
+    fun openSetting(setting: SettingEntry)
+    fun openWallpaper()
+    fun pin(id: TileId)
+    fun unpin(id: TileId)
+    fun move(id: TileId, onto: TileId)
+    fun resize(id: TileId)
+    fun change(id: TileId, change: (PinnedTile) -> PinnedTile)
+}
+
+/** What Home shows. */
+data class HomeState(
+    val tiles: List<TileModel> = emptyList(),
+    val letters: List<Letter> = emptyList(),
+    val recent: List<App> = emptyList(),
+    val results: SearchResults = SearchResults(),
+)
+
+/** What only the screen knows: where the user is in it. */
+@Stable
+class HomeUi(val pages: PagerState, val query: TextFieldState = TextFieldState()) {
+    val arrangement = ArrangementState()
+    val motion = TileMotion()
+    val searchFocus = FocusRequester()
+    var heldApp by mutableStateOf<TileId?>(null)
+    var strip by mutableStateOf<Strip?>(null)
+
+    /** Set when Home is on screen again after an app was opened from a Tile. */
+    var returned by mutableStateOf(false)
+
+    fun letGo() {
+        arrangement.leave()
+        heldApp = null
+        strip = null
+    }
+
+    val isHolding get() = arrangement.active || heldApp != null
+
+    suspend fun goTo(page: Int, tokens: BriseTokens) {
+        if (tokens.motion == MotionLevel.Reduced) pages.scrollToPage(page) else pages.animateScrollToPage(page)
+    }
+}
+
+enum class Strip { Color, Icon }
+
+@Composable
+fun rememberHomeUi(): HomeUi {
+    val pages = rememberPagerState(TILE_GRID) { 3 }
+    return remember(pages) { HomeUi(pages) }
+}
+
+/** How dark the wallpaper behind the Tiles gets, so that a see-through Tile stays legible (docs/brise/tile-grid.md). */
+fun wallpaperScrim(tokens: BriseTokens, factoryOpacity: Float): Float {
+    val share = (factoryOpacity - tokens.tileOpacity) / (factoryOpacity - tokens.tileScrimFullAt)
+    return tokens.tileScrim * share.coerceIn(0f, 1f)
+}
+
+/** The three pages of Home, over the wallpaper. */
+@Composable
+fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHomeUi(), modifier: Modifier = Modifier, factoryOpacity: Float = 0.85f) {
+    val tokens = Brise.tokens
+    val scope = rememberCoroutineScope()
+    val keyboard = LocalSoftwareKeyboardController.current
+    fun goTo(page: Int) = scope.launch { ui.goTo(page, tokens) }
+
+    // Changing page lets go of whatever is held, and closes the keyboard.
+    LaunchedEffect(ui) {
+        snapshotFlow { ui.pages.currentPage }.drop(1).collect { page ->
+            ui.letGo()
+            if (page != SHELF) { keyboard?.hide(); ui.query.edit { replace(0, length, "") } }
+        }
+    }
+    // Back never leaves Home: it lets go, or returns to the Tile Grid.
+    BackHandler { if (ui.isHolding) ui.letGo() else if (ui.pages.currentPage != TILE_GRID) goTo(TILE_GRID) }
+
+    Column(modifier.fillMaxSize()) {
+        HorizontalPager(ui.pages, Modifier.weight(1f), beyondViewportPageCount = 1, userScrollEnabled = ui.arrangement.dragged == null) { page ->
+            when (page) {
+                SHELF -> Shelf(ui.query, state.results, state.recent, { actions.open(it.id) }, actions::openPerson, actions::openSetting, focus = ui.searchFocus)
+                TILE_GRID -> GridPage(state, actions, ui, wallpaperScrim(tokens, factoryOpacity), ::goTo)
+                APP_LIST -> AppList(state.letters, ui.heldApp, { actions.open(it.id) }, { ui.heldApp = it?.id })
+            }
+        }
+        HeldCommands(state, actions, ui)
+    }
+}
+
+@Composable
+private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: Float, goTo: (Int) -> Unit) {
+    val tokens = Brise.tokens
+    val scope = rememberCoroutineScope()
+    val scroll = rememberScrollState()
+    var page by remember { mutableStateOf(IntSize.Zero) }
+    var places by remember { mutableStateOf(emptyMap<TileId, Cell>()) }
+    BoxWithConstraints(Modifier.fillMaxSize().onSizeChanged { page = it }.background(tokens.colorNeutralBlack.copy(alpha = scrim))) {
+        val viewport = constraints.maxHeight
+        Column(
+            Modifier
+                .verticalScroll(scroll)
+                .heightIn(min = maxHeight)
+                .pointerInput(ui) { detectTapGestures { ui.letGo() } }
+                .padding(start = tokens.space3, top = tokens.space8, end = tokens.space3),
+        ) {
+            TileGrid(
+                state.tiles,
+                ui.arrangement,
+                ui.motion,
+                scroll,
+                onOpen = { id, rect ->
+                    scope.launch {
+                        ui.motion.leave(visible(places, scroll.value, page.height, page.width), id, tokens)
+                        actions.open(id, rect)
+                    }
+                },
+                onMove = actions::move,
+                onUnpin = { actions.unpin(it); ui.letGo() },
+                onResize = actions::resize,
+                viewport = viewport,
+                onPlaced = { places = it },
+            )
+            Spacer(Modifier.weight(1f))
+            // They come after the last Tile, and rest at the bottom when the Tiles do not fill the page.
+            if (!ui.isHolding) {
+                val color = if (scrim > 0f) tokens.colorTextPrimary else tokens.colorTextSecondary
+                Row(Modifier.fillMaxWidth().padding(top = tokens.space4, bottom = tokens.space2), Arrangement.SpaceBetween) {
+                    IconButton(BriseIcons.Search, stringResource(R.string.search), { goTo(SHELF) }, color = color)
+                    IconButton(BriseIcons.Right, stringResource(R.string.all_apps), { goTo(APP_LIST) }, color = color)
+                }
+            } else {
+                Spacer(Modifier.size(tokens.space8))
+            }
+        }
+    }
+    // Coming back to Home, the Tiles arrive.
+    LaunchedEffect(ui.motion.phase, ui.returned, places.isEmpty()) {
+        if (ui.motion.phase == TileMotion.Phase.Gone && ui.returned && places.isNotEmpty()) {
+            ui.returned = false
+            ui.motion.arrive(visible(places, scroll.value, page.height, page.width), tokens)
+        }
+    }
+}
+
+/** The Tiles on screen: only they take part in the arrival, so a long grid does not lengthen it. */
+internal fun visible(places: Map<TileId, Cell>, scrolled: Int, viewport: Int, width: Int): Map<TileId, Cell> {
+    val unit = width.toFloat() / (places.values.maxOfOrNull { it.right } ?: return places)
+    return places.filterValues { it.bottom * unit > scrolled && it.row * unit < scrolled + viewport }
+}
+
+/** The Command Bar is only there while something is held. */
+@Composable
+private fun HeldCommands(state: HomeState, actions: HomeActions, ui: HomeUi) {
+    val heldTile = state.tiles.find { it.pinned.id == ui.arrangement.held }?.pinned
+    val heldApp = ui.heldApp
+    if (heldTile != null) {
+        ui.strip?.let { strip -> ChoiceStrip(strip, heldTile) { change -> actions.change(heldTile.id, change) } }
+        CommandBar(listOf(
+            Command(BriseIcons.Personal, stringResource(R.string.command_color)) { ui.strip = if (ui.strip == Strip.Color) null else Strip.Color },
+            Command(BriseIcons.Icon, stringResource(R.string.command_icon)) { ui.strip = if (ui.strip == Strip.Icon) null else Strip.Icon },
+            Command(BriseIcons.Bolt, stringResource(if (heldTile.static) R.string.command_live else R.string.command_static)) { actions.change(heldTile.id) { it.copy(static = !it.static) } },
+            Command(BriseIcons.Eyeoff, stringResource(if (heldTile.hidesContent) R.string.command_show else R.string.command_hide)) { actions.change(heldTile.id) { it.copy(hidesContent = !it.hidesContent) } },
+        ))
+    } else if (heldApp != null) {
+        val pinned = state.tiles.any { it.pinned.id == heldApp }
+        CommandBar(listOf(
+            Command(if (pinned) BriseIcons.Unpin else BriseIcons.Pin, stringResource(if (pinned) R.string.unpin_from_grid else R.string.pin)) {
+                if (pinned) actions.unpin(heldApp) else actions.pin(heldApp)
+                ui.letGo()
+            },
+        ))
+    }
+}
+
+/** The icons a user can give a Tile. System symbols that would mislead, such as Wi-Fi, are not among them. */
+private val TILE_ICONS = with(BriseIcons) { listOf(Message, Note, Music, Calendar, Photo, Weather, Timer, Workout, Phone, Camera, Gear, Grid, Browser, Calculator, Clock, Contact, Files, Maps, Home) }
+
+@Composable
+private fun ChoiceStrip(strip: Strip, tile: PinnedTile, onChange: ((PinnedTile) -> PinnedTile) -> Unit) {
+    val tokens = Brise.tokens
+
+    @Composable
+    fun Swatch(name: String, fill: Color, isChosen: Boolean, onClick: () -> Unit, content: @Composable () -> Unit = {}) = Box(
+        Modifier
+            .semantics { selected = isChosen; contentDescription = name }
+            .pressable(onClick, role = Role.RadioButton)
+            .background(fill, tokens.shapeControl)
+            .border(tokens.borderWidth, if (isChosen) tokens.colorTextPrimary else Color.Transparent, tokens.shapeControl)
+            .size(tokens.sizeTouchTarget),
+        Alignment.Center,
+    ) { content() }
+
+    Row(
+        Modifier.fillMaxWidth().background(tokens.colorSurface).horizontalScroll(rememberScrollState()).padding(horizontal = tokens.space4, vertical = tokens.space3),
+        Arrangement.spacedBy(tokens.space2),
+    ) {
+        when (strip) {
+            Strip.Color -> Accent.entries.forEach { accent ->
+                Swatch(accent.name, accent.fill(), (tile.color ?: tokens.accent) == accent, {
+                    // Choosing the Accent gives the Tile back to it, so that it follows the next change.
+                    onChange { it.copy(color = accent.takeIf { chosen -> chosen != tokens.accent }) }
+                })
+            }
+            Strip.Icon -> TILE_ICONS.forEach { icon ->
+                // Choosing the chosen one again gives the app its own icon back.
+                Swatch(icon.name, tokens.colorAccentFill, tile.icon == icon.name, { onChange { it.copy(icon = icon.name.takeIf { name -> name != it.icon }) } }) {
+                    Icon(icon, color = tokens.colorTextOnAccent, weight = ICON_WEIGHT_ON_TILE)
+                }
+            }
+        }
+    }
+}

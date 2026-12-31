@@ -1,0 +1,160 @@
+package org.cobogos.home
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import org.cobogos.brise.BrisePreferences
+import org.cobogos.brise.BriseTheme
+import org.cobogos.brise.MotionLevel
+import org.cobogos.home.apps.SearchResults
+import org.cobogos.home.grid.TileGridState
+import org.cobogos.home.grid.TileId
+import org.cobogos.home.ui.HomeActions
+import org.cobogos.home.ui.HomeScreen
+import org.cobogos.home.ui.HomeUi
+import org.cobogos.home.ui.TILE_GRID
+import org.cobogos.home.ui.rememberHomeUi
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w360dp-h760dp-xhdpi")
+class HomeScreenTest {
+    @get:Rule val compose = createComposeRule()
+    private var state by mutableStateOf(Samples.state)
+    private val recorded = RecordingActions()
+
+    /** Applies a move to the grid, as Home does, so that dragging meets a grid that answers. */
+    private val actions = object : HomeActions by recorded {
+        override fun move(id: TileId, onto: TileId) {
+            recorded.move(id, onto)
+            val order = TileGridState(state.tiles.map { it.pinned }).move(id, onto).tiles.map { it.id }
+            state = state.copy(tiles = state.tiles.sortedBy { order.indexOf(it.pinned.id) })
+        }
+    }
+    private lateinit var ui: HomeUi
+    private lateinit var back: OnBackPressedDispatcher
+
+    private fun show(motion: MotionLevel = MotionLevel.Reduced) {
+        compose.setContent {
+            BriseTheme(BrisePreferences(motion = motion)) {
+                ui = rememberHomeUi()
+                back = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+                HomeScreen(state, actions, ui)
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    private fun tile(name: String) = compose.onNodeWithContentDescription(name)
+
+    @Test
+    fun `tapping a tile opens its app, in both motion levels`() {
+        show(MotionLevel.Full)
+        tile("Phone").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("open sample.phone"), recorded.log)
+    }
+
+    @Test
+    fun `holding a tile offers its controls, and back lets it go`() {
+        show()
+        tile("Camera").performTouchInput { longClick() }
+        assertEquals(Samples.id("Camera"), ui.arrangement.held)
+        tile("Change the size of Camera").performClick()
+        compose.onNodeWithText("Static").performClick()
+        assertEquals("resize sample.camera", recorded.log.first())
+        assertEquals(2, recorded.log.size)
+        compose.runOnIdle { back.onBackPressed() }
+        compose.waitForIdle()
+        assertNull(ui.arrangement.held)
+        compose.onAllNodesWithText("Static").assertCountEquals(0)
+    }
+
+    @Test
+    fun `while arranging, a tap on another tile holds that one and opens nothing`() {
+        show()
+        tile("Camera").performTouchInput { longClick() }
+        tile("Phone").performClick()
+        assertEquals(Samples.id("Phone"), ui.arrangement.held)
+        tile("Unpin Phone").performClick()
+        assertEquals(listOf("unpin sample.phone"), recorded.log)
+    }
+
+    @Test
+    fun `holding and dragging in one gesture moves a tile, and the others make room`() {
+        show()
+        val phone = tile("Phone")
+        phone.performTouchInput { down(center) }
+        compose.mainClock.advanceTimeBy(700)
+        assertEquals(Samples.id("Phone"), ui.arrangement.held)
+        phone.performTouchInput { moveBy(Offset(60f, 0f)) }
+        phone.performTouchInput { moveBy(Offset(width * 1.1f, 0f)) }
+        compose.waitForIdle()
+        assertEquals("move sample.phone onto sample.camera", recorded.log.first())
+        assertEquals(Samples.id("Phone"), ui.arrangement.dragged)
+        compose.onRoot().performTouchInput { up() }
+        compose.waitForIdle()
+        assertNull(ui.arrangement.dragged)
+        assertEquals("the page does not turn while a tile is dragged", TILE_GRID, ui.pages.currentPage)
+        assertEquals("the end of a drag is not a tap", 1, recorded.log.size)
+    }
+
+    @Test
+    fun `the pages turn sideways, and back returns to the grid`() {
+        show()
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.onNodeWithText("apps").assertIsDisplayed()
+        compose.runOnIdle { back.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(TILE_GRID, ui.pages.currentPage)
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNodeWithText("Recent", ignoreCase = true).assertExists()
+    }
+
+    @Test
+    fun `an app held in the list can be pinned or unpinned`() {
+        show()
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.onNodeWithText("Clock").performTouchInput { longClick() }
+        compose.onNodeWithText("Pin to Tile Grid").performClick()
+        compose.onNodeWithText("Camera").performTouchInput { longClick() }
+        compose.onNodeWithText("Unpin from Tile Grid").performClick()
+        assertEquals(listOf("pin sample.clock", "unpin sample.camera"), recorded.log)
+    }
+
+    @Test
+    fun `enter opens the first result`() {
+        state = state.copy(results = SearchResults(listOf(Samples.app("Calculator"))))
+        show()
+        compose.onRoot().performTouchInput { swipeRight() }
+        val field = compose.onNodeWithContentDescription("Apps, people, settings")
+        field.performTextInput("ca")
+        field.performImeAction()
+        assertEquals(listOf("open sample.calculator"), recorded.log)
+        assertNotEquals("", ui.query.text.toString())
+    }
+}
