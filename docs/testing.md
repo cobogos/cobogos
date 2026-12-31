@@ -55,6 +55,8 @@ A threshold exists and is mandatory. Its value is fixed at the first milestone t
 ## What exists today
 
 - **Token tests** (`tools/tokens/test_brise_tokens.py`), part of layer 3. They check that the token files follow the Design Tokens format, that every context of every preference resolves, that text is legible on every Accent in both themes, that the semantic colors are legible and the error red is more vivid than Cobogó and Urucum, that the Radius Scale never grows inwards, that the generated files are up to date with their source, and that the Kotlin and the XML are written as intended. They neither compile the Kotlin nor load the XML. Until the app build does, check a change to either output by hand: compile the Kotlin against Compose, and install the resources and their overlays on an emulator, then read the values with `cmd overlay lookup`. On 2026-12-30 every token but the type roles and easings was read this way on Android 17, with each overlay enabled, in both themes, and matched its source; type roles and easings were only compiled.
+- **Repository checks** (`tools/ci/`), with their own tests. One checks that each commit of a pull request has a scope, its author's sign-off, and no other trailer; the other, that every link between the documents leads to a file and a heading that exist. Links to other websites are not followed.
+- **CI** (`.github/workflows/checks.yml`) runs the token tests and the link check on every pull request and on `main`, and the commit check on every pull request.
 - **The prototype** has no automated tests of its own. It was verified by driving it with scripted pointer and click events in a headless browser, and by looking at screenshots of the result.
 
 ### A check that passes is not a screen that was seen

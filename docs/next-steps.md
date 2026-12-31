@@ -37,13 +37,15 @@ See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The fir
 - **Read Lawnicons' license and usage policy** before it is bundled ([brise/icons.md](./brise/icons.md)).
 - **Choose the base icon set**, by comparing candidates side by side.
 - **The first full build:** an unmodified LineageOS 24 from a `manifest` repository, booted on the emulator. The workstation has 16 cores, about 30 GB of memory, and about 260 GB of free disk, which is short of what a full build needs; check before starting.
-- **CI:** the commit-format check, the token tests, and the link check, on GitHub-hosted runners.
+- **CI:** the workflow is written (`.github/workflows/checks.yml`). Watch its first run on GitHub.
 
 ## How to check work here
 
 | To check | Do |
 |---|---|
 | The token files and generator | `python3 -m unittest discover tools/tokens` |
+| Commit messages, before a pull request | `python3 tools/ci/check_commits.py main..HEAD` |
+| Links between the documents | `python3 tools/ci/check_links.py` |
 | That the generated files are current | `python3 tools/tokens/brise_tokens.py build`, then the tests |
 | A surface of the prototype | `tools/prototype/drive.sh <name> '<javascript>'`, then look at the screenshot it writes |
 | The website | In the website repository, `tools/realtime-shot.sh`, then look at the screenshot |
