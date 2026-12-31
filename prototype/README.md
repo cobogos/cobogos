@@ -21,7 +21,7 @@ Open `index.html` in a browser. Nothing needs to be installed or built to look a
 | `js/lock.js` | The lock screen |
 | `js/settings.js` | Settings, the Pivot, and the system dialog |
 | `js/boot.js` | Starting the phone: loading, the boot sequence, and the lock screen |
-| `fonts/` | Source Sans 3 by Adobe, under the SIL Open Font License (`fonts/LICENSE.md`) |
+| `fonts/` | Source Sans 3 by Adobe, under the SIL Open Font License ([license](./fonts/LICENSE.md)) |
 
 ## How a preference works
 

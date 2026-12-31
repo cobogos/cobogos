@@ -4,14 +4,16 @@ Where the work stands and what to do next, in order. Read this first when pickin
 
 ## Where the work stands
 
-Two repositories exist, in the `cobogos` organization on GitHub:
+Two repositories are in the `cobogos` organization on GitHub, and two more exist only on the maintainer's machine, waiting to be published:
 
 | Repository | Holds | Visibility |
 |---|---|---|
-| `cobogos` | The specification, the Brise Tokens and their generator, the brand files, and the Brise prototype | Public since 2026-12-30 |
+| `cobogos` | The specification, Brise, Home, the tile API, and the prototype. The Android code is on the branch `feat/v1`, not yet on `main`. | Public since 2026-12-30 |
 | `website` | The single-page site for `cobogos.org` | Private |
+| `vendor_cobogos` | What goes into the image | Not published yet |
+| `manifest` | Which repositories make up the system | Not published yet |
 
-The three steps that come before the first version number are done at working level (see [roadmap.md](./roadmap.md)): the brand identity, the Brise prototype, which the maintainer closed on 2026-12-30, and the website. There is no Android code yet.
+The three steps that come before the first version number are done at working level (see [roadmap.md](./roadmap.md)): the brand identity, the Brise prototype, which the maintainer closed on 2026-12-30, and the website. Home, the tile API, and the build configuration of the image are written. The first image for the emulator is being built, and nothing has been seen running in one yet.
 
 ## What only the maintainer can do
 
@@ -32,8 +34,7 @@ The website is online at `cobogos.org`. `cobogos.dev`, `www.cobogos.dev`, and `w
 
 See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The first tasks:
 
-- **Confirm how the platform's recents service works** in the current LineageOS branch, to size Home providing multitasking ([brise/navigation.md](./brise/navigation.md) says what is known and how it was learned).
-- **The first full build:** an unmodified LineageOS 24 from a `manifest` repository, booted on the emulator. The workstation has 16 cores, about 30 GB of memory, and about 260 GB of free disk, which is short of what a full build needs; check before starting.
+- **The first image,** `lineage_sdk_cobogos_x86_64` from `vendor_cobogos`, booted on the emulator. Then look at the boot animation, Home, multitasking, and the colors, corners, and typeface of the rest of the phone, and correct [the Surface Inventory](../surfaces/README.md).
 
 ### 3. Document how to build and install
 
@@ -41,9 +42,9 @@ Asked for by the maintainer on 2026-12-31. The commands go in only after they we
 
 - **`docs/building.md`:** what the machine needs, getting the source, building the image, and building a specific one: for the emulator, a Generic System Image, or a phone. It includes what a machine with 32 GB of memory needs to finish the build.
 - **`docs/installing/`**, in English and pt-BR: how to install an image. Images will be published as releases on GitHub; until then the guide starts from an image built at home. One page per phone, written by the people who own it, from a template that says what a page must hold and who tested it.
-- **The README of each repository** says what it is, what it depends on, and where the build guide is.
+- **The README of each repository** links to both.
 
-[repositories.md](./repositories.md) is done: what each repository is and how they connect.
+The rest is done, and [documentation.md](./documentation.md) says how it is kept: [repositories.md](./repositories.md), [changing.md](./changing.md), and a page in every directory.
 
 ## How to check work here
 
@@ -52,6 +53,9 @@ Asked for by the maintainer on 2026-12-31. The commands go in only after they we
 | The token files and generator | `python3 -m unittest discover tools/tokens` |
 | Commit messages, before a pull request | `python3 tools/ci/check_commits.py main..HEAD` |
 | Links between the documents | `python3 tools/ci/check_links.py` |
+| That everything is documented | `python3 tools/ci/check_docs.py` |
+| Values written by hand in Kotlin | `python3 tools/rules/check_kotlin.py` |
+| The Android code | `./gradlew verifyRoborazziDebug testDebugUnitTest` |
 | That the generated files are current | `python3 tools/tokens/brise_tokens.py build`, then the tests |
 | The generated Kotlin and XML | `python3 tools/tokens/check_compose.py` and `python3 tools/tokens/check_resources.py`, with `ANDROID_HOME` set |
 | The behavior of the prototype | `node --test tools/prototype/test/prototype.test.mjs` |

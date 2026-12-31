@@ -10,9 +10,12 @@ O Brise descende do Windows Phone 8.1 e do Windows 10 Mobile, modernizado: tipog
 
 ## Estado
 
-O CobogOS está em fase de especificação. Ainda não há nada para instalar. Este repositório guarda a linguagem visual, a arquitetura e o roadmap; o código vem depois deles.
+O CobogOS está em desenvolvimento, e ainda não há versão para instalar.
 
-O que já existe é o [protótipo do Brise](./prototype/README.md): abra `prototype/index.html` no navegador e use as superfícies do sistema, com todos os valores vindo dos [Brise Tokens](./brise/tokens/README.md) de verdade.
+- **[A Home](./home/README.md)** está escrita: a grade de tiles, a lista de apps, a Shelf, a multitarefa e a Personalização. Ela roda como um app comum no Android 12 ou mais novo, compilada deste repositório.
+- **[A API de tiles](./tiles/README.md)** permite que qualquer app publique no próprio tile.
+- **A imagem do sistema** está sendo montada para o emulador.
+- Dá para ver tudo no [protótipo do Brise](./prototype/README.md): abra `prototype/index.html` no navegador e use as superfícies do sistema, com todos os valores vindo dos [Brise Tokens](./brise/tokens/README.md) de verdade.
 
 Veja no [roadmap](./docs/roadmap.md) o que vem primeiro.
 
@@ -47,6 +50,8 @@ A documentação técnica está em inglês.
 |---|---|
 | [Arquitetura](./docs/architecture.md) | Como o sistema é montado |
 | [Repositórios e dependências](./docs/repositories.md) | O que é cada repositório, e como eles se conectam |
+| [Como mudar algo](./docs/changing.md) | Qual arquivo guarda o quê, e o que rodar depois |
+| [Como a documentação é escrita](./docs/documentation.md) | Onde mora cada informação |
 | [Brise](./docs/brise/README.md) | A linguagem visual, capítulo por capítulo |
 | [Glossário](./CONTEXT.md) | O vocabulário do projeto |
 | [Decisões](./docs/adr/) | As decisões com troca real, e o que foi rejeitado |
@@ -59,7 +64,7 @@ A documentação técnica está em inglês.
 
 ## Como contribuir
 
-Leia o [CONTRIBUTING.md](./CONTRIBUTING.md) e o [Código de Conduta](./CODE_OF_CONDUCT.md). As questões em aberto estão em [docs/decisions.md](./docs/decisions.md).
+Leia o [CONTRIBUTING.md](./CONTRIBUTING.md) e o [Código de Conduta](./CODE_OF_CONDUCT.md). Para relatar um problema de segurança, veja o [SECURITY.md](./SECURITY.md). As questões em aberto estão em [docs/decisions.md](./docs/decisions.md).
 
 ## Licença
 

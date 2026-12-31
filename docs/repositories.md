@@ -55,10 +55,15 @@ flowchart LR
 
 | Module | Its own page |
 |---|---|
+| Everything of Brise | [brise](../brise/README.md) |
 | Brise Tokens | [brise/tokens](../brise/tokens/README.md) |
 | Platform stubs | [platform](../platform/README.md) |
 | Surface Inventory | [surfaces](../surfaces/README.md) |
 | Prototype | [prototype](../prototype/README.md) |
+| Home | [home](../home/README.md) |
+| Tile API and sample | [tiles](../tiles/README.md) |
+| Brise library | [brise/library](../brise/library/README.md) |
+| Generators and checks | [tools](../tools/README.md) |
 
 ## What it depends on from outside
 

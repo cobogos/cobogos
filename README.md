@@ -10,9 +10,12 @@ Brise descends from Windows Phone 8.1 and Windows 10 Mobile and is modernized: l
 
 ## Status
 
-CobogOS is in specification. There is nothing to install yet. This repository holds the design language, the architecture, and the roadmap; code follows them.
+CobogOS is in development, and there is no version to install yet.
 
-What exists today is the [Brise prototype](./prototype/README.md): open `prototype/index.html` in a browser and use the system's surfaces, with every value coming from the real [Brise Tokens](./brise/tokens/README.md).
+- **[Home](./home/README.md)** is written: the Tile Grid, the App List, the Shelf, multitasking, and Personalization. It runs as an ordinary app on Android 12 or later, built from this repository.
+- **[The tile API](./tiles/README.md)** lets any app publish to its Tile.
+- **The system image** is being put together for the emulator.
+- Everything can be seen in the [Brise prototype](./prototype/README.md): open `prototype/index.html` in a browser and use the system's surfaces, with every value coming from the real [Brise Tokens](./brise/tokens/README.md).
 
 See the [roadmap](./docs/roadmap.md) for what comes first.
 
@@ -45,6 +48,8 @@ These are stated up front so nobody is surprised.
 |---|---|
 | [Architecture](./docs/architecture.md) | How the system is put together |
 | [Repositories and dependencies](./docs/repositories.md) | What each repository is, and how they connect |
+| [How to change something](./docs/changing.md) | Which file holds what, and what to run after |
+| [How documentation is written](./docs/documentation.md) | Where each fact lives |
 | [Brise](./docs/brise/README.md) | The design language, chapter by chapter |
 | [Glossary](./CONTEXT.md) | The project's vocabulary |
 | [Decisions](./docs/adr/) | The decisions with real trade-offs, and what was rejected |
@@ -57,7 +62,7 @@ These are stated up front so nobody is surprised.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](./CONTRIBUTING.md) and the [Code of Conduct](./CODE_OF_CONDUCT.md). Open questions are listed in [docs/decisions.md](./docs/decisions.md).
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) and the [Code of Conduct](./CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](./SECURITY.md). Open questions are listed in [docs/decisions.md](./docs/decisions.md).
 
 ## License
 

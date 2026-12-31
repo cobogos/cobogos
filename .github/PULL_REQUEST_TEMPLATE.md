@@ -1,30 +1,34 @@
-## What this changes
+<!--
+Thank you for contributing. Delete the sections that do not apply; a small fix needs only the first two.
+New here? CONTRIBUTING.md says how to start, and docs/changing.md which file to change for what.
+Not sure about something? Open the pull request as a draft and ask in it.
+-->
 
-<!-- One or two sentences. Link the issue if there is one. -->
+## What this changes, and why
 
-## Full Immersion
+<!-- One or two sentences. Link the issue: "Fixes #123". -->
 
-Fill this in if the change touches a System Surface. Otherwise write "No System Surface touched".
+## How it was checked
 
-- [ ] Verified in the three Corner Styles: Classic, Soft, Modern
-- [ ] Verified in both themes: dark and light
-- [ ] Surface Inventory entry is up to date
-- [ ] Base-set icons on this surface replaced by Brise-drawn ones, or a follow-up is opened: <!-- link -->
+<!-- What you ran, and what you looked at. If something was not checked, say so: that is useful to know. -->
 
-## Checks
+- [ ] Commits follow [Conventional Commits](https://www.conventionalcommits.org/) with a scope and are signed off (`git commit -s`)
+- [ ] New behavior has a test; a bug fix has a test that failed before it
+- [ ] The documentation says what is true after this change ([what each change brings](https://github.com/cobogos/cobogos/blob/main/docs/documentation.md#what-each-change-brings))
 
-- [ ] New behavior has a test; a bug fix has a regression test that failed before the fix
-- [ ] Every color, radius, type size, spacing, and duration comes from a Brise Token
-- [ ] Commits follow Conventional Commits and are signed off (`git commit -s`)
+## If it changes something on screen
 
-## Forks
+<!-- Screenshots, before and after. -->
 
-Fill this in if the change patches a fork of an upstream repository.
+- [ ] Looked at in the three Corner Styles (Classic, Soft, Modern) and in both themes
+- [ ] Every color, corner, type size, spacing, and duration comes from a Brise Token
+- [ ] The Surface Inventory entry is up to date
+- [ ] Base-set icons on this surface were replaced by Brise-drawn ones, or a follow-up is open: <!-- link -->
 
-- Patch count before and after:
-- Why this could not live in the `cobogos` repository:
+## If it adds an asset or a dependency
 
-## Decisions
+- Origin and license: <!-- It must be original or free to redistribute, and recorded beside the asset. -->
 
-- [ ] This contradicts no decision record, or it brings a new one that supersedes the old
-- [ ] Anything postponed is recorded in `docs/deferred.md`
+## If it contradicts or postpones something decided
+
+- [ ] A new ADR supersedes the old one, or `docs/deferred.md` records what was postponed

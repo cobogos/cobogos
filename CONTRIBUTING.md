@@ -8,6 +8,7 @@ By taking part you agree to the [Code of Conduct](./CODE_OF_CONDUCT.md). To repo
 
 | You want to | Read first |
 |---|---|
+| Find which file to change, and what to run after | [How to change something](./docs/changing.md) |
 | Understand how the system is put together | [Architecture](./docs/architecture.md) |
 | Change how something looks, moves, or sounds | The matching chapter of [Brise](./docs/brise/README.md) |
 | Propose a feature | [Deferred and out of scope](./docs/deferred.md): it may already be planned, or decided against |
@@ -15,6 +16,15 @@ By taking part you agree to the [Code of Conduct](./CODE_OF_CONDUCT.md). To repo
 | Name anything | The [glossary](./CONTEXT.md) |
 
 The project's language is English: code, commits, issues, pull requests, and documentation. The README and the install guide also exist in Brazilian Portuguese.
+
+## Your first change
+
+1. Fork the repository and create a branch.
+2. Find the file in [How to change something](./docs/changing.md). Documentation, icons, and design values need only Python 3. Kotlin needs a JDK 21 and an Android SDK, and the tests run without a phone.
+3. Make the change, and run the checks that page gives for it.
+4. Commit with `git commit -s` and open a pull request. The template asks for what a review needs. A draft is welcome when you want an opinion first.
+
+Found a security problem? Do not open an issue: see [SECURITY.md](./SECURITY.md).
 
 ## The rule every change is judged by
 
@@ -51,6 +61,10 @@ Every color, radius, type size, spacing, and duration comes from a Brise Token. 
 - A test depends on nothing outside itself: no network, no real clock, no device state.
 
 The full strategy is in [docs/testing.md](./docs/testing.md).
+
+## Documentation
+
+A change comes with its documentation, in the same pull request. What belongs where, and how it is written, is in [docs/documentation.md](./docs/documentation.md). An automated check fails when something new is not described.
 
 ## Pull requests
 
