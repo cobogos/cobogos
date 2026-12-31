@@ -29,8 +29,9 @@ This page has the rules. How each is drawn and built is in the chapter it links 
 2. **One or two words** on a label. A second line only when the name does not say enough.
 3. **A state is said in words or by a shape, never only by a color.**
 4. **The user's own always fits.** Where the system offers a set of its own, such as wallpapers, there is a way to bring another.
-5. **Nothing on top of anything.** Text over a picture has the picture darkened behind it, and what a picture shows is never under the text.
-6. **Only what works now is shown.** While recording, or while waiting after a wrong PIN, the rest leaves.
+5. **What sits on a picture is read on any picture.** It is dark or light by what is behind it, the [status bar](./status-and-actions.md) first of all.
+6. **Nothing on top of anything.** Text over a picture has the picture darkened behind it, and what a picture shows is never under the text.
+7. **Only what works now is shown.** While recording, or while waiting after a wrong PIN, the rest leaves.
 
 ## The block
 

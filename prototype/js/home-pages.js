@@ -3,6 +3,16 @@
 
 (() => {
   const { openApp, hasApp, motionAllowed, duration, onBack } = window.brise;
+  // The status bar sits on the wallpaper only over the Tile Grid, and only until the Tiles go up behind it.
+  const screenOfPhone = document.querySelector(".device__screen");
+  const sideways = document.querySelector(".home__pages");
+  const tilesPage = document.querySelector(".home__page--tiles");
+  const upwards = tilesPage.querySelector(".home__scroll");
+  upwards.addEventListener("scroll", () => screenOfPhone.toggleAttribute("data-under", upwards.scrollTop > 0), { passive: true });
+  sideways.addEventListener("scroll", () => {
+    screenOfPhone.toggleAttribute("data-aside", Math.abs(sideways.scrollLeft - tilesPage.offsetLeft) > sideways.clientWidth / 2);
+  }, { passive: true });
+
   const { isPinned, pin, unpin, leaveArranging, icon } = window.briseHome;
   const pages = document.querySelector("#home-pages");
   const list = document.querySelector("#app-list");

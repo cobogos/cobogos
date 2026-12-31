@@ -186,7 +186,11 @@
 :root { --marks: var(--color-text-on-accent); }
 /* A picture of the user's says by itself if it is light, in data-picture. */
 :is([data-wallpaper="mural"], [data-wallpaper="wave"], [data-picture="light"]):not([data-dimmed], [data-picture="dark"]) { --marks: var(--color-neutral-black); }
-.device__screen:not([data-locked], [data-cover], [data-over]):has(> .home:not([hidden])):not(:has(> .action-center:not([hidden]))) .status-bar { color: var(--marks); }
+.device__screen:not([data-locked], [data-cover], [data-over], [data-under], [data-aside]):has(> .home:not([hidden])):not(:has(> .action-center:not([hidden]))) .status-bar { color: var(--marks); }
+.device__screen[data-under]:not([data-locked], [data-cover], [data-over], [data-aside]):has(> .home:not([hidden])):not(:has(> .action-center:not([hidden]))) .status-bar { color: var(--color-text-on-accent); }
+/* The five of the system are dark at the bottom, where the buttons are. */
+.home .home__pager .icon-button { color: var(--color-text-on-accent); }
+[data-picture-bottom="light"]:not([data-dimmed]) .home .home__pager .icon-button { color: var(--color-neutral-black); }
 /* Behind words, a picture is darkened from the edge they are at, and they are always light. */
 .lock.wallpaper { background-image: linear-gradient(color-mix(in srgb, var(--color-neutral-black) 45%, transparent), transparent 18%, transparent 42%, color-mix(in srgb, var(--color-neutral-black) 72%, transparent)), var(--wallpaper); color: var(--color-text-on-accent); }
 .unlock.wallpaper { background-image: linear-gradient(color-mix(in srgb, var(--color-neutral-black) 72%, transparent) 0 100%), var(--wallpaper); color: var(--color-text-on-accent); }

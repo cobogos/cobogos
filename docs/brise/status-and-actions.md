@@ -10,6 +10,13 @@ Swiping down from the status bar, or tapping it, opens the action center. Swipin
 
 The status bar has no background of its own: it sits over whatever is on screen, so the wallpaper of Home runs behind it.
 
+**It can always be read.** Its icons and its clock are dark over what is light and light over what is dark:
+
+- Over the wallpaper, what decides is the band of the picture behind the bar, not the whole picture and not the theme. Over a mixed band, the color that is read over more of it wins.
+- When the Tiles scroll up behind it, it is light, as the text of the Tiles is.
+- On the lock screen it is light, and the picture is darkened a little behind it.
+- On a page with a surface of its own, such as the App List, it follows the theme.
+
 ## Action center
 
 One screen, opened by one swipe, as in Windows Phone 8.1 and Windows 10 Mobile. It is not split into two stages as in current Android.

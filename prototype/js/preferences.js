@@ -42,15 +42,21 @@ for (const name of PREFERENCES) {
 window.brisePicture = async (file) => {
   root.style.removeProperty("--wallpaper");
   delete root.dataset.picture;
+  delete root.dataset.pictureBottom;
   if (file) {
     const picture = await createImageBitmap(file);
     const small = document.createElement("canvas");
     small.width = small.height = 1;
     const pen = small.getContext("2d");
-    pen.drawImage(picture, 0, 0, picture.width, picture.height / 10, 0, 0, 1, 1);
-    const [red, green, blue] = pen.getImageData(0, 0, 1, 1).data;
+    // Each end of the picture answers for what sits on it.
+    const shade = (from) => {
+      pen.drawImage(picture, 0, picture.height * from, picture.width, picture.height / 10, 0, 0, 1, 1);
+      const [red, green, blue] = pen.getImageData(0, 0, 1, 1).data;
+      return 0.299 * red + 0.587 * green + 0.114 * blue > 150 ? "light" : "dark";
+    };
     root.style.setProperty("--wallpaper", `url("${URL.createObjectURL(file)}")`);
-    root.dataset.picture = 0.299 * red + 0.587 * green + 0.114 * blue > 150 ? "light" : "dark";
+    root.dataset.picture = shade(0);
+    root.dataset.pictureBottom = shade(0.9);
   }
   document.querySelector(".panel").dispatchEvent(new Event("change"));
 };

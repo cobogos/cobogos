@@ -283,3 +283,23 @@ test("the user's own picture takes the place of the wallpaper, and a wallpaper o
   assert.match(await shown(), /wave\.jpg/);
   await page.evaluate(`document.querySelector('.panel input[name="wallpaper"][value="mural"]').click()`);
 });
+
+test("the status bar is read over whatever is behind it", async () => {
+  const luminance = () => page.evaluate(`(() => { const [r, g, b] = getComputedStyle(document.querySelector("#status-bar")).color.match(/\\d+/g).map(Number); return (r + g + b) / 765; })()`);
+  const choose = (name) => page.evaluate(`document.querySelector('.panel input[name="wallpaper"][value="${name}"]').click()`);
+  await page.open();
+  await page.evaluate(`document.querySelector('.panel input[name="theme"][value="dark"]').click()`);
+  await choose("mural");
+  assert.ok(await luminance() < 0.2, "dark over a light picture");
+  await choose("mural_dark");
+  assert.ok(await luminance() > 0.8, "light over a dark picture");
+  await choose("mural");
+  await page.evaluate(`document.querySelector(".home__page--tiles .home__scroll").scrollTop = 200`);
+  await until(`document.querySelector(".device__screen").hasAttribute("data-under")`);
+  assert.ok(await luminance() > 0.8, "light over the Tiles");
+  await page.evaluate(`document.querySelector(".home__page--tiles .home__scroll").scrollTop = 0`);
+  await until(`!document.querySelector(".device__screen").hasAttribute("data-under")`);
+  await page.evaluate(`document.querySelector(".home__pages").scrollTo({ left: 99999, behavior: "instant" })`);
+  await until(`document.querySelector(".device__screen").hasAttribute("data-aside")`);
+  assert.ok(await luminance() > 0.8, "the App List has the surface of the theme");
+});
