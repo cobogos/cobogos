@@ -14,7 +14,7 @@ Designed and built in the prototype, on 2026-12-31. The image still runs the wiz
 | shape | The Corner Style | A choice is already made |
 | lock | PIN, pattern, or password | Yes |
 | location | Whether location is on. It starts off | |
-| move | Teaches the sideways swipe by doing it, and asks how to go back: the arrow, or the edge | A choice is already made |
+| move | Teaches the sideways swipe by doing it, and asks for buttons or gestures. Buttons are the default, and a line says what each one means | A choice is already made |
 | all set | Nothing. The button leads to the Tile Grid, which plays its arrival | |
 
 ## Rules

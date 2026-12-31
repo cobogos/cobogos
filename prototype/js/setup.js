@@ -85,6 +85,18 @@
     return part;
   }
 
+  // Buttons are the factory default. The line says what the choice means.
+  function navigation() {
+    const LINES = { buttons: "Back, home, and recent apps, always below", gestures: "Swipe up for home, from the edge to go back" };
+    const group = el('<div class="setting-group"><p class="type-title">Navigation</p><p class="type-caption text-secondary"></p></div>');
+    const explain = () => { group.querySelector(".type-caption").textContent = LINES[root.dataset.navigation]; };
+    const options = preference("navigation", [["buttons", "Buttons"], ["gestures", "Gestures"]]);
+    options.addEventListener("click", explain);
+    explain();
+    group.append(options);
+    return group;
+  }
+
   // ---- the pages: title, line, content, and what can be done at the bottom
 
   const PAGES = [
@@ -132,7 +144,7 @@
     () => ({
       title: "move",
       line: "Screens sit side by side. Try it.",
-      content: [lesson(), el('<p class="type-body text-secondary">To go back:</p>'), preference("navigation", [["buttons", "Arrow below"], ["gestures", "Swipe the edge"]])],
+      content: [lesson(), navigation()],
       actions: [["Next", next]],
     }),
     () => ({ welcome: true, title: "all set", line: "Your phone is ready.", content: [], actions: [["Go to Home", finish]] }),
