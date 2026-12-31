@@ -1,6 +1,6 @@
 // What each category of Settings holds, except Personalization, whose controls are real and
 // live in settings.js. Wi-Fi, Bluetooth, and the other quick controls are the ones of the
-// Action Center, and the choices of the system are real too. The rest is sample content.
+// Action Center, and the choices of the system and of the screen lock are real too. The rest is sample content.
 
 window.briseSettingsPages = ({ el, choiceGroup, ask, open }) => {
   const words = (node, name, detail) => {
@@ -107,7 +107,8 @@ window.briseSettingsPages = ({ el, choiceGroup, ask, open }) => {
       ["timer", "Usage", () => [share("Screen", "38%", 38), share("Music", "17%", 17), share("Maps", "12%", 12), share("Messages", "6%", 6), share("Everything else", "27%", 27)]],
     ],
     privacy: [
-      ["lock", "Lock", () => [value("Screen lock", "PIN"), value("Fingerprint", "Two fingers"), choice("Lock after", ["At once", "5 s", "1 min"])]],
+      ["lock", "Lock", () => [choiceGroup("Screen lock", "lock", [["swipe", "Swipe"], ["pin", "PIN"], ["pattern", "Pattern"], ["password", "Password"]]),
+        choiceGroup("Or by", "biometric", [["none", "Nothing else"], ["fingerprint", "Fingerprint"], ["face", "Face"]]), choice("Lock after", ["At once", "5 s", "1 min"])]],
       ["privacy", "Permissions", () => [quick("location", "Location", "Turns it off for every app"), toggle("Camera access", "For every app", true), toggle("Microphone access", "For every app", true),
         value("Who used them today", "Maps, Camera, Phone")]],
       ["emergency", "Emergency", () => [value("Emergency contacts", "Marina"), toggle("Emergency call", "Press the power button five times", true)]],

@@ -105,6 +105,16 @@
     return group;
   }
 
+  // Any picture of the user's, beside the ones that come with the system. It stays in the page,
+  // and lasts as long as the visit.
+  function ownPicture() {
+    const cell = el(`<label class="wallpapers__one wallpapers__one--own">${glyph("photo")}<span class="type-caption">Your picture</span><input type="file" accept="image/*" aria-label="Choose a picture"></label>`);
+    const chosen = root.style.getPropertyValue("--wallpaper");
+    if (chosen) { cell.dataset.chosen = ""; cell.style.backgroundImage = chosen; }
+    cell.querySelector("input").addEventListener("change", (event) => { if (event.target.files[0]) window.brisePicture(event.target.files[0]); });
+    return cell;
+  }
+
   const PERSONAL = [
     ["theme", "Theme", () => [
       choiceGroup("Theme", "theme", [["dark", "Dark"], ["light", "Light"]]),
@@ -135,7 +145,16 @@
         const yes = await ask({ title: "Reset the Tile Grid?", text: "Your arrangement, sizes, and colors will be lost.", confirm: "Reset" });
         if (yes) window.briseHome.reset();
       });
-      return [choiceGroup("Grid density", "density", [["four", "Four"], ["six", "Six"]]), opacity, reset];
+      const wallpaper = el('<div class="setting-group"><p class="type-title">Wallpaper</p><div class="wallpapers"></div></div>');
+      wallpaper.querySelector(".wallpapers").append(...[...document.querySelectorAll('.panel input[name="wallpaper"]')].map(({ value, nextElementSibling }) => {
+        const button = el('<button class="wallpapers__one" type="button"></button>');
+        button.style.backgroundImage = `url(wallpapers/${value}.jpg)`;
+        button.setAttribute("aria-label", nextElementSibling.textContent);
+        button.setAttribute("aria-pressed", String(root.dataset.wallpaper === value && !root.style.getPropertyValue("--wallpaper")));
+        button.addEventListener("click", () => { window.brisePicture(null); setPreference("wallpaper", value); });
+        return button;
+      }), ownPicture());
+      return [wallpaper, choiceGroup("Grid density", "density", [["four", "Four"], ["six", "Six"]]), opacity, reset];
     }],
     // The sound of each app is sample content: it makes this section long enough to scroll.
     ["sound", "Sounds", () => [

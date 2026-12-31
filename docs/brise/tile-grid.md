@@ -74,6 +74,10 @@ The cost is legibility: the more transparent the Tiles, the more a bright or bus
 
 Only the wallpaper behind the Tile Grid is darkened. The Shelf, the App List, and the lock screen stay as they are.
 
+### The wallpaper
+
+The system comes with five [wallpapers](../../brand/wallpapers/README.md) and starts with `mural`. **Beside them there is always Your picture: any image of the user's.** No setting, theme, or version takes that choice away. None of the five carries the name or the mark, which would sit under the Tiles and under the words of the lock screen.
+
 The search and App List buttons, and the status bar, sit straight on the wallpaper. They are dark or light according to the wallpaper, not to the theme, and always light once the wallpaper is darkened.
 
 ## Arrangement

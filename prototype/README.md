@@ -19,10 +19,12 @@ Open `index.html` in a browser. Nothing needs to be installed or built to look a
 | `js/home-pages.js` | The Shelf and the App List, and paging between the three pages of Home |
 | `js/action-center.js` | The status bar, quick controls, and notifications |
 | `js/lock.js` | The lock screen |
+| `wallpapers/` | Light copies of the [wallpapers](../brand/wallpapers/README.md) |
 | `js/pivot.js` | The Pivot, used by Settings, Phone, and Clock |
 | `js/settings.js` | Settings, with Personalization, and the system dialog |
 | `js/settings-pages.js` | The other categories of Settings |
 | `js/phone.js` | Phone, and the screen of a call |
+| `js/unlock.js` | What the lock screen asks: PIN, pattern, or password |
 | `js/clock.js` | Clock, and the screen of an alarm that sounds |
 | `js/camera.js` | Camera, over a drawn scene |
 | `js/setup.js` | First-run setup |

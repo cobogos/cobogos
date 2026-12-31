@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-corner="modern" data-accent="cobogo" data-density="four" data-motion="full" data-navigation="buttons">
+<html lang="en" data-theme="dark" data-corner="modern" data-accent="cobogo" data-density="four" data-motion="full" data-navigation="buttons" data-lock="swipe" data-biometric="none" data-wallpaper="mural">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,8 +36,10 @@
         <p class="type-caption" id="lock-event">Design review<br>2 to 3 pm</p>
         <div class="lock__counts" id="lock-counts"></div>
       </div>
-      <p class="type-caption text-secondary lock__hint">Swipe up to unlock</p>
+      <button class="lock__sensor" type="button" id="lock-sensor" aria-label="Fingerprint" hidden></button>
+      <p class="type-caption lock__hint" id="lock-hint" role="status">Swipe up to unlock</p>
     </section>
+    <section class="unlock wallpaper" id="unlock" aria-label="Unlock" hidden></section>
     <section class="action-center" id="action-center" aria-label="Action center" hidden>
       <div class="action-center__scroll">
         <div class="action-center__header">
@@ -314,6 +316,36 @@
     </div>
   </fieldset>
 
+  <fieldset>
+    <legend>Screen lock</legend>
+    <div class="options">
+      <label><input type="radio" name="lock" value="swipe" checked><span>Swipe</span></label>
+      <label><input type="radio" name="lock" value="pin"><span>PIN</span></label>
+      <label><input type="radio" name="lock" value="pattern"><span>Pattern</span></label>
+      <label><input type="radio" name="lock" value="password"><span>Password</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Or by</legend>
+    <div class="options">
+      <label><input type="radio" name="biometric" value="none" checked><span>Nothing else</span></label>
+      <label><input type="radio" name="biometric" value="fingerprint"><span>Fingerprint</span></label>
+      <label><input type="radio" name="biometric" value="face"><span>Face</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Wallpaper</legend>
+    <div class="options">
+      <label><input type="radio" name="wallpaper" value="mural" checked><span>Mural</span></label>
+      <label><input type="radio" name="wallpaper" value="mural_dark"><span>Mural, dark</span></label>
+      <label><input type="radio" name="wallpaper" value="wave"><span>Wave</span></label>
+      <label><input type="radio" name="wallpaper" value="wave_dark"><span>Wave, dark</span></label>
+      <label><input type="radio" name="wallpaper" value="courtyard"><span>Courtyard</span></label>
+    </div>
+  </fieldset>
+
   <div>
     <button class="reset" type="button" id="restart-phone">Restart the phone</button>
     <button class="reset" type="button" id="start-setup">Set up the phone</button>
@@ -332,8 +364,9 @@
 <script src="js/home.js"></script>
 <script src="js/home-pages.js"></script>
 <script src="js/action-center.js"></script>
-<script src="js/lock.js"></script>
 <script src="js/pivot.js"></script>
+<script src="js/unlock.js"></script>
+<script src="js/lock.js"></script>
 <script src="js/settings-pages.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/phone.js"></script>

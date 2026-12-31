@@ -243,3 +243,43 @@ test("no category of Settings has more than four sections, and none is wider tha
     assert.equal(wide, 0, id);
   }
 });
+
+test("a PIN opens the phone, a wrong one says so, and five wrong ones make it wait", async () => {
+  await page.evaluate(`document.querySelector('.panel input[name="lock"][value="pin"]').click()`);
+  const type = async (digits) => { for (const digit of digits) await page.evaluate(`[...document.querySelectorAll("#unlock .keypad__key")].find((key) => key.textContent === "${digit}").click()`); };
+  const said = () => page.evaluate(`document.querySelector("#unlock [role=status]")?.textContent`);
+  await page.evaluate(`briseLock.lock(); briseLock.unlock()`);
+  assert.equal(await page.evaluate(`document.querySelector("#lock").hidden`), false);
+  await type("0000");
+  await until(`document.querySelector("#unlock [role=status]").textContent.startsWith("Wrong")`);
+  await type("1234");
+  await until(`document.querySelector("#lock").hidden`);
+  await page.evaluate(`briseLock.lock(); briseLock.unlock()`);
+  for (let wrong = 1; wrong <= 5; wrong += 1) { await type("0000"); await until(`!document.querySelector("#unlock .unlock__blocks [data-on]")`); }
+  assert.match(await said(), /Try again in/);
+  assert.equal(await page.evaluate(`document.querySelectorAll("#unlock .keypad__key").length`), 0);
+});
+
+test("a face opens it without asking, and the lock screen stays until the swipe", async () => {
+  await page.evaluate(`document.querySelector('.panel input[name="biometric"][value="face"]').click()`);
+  await page.evaluate(`briseLock.lock()`);
+  await until(`document.querySelector("#lock-sensor").dataset.by === "open"`);
+  assert.equal(await page.evaluate(`document.querySelector("#lock").hidden`), false);
+  await page.evaluate(`briseLock.unlock()`);
+  await until(`document.querySelector("#lock").hidden`);
+  await page.evaluate(`for (const [name, value] of [["biometric", "none"], ["lock", "swipe"]]) document.querySelector('.panel input[name="' + name + '"][value="' + value + '"]').click()`);
+});
+
+test("the user's own picture takes the place of the wallpaper, and a wallpaper of the system takes it back", async () => {
+  const shown = () => page.evaluate(`getComputedStyle(document.querySelector(".home")).backgroundImage`);
+  await page.evaluate(`(async () => {
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = 20;
+    canvas.getContext("2d").fillRect(0, 0, 20, 20);
+    await brisePicture(await new Promise((done) => canvas.toBlob(done)));
+  })()`);
+  assert.match(await shown(), /blob:/);
+  assert.equal(await page.evaluate(`document.documentElement.dataset.picture`), "dark");
+  await page.evaluate(`document.querySelector('.panel input[name="wallpaper"][value="wave"]').click()`);
+  assert.match(await shown(), /wave\.jpg/);
+  await page.evaluate(`document.querySelector('.panel input[name="wallpaper"][value="mural"]').click()`);
+});

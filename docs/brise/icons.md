@@ -23,7 +23,6 @@ They are on screen all day, so they are where CobogOS is recognized at a glance.
 | `battery`, `charging` | One block, solid as far as the charge goes, with a bolt cut out while charging |
 | `vibrate`, `silent` | The phone between its own shaking; a speaker cut by a line |
 | `airplane`, `alarm`, `dnd` | A plane, a clock with two bells, a disc with a bar |
-
 | `bluetooth`, `hotspot`, `cast`, `display`, `headset`, `headsetmic` | What the phone is connected to |
 | `vpn`, `ethernet`, `ethernet0`, `firewall`, `datasaver`, `roaming` | How it is connected. A VPN with no internet is `vpnerror`; the wall of the firewall is a cobogó |
 | `record`, `record1` to `record3`, `portrait`, `landscape`, `tty`, `sensorsoff`, `alarmdim` | The screen being recorded and its countdown, the rotation, a text telephone, the sensors off, an alarm that do not disturb silences |

@@ -2,7 +2,7 @@
 // closed sets are a data attribute on <html>, and the generated token file does the
 // rest. Tile Transparency is a slider, so it sets the token's value directly.
 
-const PREFERENCES = ["corner", "theme", "accent", "density", "motion", "navigation"];
+const PREFERENCES = ["corner", "theme", "accent", "density", "motion", "navigation", "lock", "biometric", "wallpaper"];
 const KEY = "cobogos.prototype.preferences";
 const root = document.documentElement;
 
@@ -36,6 +36,25 @@ for (const name of PREFERENCES) {
   }
   if (initial) root.dataset[name] = initial;
 }
+
+// A picture of the user's as the wallpaper, or none, to go back to the ones of the system. The
+// marks that sit on it are dark when its top is light.
+window.brisePicture = async (file) => {
+  root.style.removeProperty("--wallpaper");
+  delete root.dataset.picture;
+  if (file) {
+    const picture = await createImageBitmap(file);
+    const small = document.createElement("canvas");
+    small.width = small.height = 1;
+    const pen = small.getContext("2d");
+    pen.drawImage(picture, 0, 0, picture.width, picture.height / 10, 0, 0, 1, 1);
+    const [red, green, blue] = pen.getImageData(0, 0, 1, 1).data;
+    root.style.setProperty("--wallpaper", `url("${URL.createObjectURL(file)}")`);
+    root.dataset.picture = 0.299 * red + 0.587 * green + 0.114 * blue > 150 ? "light" : "dark";
+  }
+  document.querySelector(".panel").dispatchEvent(new Event("change"));
+};
+document.querySelectorAll('input[name="wallpaper"]').forEach((input) => input.addEventListener("change", () => window.brisePicture(null)));
 
 const accentName = document.querySelector("#accent-name");
 function showAccentName() {

@@ -176,7 +176,22 @@
 .app-row__icon--plain { color: var(--color-text-secondary); }
 .app-row__text { display: flex; flex-direction: column; min-width: 0; }
 .app-letter { flex: none; margin: var(--space-4) 0 0; color: var(--color-accent-text); }
-.wallpaper { background-image: radial-gradient(circle at 50% 50%, transparent 0 30%, var(--color-surface) 30% 38%, transparent 38%); background-size: calc(var(--size-touch-target) * 3) calc(var(--size-touch-target) * 3); }
+.wallpaper { background: var(--color-background) center / cover var(--wallpaper); }
+[data-wallpaper="mural"] { --wallpaper: url("../wallpapers/mural.jpg"); }
+[data-wallpaper="mural_dark"] { --wallpaper: url("../wallpapers/mural_dark.jpg"); }
+[data-wallpaper="wave"] { --wallpaper: url("../wallpapers/wave.jpg"); }
+[data-wallpaper="wave_dark"] { --wallpaper: url("../wallpapers/wave_dark.jpg"); }
+[data-wallpaper="courtyard"] { --wallpaper: url("../wallpapers/courtyard.jpg"); }
+/* What sits straight on the picture is dark or light by the picture, not by the theme (docs/brise/tile-grid.md). */
+:root { --marks: var(--color-text-on-accent); }
+/* A picture of the user's says by itself if it is light, in data-picture. */
+:is([data-wallpaper="mural"], [data-wallpaper="wave"], [data-picture="light"]):not([data-dimmed], [data-picture="dark"]) { --marks: var(--color-neutral-black); }
+.device__screen:not([data-locked], [data-cover], [data-over]):has(> .home:not([hidden])):not(:has(> .action-center:not([hidden]))) .status-bar { color: var(--marks); }
+/* Behind words, a picture is darkened from the edge they are at, and they are always light. */
+.lock.wallpaper { background-image: linear-gradient(color-mix(in srgb, var(--color-neutral-black) 45%, transparent), transparent 18%, transparent 42%, color-mix(in srgb, var(--color-neutral-black) 72%, transparent)), var(--wallpaper); color: var(--color-text-on-accent); }
+.unlock.wallpaper { background-image: linear-gradient(color-mix(in srgb, var(--color-neutral-black) 72%, transparent) 0 100%), var(--wallpaper); color: var(--color-text-on-accent); }
+.device__screen[data-locked] .status-bar { color: var(--color-text-on-accent); }
+
 
 /* The Tiles turn in from the left edge of the screen, one just after another (Turnstile and Feather together). */
 .tile--entering { animation: tile-enter var(--motion-duration-turnstile) var(--motion-easing-standard) both; animation-delay: var(--delay); }
@@ -453,6 +468,43 @@
 .lock__count { display: flex; align-items: center; gap: var(--space-2); }
 .lock__count svg { width: var(--size-icon); height: var(--size-icon); }
 .lock__hint { margin: var(--space-8) 0 0; text-align: center; }
+.lock__sensor { align-self: center; width: calc(var(--size-touch-target) * 1.5); aspect-ratio: 1; margin-top: var(--space-6); padding: 0; border: 0; border-radius: var(--radius-surface); background: color-mix(in srgb, var(--color-neutral-black) 45%, transparent); color: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.lock__sensor[hidden] { display: none; }
+.lock__sensor svg { width: calc(var(--size-icon) * 1.6); height: calc(var(--size-icon) * 1.6); }
+.lock__sensor:active, .lock__sensor[data-by="open"] { background: var(--color-accent-fill); }
+.lock__sensor + .lock__hint, .lock .lock__sensor:not([hidden]) + .lock__hint { margin-top: var(--space-3); }
+.lock__sensor[hidden] + .lock__hint { margin-top: var(--space-8); }
+
+/* ---- unlock */
+.unlock { position: absolute; inset: 0; z-index: 4; }
+.unlock[hidden] { display: none; }
+.unlock__page { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(var(--size-status-bar) + var(--space-5)) var(--space-5) var(--space-5); }
+.unlock__page header p { margin: var(--space-2) 0 0; min-height: calc(var(--type-title-font-size) * 1.4); }
+.unlock__entry { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-8); padding-bottom: var(--space-4); }
+.unlock__blocks { display: grid; grid-template-columns: repeat(4, var(--size-icon)); justify-content: center; gap: var(--space-3); }
+.unlock__blocks span { aspect-ratio: 1; border-radius: var(--radius-inner); background: currentColor; opacity: 0.3; }
+.unlock__blocks span[data-on] { opacity: 1; }
+.unlock .keypad__key { background: color-mix(in srgb, var(--color-neutral-black) 45%, transparent); color: inherit; }
+.unlock .keypad__key svg { width: var(--size-icon); height: var(--size-icon); }
+.unlock__emergency { align-self: center; min-height: var(--size-touch-target); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-control); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.unlock__password { display: flex; flex-direction: column; gap: var(--space-3); margin-block: auto; padding-bottom: 45%; /* the keyboard of the phone takes the bottom */ }
+.unlock__password .field { border-color: currentColor; background: transparent; color: inherit; }
+.unlock__entry .clock__big { margin-bottom: auto; }
+.wall { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tile-gap); touch-action: none; cursor: pointer; }
+.wall__block { aspect-ratio: 1; border-radius: var(--radius-control); background: color-mix(in srgb, var(--color-neutral-black) 45%, transparent); display: flex; align-items: center; justify-content: center; }
+.wall__block::after { content: ""; width: 26%; aspect-ratio: 1; border-radius: var(--radius-inner); background: currentColor; opacity: 0.45; }
+.wall__block[data-on] { background: var(--color-accent-fill); }
+.wall__block[data-on]::after { opacity: 1; }
+.wall svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wall polyline { fill: none; stroke: currentColor; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; }
+.wallpapers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tile-gap); }
+.wallpapers__one { aspect-ratio: 3 / 4; padding: 0; border: calc(var(--border-width) * 2) solid transparent; border-radius: var(--radius-control); background: center / cover border-box; cursor: pointer; }
+.wallpapers__one--own { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); background-color: var(--color-surface); color: var(--color-text-primary); }
+.wallpapers__one--own[data-chosen] { color: transparent; }
+.wallpapers__one--own svg { width: var(--size-icon); height: var(--size-icon); }
+.wallpapers__one--own input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.wallpapers__one--own:focus-within { outline: var(--border-width) solid var(--color-text-primary); outline-offset: var(--border-width); }
+.wallpapers__one[aria-pressed="true"], .wallpapers__one[data-chosen] { border-color: var(--color-text-primary); }
 .lock--settling { transition: transform var(--motion-duration-panel) var(--motion-easing-standard); }
 .device__screen[data-locked] .status-bar { pointer-events: none; }
 

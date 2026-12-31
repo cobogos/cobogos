@@ -133,7 +133,7 @@
     () => ({
       title: "lock",
       line: "Choose how to unlock it.",
-      content: [rows(LOCKS.map(([id, name]) => [id, name]), lock, (id) => { lock = id; draw(); })],
+      content: [rows(LOCKS.map(([id, name]) => [id, name]), lock, (id) => { lock = id; document.querySelector(`.panel input[name="lock"][value="${id}"]`)?.click(); draw(); })],
       actions: lock ? [["Next", next]] : [["Skip", next, true]],
     }),
     () => {
