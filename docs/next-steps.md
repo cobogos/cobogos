@@ -4,14 +4,14 @@ Where the work stands and what to do next, in order. Read this first when pickin
 
 ## Where the work stands
 
-Two repositories are in the `cobogos` organization on GitHub, and two more exist only on the maintainer's machine, waiting to be published:
+Four repositories exist, in the `cobogos` organization on GitHub:
 
 | Repository | Holds | Visibility |
 |---|---|---|
 | `cobogos` | The specification, Brise, Home, the tile API, and the prototype. The Android code is on the branch `feat/v1`, not yet on `main`. | Public since 2026-12-30 |
 | `website` | The single-page site for `cobogos.org` | Private |
-| `vendor_cobogos` | What goes into the image | Not published yet |
-| `manifest` | Which repositories make up the system | Not published yet |
+| `vendor_cobogos` | What goes into the image | Private until the Android code is on `main`: its pages link there |
+| `manifest` | Which repositories make up the system | Private, for the same reason |
 
 The three steps that come before the first version number are done at working level (see [roadmap.md](./roadmap.md)): the brand identity, the Brise prototype, which the maintainer closed on 2026-12-30, and the website. Home, the tile API, and the build configuration of the image are written. The first image for the emulator is being built, and nothing has been seen running in one yet.
 
