@@ -10,12 +10,11 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.RemoteException
 import android.util.Log
+import android.window.ITaskSnapshotListener
+import android.window.TaskSnapshot
 import com.android.wm.shell.splitscreen.ISplitScreen
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.cobogos.home.HomeModel
 import org.cobogos.home.apps.App
@@ -26,8 +25,18 @@ import org.cobogos.home.grid.TileId
  * home/permissions.json, which only the system image can give.
  */
 class PlatformTasks(private val context: Context, private val model: HomeModel, private val scope: CoroutineScope, private val io: CoroutineDispatcher) : RecentTasks {
-    private val current = MutableStateFlow(emptyList<RecentTask>())
-    override val tasks = current.asStateFlow()
+    private val cards = Cards()
+    override val tasks = cards.tasks
+
+    // Android takes the picture of the app just left after its card is on screen.
+    private val listener = object : ITaskSnapshotListener.Stub() {
+        override fun onTaskSnapshotChanged(taskId: Int, taskSnapshot: TaskSnapshot) { taskSnapshot.wrapToBitmap()?.let { cards.taken(taskId, it) } }
+        override fun onTaskSnapshotReleased(taskId: Int) = Unit
+    }
+
+    init {
+        scope.launch(io) { ask { it.taskSnapshotManager.registerTaskSnapshotListener(listener) } }
+    }
 
     /** The door to split screen. SystemUI hands it over when it connects. */
     @Volatile
@@ -40,12 +49,8 @@ class PlatformTasks(private val context: Context, private val model: HomeModel, 
             @Suppress("DEPRECATION") // It gives an ordinary app only its own tasks, and the launcher all of them.
             val found = context.getSystemService(ActivityManager::class.java).getRecentTasks(MOST_TASKS, ActivityManager.RECENT_IGNORE_UNAVAILABLE)
             // The cards come at once, and each picture as soon as it is read.
-            val old = current.value.associateBy { it.id }
-            current.value = found.asReversed().mapNotNull { info -> appOf(info, apps)?.let { RecentTask(info.taskId, it, old[info.taskId]?.snapshot) } }
-            for (info in found) {
-                val snapshot = snapshotOf(info.taskId) ?: continue
-                current.update { all -> all.map { if (it.id == info.taskId) it.copy(snapshot = snapshot) else it } }
-            }
+            cards.show(found.asReversed().mapNotNull { info -> appOf(info, apps)?.let { RecentTask(info.taskId, it) } })
+            for (info in found) snapshotOf(info.taskId)?.let { cards.found(info.taskId, it) }
         }
     }
 
@@ -89,12 +94,12 @@ class PlatformTasks(private val context: Context, private val model: HomeModel, 
     }
 
     override fun close(task: RecentTask) {
-        current.update { all -> all.filter { it.id != task.id } }
+        cards.remove(task.id)
         scope.launch(io) { ask { it.removeTask(task.id) } }
     }
 
     override fun closeAll() {
-        current.value = emptyList()
+        cards.show(emptyList())
         scope.launch(io) { ask { it.removeAllVisibleRecentTasks() } }
     }
 

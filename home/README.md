@@ -50,6 +50,8 @@ Under `src/main/kotlin/org/cobogos/home/`:
 | `personal/` | Personalization |
 | `system/` | What Home changes in the rest of the phone |
 
+The build makes the app smaller and renames what it can. A method that the platform calls by name, on a class the app does not carry, is listed in [`keep.pro`](./keep.pro).
+
 The `aidl/` files and [`platform/stubs`](../platform/README.md) describe the parts of Android that the public SDK leaves out.
 
 ## Rules to keep
