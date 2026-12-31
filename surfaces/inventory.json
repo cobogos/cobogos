@@ -1,0 +1,597 @@
+{
+  "version": 1,
+  "surfaces": [
+    {
+      "id": "home.tile-grid",
+      "name": "Tile Grid",
+      "owner": "Home",
+      "open": [
+        "input keyevent KEYCODE_HOME"
+      ],
+      "state": "Native",
+      "icons": "Base"
+    },
+    {
+      "id": "home.arrangement",
+      "name": "Arrangement Mode",
+      "owner": "Home",
+      "open": [
+        "input keyevent KEYCODE_HOME",
+        "input swipe 150 1320 150 1320 900"
+      ],
+      "state": "Native",
+      "icons": "Base"
+    },
+    {
+      "id": "home.app-list",
+      "name": "App List",
+      "owner": "Home",
+      "open": [
+        "input keyevent KEYCODE_HOME",
+        "input swipe 900 1200 150 1200 200"
+      ],
+      "state": "Native",
+      "icons": "Base"
+    },
+    {
+      "id": "home.shelf",
+      "name": "Shelf",
+      "owner": "Home",
+      "open": [
+        "input keyevent KEYCODE_HOME",
+        "input swipe 150 1200 900 1200 200"
+      ],
+      "state": "Native",
+      "icons": "Base"
+    },
+    {
+      "id": "home.multitasking",
+      "name": "Multitasking",
+      "owner": "Home",
+      "open": [
+        "input keyevent KEYCODE_APP_SWITCH"
+      ],
+      "state": "Native",
+      "icons": "Base"
+    },
+    {
+      "id": "home.personalization",
+      "name": "Personalization",
+      "owner": "Home",
+      "open": [
+        "am start -a org.cobogos.action.PERSONALIZATION"
+      ],
+      "state": "Native",
+      "icons": "Base"
+    },
+    {
+      "id": "systemui.lock-screen",
+      "name": "Lock screen",
+      "owner": "SystemUI",
+      "open": [
+        "input keyevent KEYCODE_SLEEP",
+        "input keyevent KEYCODE_WAKEUP"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.lock-entry",
+      "name": "PIN, pattern, and password entry",
+      "owner": "SystemUI",
+      "open": [
+        "input keyevent KEYCODE_SLEEP",
+        "input keyevent KEYCODE_WAKEUP",
+        "input swipe 540 1800 540 600 200"
+      ],
+      "state": "Leak",
+      "icons": "Upstream",
+      "note": "Needs a PIN set on the device."
+    },
+    {
+      "id": "systemui.status-bar",
+      "name": "Status bar",
+      "owner": "SystemUI",
+      "open": [
+        "input keyevent KEYCODE_HOME"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.notifications",
+      "name": "Action Center: notifications",
+      "owner": "SystemUI",
+      "open": [
+        "cmd statusbar expand-notifications"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.quick-controls",
+      "name": "Action Center: Quick Controls",
+      "owner": "SystemUI",
+      "open": [
+        "cmd statusbar expand-settings"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.heads-up",
+      "name": "Notification arriving on top of an app",
+      "owner": "SystemUI",
+      "open": [
+        "cmd notification post -t Ana surface 'be there in ten minutes'"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.volume",
+      "name": "Volume",
+      "owner": "SystemUI",
+      "open": [
+        "input keyevent KEYCODE_VOLUME_UP"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.power-menu",
+      "name": "Power menu",
+      "owner": "SystemUI",
+      "open": [
+        "input keyevent --longpress KEYCODE_POWER"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.navigation-buttons",
+      "name": "Navigation buttons",
+      "owner": "SystemUI",
+      "open": [
+        "cmd overlay enable com.android.internal.systemui.navbar.threebutton",
+        "input keyevent KEYCODE_HOME"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.screenshot",
+      "name": "Screenshot preview",
+      "owner": "SystemUI",
+      "open": [
+        "input keyevent KEYCODE_SYSRQ"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.toast",
+      "name": "Toast",
+      "owner": "SystemUI",
+      "open": [
+        "cmd clipboard set text surface"
+      ],
+      "state": "Leak",
+      "icons": "None",
+      "note": "Shown by the system on behalf of an app."
+    },
+    {
+      "id": "systemui.biometric",
+      "name": "Fingerprint and face prompt",
+      "owner": "SystemUI",
+      "open": [
+        "am start -a android.settings.BIOMETRIC_ENROLL"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.permission",
+      "name": "Permission request",
+      "owner": "PermissionController",
+      "open": [
+        "am start -a android.intent.action.MANAGE_PERMISSIONS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "systemui.media-output",
+      "name": "Media output picker",
+      "owner": "SystemUI",
+      "open": [
+        "am start -a com.android.settings.panel.action.MEDIA_OUTPUT"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "framework.dialog",
+      "name": "System dialog",
+      "owner": "Framework",
+      "open": [
+        "am crash com.android.settings"
+      ],
+      "state": "Leak",
+      "icons": "None",
+      "note": "Drawn by the framework theme."
+    },
+    {
+      "id": "framework.share",
+      "name": "Share sheet",
+      "owner": "Framework",
+      "open": [
+        "am start -a android.intent.action.CHOOSER --eu android.intent.extra.INTENT content://none"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "framework.resolver",
+      "name": "Choosing between apps",
+      "owner": "Framework",
+      "open": [
+        "am start -a android.intent.action.VIEW -d geo:0,0"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "framework.boot-animation",
+      "name": "Boot animation",
+      "owner": "Framework",
+      "open": [
+        "setprop service.bootanim.exit 0; setprop ctl.start bootanim"
+      ],
+      "state": "Leak",
+      "icons": "None",
+      "note": "Ready in brand/, and not in the image yet."
+    },
+    {
+      "id": "settings.root",
+      "name": "Settings root",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.network",
+      "name": "Network",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.WIRELESS_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.wifi",
+      "name": "Wi-Fi",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.WIFI_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.bluetooth",
+      "name": "Bluetooth",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.BLUETOOTH_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.apps",
+      "name": "Apps",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.APPLICATION_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.notifications",
+      "name": "Notifications",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.NOTIFICATION_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.battery",
+      "name": "Battery",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.intent.action.POWER_USAGE_SUMMARY"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.storage",
+      "name": "Storage",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.INTERNAL_STORAGE_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.sound",
+      "name": "Sound",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.SOUND_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.display",
+      "name": "Display",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.DISPLAY_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.accessibility",
+      "name": "Accessibility",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.ACCESSIBILITY_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.security",
+      "name": "Security",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.SECURITY_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.privacy",
+      "name": "Privacy",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.PRIVACY_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.location",
+      "name": "Location",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.LOCATION_SOURCE_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.system",
+      "name": "System",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.SYSTEM_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.about",
+      "name": "About the phone",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.DEVICE_INFO_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.language",
+      "name": "Languages",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.LOCALE_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "settings.date",
+      "name": "Date and time",
+      "owner": "Settings",
+      "open": [
+        "am start -a android.settings.DATE_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "setup.wizard",
+      "name": "First-run setup",
+      "owner": "SetupWizard",
+      "open": [
+        "am start -a org.lineageos.setupwizard.LINEAGE_SETUP"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.phone",
+      "name": "Phone",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.DIAL"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.call",
+      "name": "Call",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.CALL -d tel:5551234"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.messages",
+      "name": "Messages",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.MAIN -c android.intent.category.APP_MESSAGING"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.contacts",
+      "name": "Contacts",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.MAIN -c android.intent.category.APP_CONTACTS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.clock",
+      "name": "Clock",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.SHOW_ALARMS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.calculator",
+      "name": "Calculator",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.MAIN -c android.intent.category.APP_CALCULATOR"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.calendar",
+      "name": "Calendar",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.MAIN -c android.intent.category.APP_CALENDAR"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.files",
+      "name": "Files",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.MAIN -c android.intent.category.APP_FILES"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.camera",
+      "name": "Camera",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.media.action.STILL_IMAGE_CAMERA"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.gallery",
+      "name": "Gallery",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.MAIN -c android.intent.category.APP_GALLERY"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.music",
+      "name": "Music",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.MAIN -c android.intent.category.APP_MUSIC"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.browser",
+      "name": "Browser",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.intent.action.VIEW -d https://cobogos.org"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.recorder",
+      "name": "Recorder",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.provider.MediaStore.RECORD_SOUND"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.keyboard",
+      "name": "Keyboard",
+      "owner": "Core app",
+      "open": [
+        "am start -a android.settings.APP_SEARCH_SETTINGS"
+      ],
+      "state": "Leak",
+      "icons": "Upstream"
+    },
+    {
+      "id": "app.updater",
+      "name": "Updater",
+      "owner": "Core app",
+      "open": [
+        "am start -n org.lineageos.updater/.UpdatesActivity"
+      ],
+      "state": "Leak",
+      "icons": "Upstream",
+      "note": "In-system updates are deferred; whether the app stays is open."
+    }
+  ]
+}
