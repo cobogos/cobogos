@@ -14,6 +14,8 @@ flowchart LR
     wakeups -->|"on time"| receiver["RingReceiver"] --> service["RingService<br/>sound, vibration"]
     service --> ring["RingActivity<br/>or a notification"]
     ring -->|"Stop, Snooze"| service --> model
+    model -->|"Glance"| tile["ClockTile<br/>the Tile on Home"]
+    tile -->|"Pause, Resume"| model
     boot["The phone started,<br/>or its clock changed"] --> reschedule["RescheduleReceiver"] --> model
 ```
 
@@ -24,6 +26,7 @@ flowchart LR
 - **A timer** counts from when the phone started, and not from the hour, so changing the hour does not change it.
 - **Two at once.** `ClockModel.due` says which of two sounds. An alarm takes the place of a timer or of an earlier alarm, which is put off. A timer never takes the place of an alarm: it comes back each minute until the alarm is answered.
 - **Once.** A timer that has sounded does not wake the phone up again. What sounds follows the state, so canceling the timer or turning the alarm off in the app ends it.
+- **On the Tile.** Each time the wake-ups are set, `ClockTile` says what the Tile shows, through the [tile API](../tiles/README.md). For a timer it says when it ends, and Home counts, so this app does nothing meanwhile. When Home starts to show the Tile it asks, in `SeenReceiver`.
 - **On screen.** Android opens `RingActivity` over the lock screen when the phone is not in use, and shows a notification when it is.
 
 ## Where things are
@@ -35,6 +38,7 @@ Under `src/main/kotlin/org/cobogos/clock/`:
 | `Alarms.kt`, `Countdown.kt` | What an alarm, a timer, and a stopwatch are, and when each sounds. No Android. |
 | `ClockState.kt`, `ClockModel.kt` | Everything the app keeps, and everything that changes it |
 | `ClockApplication.kt` | Makes the model once, with the storage, the time, and the wake-ups of Android |
+| `Glance.kt`, `ClockTile.kt` | The one thing worth saying outside the app (no Android), and saying it on the Tile |
 | `ClockActivity.kt` | The screen |
 | `RequestActivity.kt` | What other apps ask for, by the intents of `android.provider.AlarmClock` |
 | `ring/` | What sounds: the receivers, the service, its notifications, and the screen over the lock screen |

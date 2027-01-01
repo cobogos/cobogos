@@ -42,6 +42,7 @@ roborazzi {
 
 dependencies {
     implementation(project(":brise:library"))
+    implementation(project(":tiles:api"))
     implementation(libs.activity.compose)
     implementation(libs.androidx.core)
     implementation(libs.coroutines.android)

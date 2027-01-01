@@ -15,7 +15,7 @@ import org.cobogos.clock.ring.RingReceiver
 
 /** Makes everything once. All of it works before the phone is first unlocked, because an alarm has to. */
 class ClockApplication : Application() {
-    val model: ClockModel by lazy { ClockModel(FileStorage(this), AlarmManagerWakeups(this), PhoneTime) }
+    val model: ClockModel by lazy { ClockModel(FileStorage(this), AlarmManagerWakeups(this), PhoneTime, ClockTile(this)::show) }
 
     override fun onCreate() {
         super.onCreate()

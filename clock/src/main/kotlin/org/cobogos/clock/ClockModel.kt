@@ -31,7 +31,12 @@ sealed interface Sounding {
 }
 
 /** The only place where the state changes. Each change is kept, and sets the next time the phone wakes up. */
-class ClockModel(private val storage: Storage, private val wakeups: Wakeups, private val time: Time) {
+class ClockModel(
+    private val storage: Storage,
+    private val wakeups: Wakeups,
+    private val time: Time,
+    private val show: (Glance) -> Unit = {},
+) {
     private val current = MutableStateFlow(read())
     val state: StateFlow<ClockState> = current
 
@@ -56,6 +61,7 @@ class ClockModel(private val storage: Storage, private val wakeups: Wakeups, pri
         val next = state.value.alarms.first(time.now(), time.zone())
         wakeups.alarmAt(next?.first, next?.second)
         wakeups.timerAt(state.value.timer?.endsAt?.takeIf { it != rang })
+        show(state.value.glance(time.now(), time.sinceStart(), time.zone()))
     }
 
     /**

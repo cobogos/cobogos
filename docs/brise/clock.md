@@ -22,6 +22,10 @@ A Pivot of four sections.
 - A timer that ended shows the same two answers on its page as on the screen that sounds: Stop, and 1 more minute.
 - Numbers are tabular, so nothing moves as they change.
 
+## The Tile
+
+It says one thing. While there is a timer, what is left of it, counting, with Pause or Resume where a button fits. With none, the next alarm and its day. With neither, it is the icon.
+
 ## An alarm that sounds
 
 The whole screen is the Accent, as in a [call](./phone.md#a-call): what it is, the time, and two buttons, Stop and Snooze. For a timer, the second one is 1 more minute. Back does not leave it.

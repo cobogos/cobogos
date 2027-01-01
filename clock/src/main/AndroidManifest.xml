@@ -12,6 +12,11 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Where the Tile of the app is drawn. -->
+    <queries>
+        <provider android:authorities="org.cobogos.tiles" />
+    </queries>
+
     <application
         android:name=".ClockApplication"
         android:allowBackup="true"
@@ -72,6 +77,19 @@
         <receiver
             android:name=".ring.RingReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".HoldReceiver"
+            android:exported="false" />
+
+        <!-- Exported because Home sends it. What counts is what Home answers when asked. -->
+        <receiver
+            android:name=".SeenReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.cobogos.tiles.SEEN" />
+            </intent-filter>
+        </receiver>
 
         <!-- Exported because Android sends these; it is the only one that can. -->
         <receiver
