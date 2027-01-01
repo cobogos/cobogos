@@ -66,15 +66,21 @@ Measured on the emulator on 2027-01-01, as the time the main thread worked in ea
 |---|---|---|---|---|
 | Home, opening an app and coming back | 95 | 0.5 ms | 8.1 ms | 1 |
 | Home, scrolling the Tile Grid | 120 | 0.9 ms | 4.2 ms | 0 |
+| Home, scrolling the App List | 153 | 1.3 ms | 5.1 ms | 0 |
 | Action Center, scrolling 12 notifications | 226 | 0.9 ms | 3.1 ms | 0 |
 | Settings, scrolling the first page | 211 | 0.4 ms | 1.5 ms | 0 |
+| Settings, scrolling Display, Internet, Sound, and All apps | 90 to 120 each | 0.4 to 1.0 ms | 3.2 ms | 0 |
 | Clock, swiping between its pages | 156 | 1.8 ms | 7.5 ms | 0 |
 | Clock, a timer running for 10 s | 80 | 0.3 ms | 0.8 ms | 0 |
 | Clock, the stopwatch running for 10 s | 198 | 0.4 ms | 1.3 ms | 0 |
 
-Opening the Action Center, the heaviest frame has 6 ms of work. With nothing happening, SystemUI worked 3 ms in 15 s. From nothing, Settings opens in 294 ms and Clock in 184 ms.
+Opening the Action Center, the heaviest frame has 6 ms of work. With nothing happening, SystemUI worked 3 ms in 15 s. From nothing, Home opens in about 150 ms, Settings in 294 ms, its inner pages in 212 to 334 ms, and Clock in 184 ms.
 
-Still to look at: in Home, several Tiles changing at once, the App List, and starting; in Settings, the pages inside each category; in Clock, an alarm after a restart; and everything from setup on.
+Starting, the emulator was ready 10.3 s after it was turned on and showed the lock screen at 16.8 s: the 6.5 s between are the boot animation, which finishes its turn (up to 1.8 s) and then closes (4.1 s). With nothing opened, 1.2 GB of memory was in use, of which SystemUI had 167 MB, Clock 30 MB, and Home 26 MB. An alarm sounded after a restart with the phone still locked by a PIN.
+
+Seen and not yet right: the inner pages of Settings have their title in another weight and with a capital, and the volume icons of Android; in setup, "Internet" and "Set a PIN" have a capital and the other titles do not.
+
+Still to look at: in Home, several Tiles changing at once; the Soft and Classic corners of everything above; and what the Brise library costs by itself.
 
 ### Measure the wallpaper inside the Tiles on a phone
 
