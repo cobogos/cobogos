@@ -6,12 +6,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -57,7 +63,17 @@ const val PIVOT_LIMIT = 4
 /** How finely a title is measured when it does not fit. It is a precision, not a size. */
 private val FIT_STEP = 1.sp // rule: not a type size
 
-class PivotSection(val icon: BriseIcon, val label: String, val content: @Composable ColumnScope.() -> Unit)
+/** A section. What may grow without end, such as people or calls, is given as [rows]: only the ones in sight are made. */
+class PivotSection private constructor(val icon: BriseIcon, val label: String, internal val content: (@Composable ColumnScope.() -> Unit)?, internal val rows: (LazyListScope.() -> Unit)?) {
+    constructor(icon: BriseIcon, label: String, content: @Composable ColumnScope.() -> Unit) : this(icon, label, content, null)
+
+    companion object {
+        fun list(icon: BriseIcon, label: String, rows: LazyListScope.() -> Unit) = PivotSection(icon, label, null, rows)
+    }
+}
+
+/** How far a list went, for the head. Its first row is the room of the head, so past it the head is folded. */
+private fun LazyListState.gone(): Float = if (firstVisibleItemIndex == 0) firstVisibleItemScrollOffset.toFloat() else Float.MAX_VALUE
 
 /** How far the head is folded with a page scrolled by [scroll], when it folds over [range]. */
 internal fun foldedBy(scroll: Float, range: Float, motion: MotionLevel): Float {
@@ -76,6 +92,7 @@ fun Pivot(title: String, sections: List<PivotSection>, modifier: Modifier = Modi
     require(sections.size in 1..PIVOT_LIMIT) { "a Pivot has at most $PIVOT_LIMIT sections" }
     val tokens = Brise.tokens
     val scrolls = List(sections.size) { rememberScrollState() }
+    val lists = List(sections.size) { rememberLazyListState() }
     val density = LocalDensity.current
     var headerHeight by remember { mutableFloatStateOf(0f) }
     var titleTop by remember { mutableFloatStateOf(0f) }
@@ -89,7 +106,10 @@ fun Pivot(title: String, sections: List<PivotSection>, modifier: Modifier = Modi
         headerHeight + tokens.space5.toPx() - smallLine - tokens.space2.toPx() + icons
     }
     fun fold(): Float {
-        fun of(page: Int) = scrolls.getOrNull(page)?.let { foldedBy(it.value.toFloat(), range(), tokens.motion) } ?: 0f
+        fun of(page: Int): Float {
+            val section = sections.getOrNull(page) ?: return 0f
+            return foldedBy(if (section.rows == null) scrolls[page].value.toFloat() else lists[page].gone(), range(), tokens.motion)
+        }
         // Between two sections, the title is between what each of them asks for.
         val at = state.currentPage + state.currentPageOffsetFraction
         val left = floor(at).toInt()
@@ -143,7 +163,7 @@ fun Pivot(title: String, sections: List<PivotSection>, modifier: Modifier = Modi
                 // so what counts or listens there waits, as it does when the whole app is out of sight.
                 val seen by remember(state, page) { derivedStateOf { abs(state.getOffsetDistanceInPages(page)) < 1f } }
                 val owner = rememberLifecycleOwner(if (seen) Lifecycle.State.RESUMED else Lifecycle.State.CREATED)
-                CompositionLocalProvider(LocalLifecycleOwner provides owner) { Page(sections[page], scrolls[page], headHeight) }
+                CompositionLocalProvider(LocalLifecycleOwner provides owner) { Page(sections[page], scrolls[page], lists[page], headHeight) }
             }
         }.map { it.measure(constraints) }
 
@@ -155,14 +175,22 @@ fun Pivot(title: String, sections: List<PivotSection>, modifier: Modifier = Modi
 }
 
 @Composable
-private fun Page(section: PivotSection, scroll: ScrollState, headHeight: Int) {
+private fun Page(section: PivotSection, scroll: ScrollState, list: LazyListState, headHeight: Int) {
     val tokens = Brise.tokens
     val top = with(LocalDensity.current) { headHeight.toDp() } + tokens.space5
-    Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(start = tokens.space5, top = top, end = tokens.space5, bottom = tokens.space6),
-        Arrangement.spacedBy(tokens.space5),
-        content = section.content,
-    )
+    section.rows?.let { rows ->
+        LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(start = tokens.space5, end = tokens.space5, bottom = tokens.space6)) {
+            item(contentType = "head") { Spacer(Modifier.height(top)) }
+            rows()
+        }
+    }
+    section.content?.let { content ->
+        Column(
+            Modifier.fillMaxSize().verticalScroll(scroll).padding(start = tokens.space5, top = top, end = tokens.space5, bottom = tokens.space6),
+            Arrangement.spacedBy(tokens.space5),
+            content = content,
+        )
+    }
 }
 
 @Composable

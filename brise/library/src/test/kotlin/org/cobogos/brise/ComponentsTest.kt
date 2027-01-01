@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -87,6 +88,24 @@ class ComponentsTest {
         compose.onNodeWithText("Tile").performClick()
         compose.onNodeWithText("Tile").performTouchInput { longClick() }
         assertEquals(listOf("tap", "hold"), log)
+    }
+
+    @Test
+    fun `a pivot with a long list makes only the rows in sight, and folds its title as it scrolls`() {
+        val made = mutableSetOf<Int>()
+        compose.setContent {
+            BriseTheme {
+                Pivot("people", listOf(PivotSection.list(BriseIcons.Contact, "People") { items(1000) { made += it; Text("Person $it") } }, PivotSection(BriseIcons.Clock, "Recent") {}))
+            }
+        }
+        // The sections go up as the title shrinks.
+        fun tabs() = compose.onNodeWithText("Recent").fetchSemanticsNode().boundsInRoot.top
+        compose.waitForIdle()
+        assertTrue("made ${made.size}", made.size in 5..60)
+        val before = tabs()
+        compose.onRoot().performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        assertTrue("the sections went from $before to ${tabs()}", tabs() < before - 20)
     }
 
     @Test

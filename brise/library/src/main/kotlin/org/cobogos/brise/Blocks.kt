@@ -60,6 +60,9 @@ private const val EMPTIED = 0.45f
 /** What is darker than the Accent on a page in the Accent: this much black over it. */
 private const val ON_ACCENT = 0.18f
 
+/** The quiet fill of what can be touched on a page in the Accent. */
+val BriseTokens.fillQuietOnAccent: Color get() = colorNeutralBlack.copy(alpha = ON_ACCENT)
+
 /** Numbers as wide as each other, so that nothing moves as they change. */
 val TextStyle.tabular: TextStyle get() = copy(fontFeatureSettings = "tnum")
 
@@ -150,7 +153,7 @@ fun TakeOver(title: String, line: String, modifier: Modifier = Modifier, top: Dp
 @Composable
 fun RowScope.Answer(text: String, onClick: () -> Unit, plain: Boolean = false) {
     val tokens = Brise.tokens
-    val fill = if (plain) tokens.colorNeutralBlack.copy(alpha = ON_ACCENT) else tokens.colorTextOnAccent
+    val fill = if (plain) tokens.fillQuietOnAccent else tokens.colorTextOnAccent
     Box(
         Modifier.weight(1f).pressable(onClick).background(fill, tokens.shapeControl).heightIn(min = tokens.sizeTouchTarget + tokens.space3).padding(horizontal = tokens.space3),
         contentAlignment = Alignment.Center,

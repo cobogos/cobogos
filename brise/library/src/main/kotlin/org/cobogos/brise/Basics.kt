@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -51,6 +53,24 @@ fun Text(
     overflow: TextOverflow = TextOverflow.Ellipsis,
 ) {
     BasicText(text, modifier, style.merge(color = color, textAlign = align), overflow = overflow, maxLines = maxLines)
+}
+
+/** How finely a title is measured when it does not fit. It is a precision, not a size. */
+private val FIT_STEP = 1.sp // rule: not a type size
+
+/** One line in the Display role that always fits: it steps down, never below the Pivot size. */
+@Composable
+fun FittedText(text: String, modifier: Modifier = Modifier, color: Color = LocalContentColor.current, align: TextAlign = TextAlign.Unspecified) {
+    val tokens = Brise.tokens
+    BasicText(
+        text,
+        modifier,
+        tokens.typeDisplay.merge(color = color, textAlign = align),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(tokens.typePivot.fontSize, tokens.typeDisplay.fontSize, FIT_STEP),
+    )
 }
 
 /** Text in the Overline role, which is set in capitals. */
