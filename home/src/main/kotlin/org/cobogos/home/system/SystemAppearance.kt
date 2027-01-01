@@ -57,6 +57,9 @@ suspend fun Platform.follow(preferences: Flow<BrisePreferences>) = preferences.m
         } catch (error: SecurityException) {
             // One part of Android keeps its look. It must not take the home screen down with it.
             Log.w("Appearance", "Android refused the overlay $name", error)
+        } catch (error: IllegalArgumentException) {
+            // A Home newer than the image, which does not have this one yet.
+            Log.w("Appearance", "the image has no overlay $name", error)
         }
     }
 }

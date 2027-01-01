@@ -31,6 +31,7 @@ class SystemAppearanceTest {
         val on = mutableSetOf<String>()
         val calls = mutableListOf<String>()
         var refused = ""
+        var answer: () -> RuntimeException = { SecurityException("not allowed") }
         val opacities = mutableListOf<Int>()
 
         override fun setDark(dark: Boolean) {
@@ -43,7 +44,7 @@ class SystemAppearanceTest {
 
         override fun setOverlay(name: String, on: Boolean) {
             calls += name
-            if (name == refused) throw SecurityException("not allowed")
+            if (name == refused) throw answer()
             if (on) this.on += name else this.on -= name
         }
     }
@@ -91,6 +92,14 @@ class SystemAppearanceTest {
         assertEquals(listOf("framework", "systemui", "settings", "keyboard", "setup").map { "org.cobogos.overlay.$it.corner_classic" }.toSet(), platform.on)
         preferences.value = BrisePreferences(accent = Accent.Jade)
         assertEquals(setOf("org.cobogos.overlay.framework.accent_jade"), platform.on)
+    }
+
+    @Test
+    fun anOverlayTheImageDoesNotHaveDoesNotStopTheOthers() = follow { preferences, platform ->
+        platform.answer = { IllegalArgumentException("Unable to retrieve overlay information") }
+        platform.refused = "org.cobogos.overlay.keyboard.corner_classic"
+        preferences.value = BrisePreferences(corner = CornerStyle.Classic)
+        assertTrue("org.cobogos.overlay.setup.corner_classic" in platform.on)
     }
 
     @Test
