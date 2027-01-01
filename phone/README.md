@@ -1,0 +1,75 @@
+# Phone
+
+Recent calls, a keypad, people, and the screen of a call. It takes the place of the app of LineageOS, and is not in the image yet. How it looks and behaves is in [its chapter](../docs/brise/phone.md); this page says how it is built.
+
+## How it works
+
+```mermaid
+flowchart LR
+    telecom["Telecom<br/>of Android"] <-->|"what happened,<br/>what to do"| service["CallService"]
+    service -->|"Call"| model["CallModel"]
+    model -->|"Exchange"| service
+    model -->|"Calls"| call["CallScreen"] --> model
+    service --> notices["Notices<br/>band, label at the top"]
+    notices -->|"full screen when locked"| call
+    contacts["Contacts and call log<br/>of Android"] --> book["Book"] --> screen["PhoneScreen"]
+    screen -->|"placeCall"| telecom
+```
+
+Android makes and keeps the calls. The app shows them: Telecom binds to `CallService` when a call starts, and lets it go when the last one ends. `CallModel` holds the calls as they are now and knows nothing of Android; what it asks goes through the `Exchange` interface, which the tests replace.
+
+- **Arriving.** A call comes as a notification. Android shows it as a band while the phone is in use, and opens `CallActivity` over the lock screen when it is not. Android rings, and not this app.
+- **Two calls.** `Calls.front` is the one the screen is about: one that arrives, then one being made, then the one being spoken, then the one on hold.
+- **At the ear.** While the sound comes from the earpiece, the proximity sensor turns the screen off.
+- **Numbers.** Two numbers are the same when their last eight digits are, so a person is known with or without the code of the country.
+- **Codes.** `*#*#code#*#*` goes to the app of the system that listens to it.
+- **Nothing of its own.** People and calls are read from Android and never copied. The app saves nothing but the number being written, while Android puts the app away.
+
+## Where things are
+
+Under `src/main/kotlin/org/cobogos/phone/`:
+
+| File or package | Holds |
+|---|---|
+| `Call.kt`, `CallModel.kt` | What a call is, and the calls of now. No Android. |
+| `Recent.kt`, `Person.kt` | The days of the recent calls, and finding a person by a number. No Android. |
+| `Book.kt` | Reads people and calls from Android, again only when they change, and only with the app on screen |
+| `Country.kt` | Writes a number as the country does |
+| `PhoneApplication.kt`, `PhoneActivity.kt` | What is made once, and the app, with what other apps ask of it |
+| `call/` | What speaks with Telecom: the service, its notifications, and the screen over the lock screen |
+| `ui/` | What is drawn: the three sections, a person, the keys, and a call |
+
+## What it costs
+
+Measured on the emulator on 2027-01-01 with 1,000 people, as the time the main thread worked in each frame. Nothing was measured on a phone.
+
+| What | Average | Longest | Over 8 ms |
+|---|---|---|---|
+| Scrolling the people | 0.6 ms | 4.1 ms | 0 in 359 |
+| 12 keys touched | 0.1 ms | 4.9 ms | 0 in 417 |
+| Switching sections, four times | 0.2 to 0.8 ms | 6.3 to 8.3 ms | 2 in 637 |
+
+The longest frame of switching is the one in which a section shows for the first time and is made whole. It happens once for each section. From nothing, the app opens in 269 to 380 ms, and keeps 40 MB.
+
+People and calls are lists that make only the rows in sight. They are read away from the main thread, and nothing is read or counted with the app out of sight. During a call the time is counted once a second, and only with its screen in sight.
+
+## Permissions
+
+Android gives them all to the app chosen for calls, so [`permissions.json`](./permissions.json) is empty. Installed as an ordinary app, it asks to be that one, and shows nothing until it is.
+
+## Checking a change
+
+```sh
+./gradlew :phone:testDebugUnitTest :phone:verifyRoborazziDebug
+./gradlew :phone:recordRoborazziDebug   # after changing what is drawn: look at the images
+```
+
+The tests make no call. On the emulator, with the app installed:
+
+```sh
+adb shell cmd role add-role-holder android.app.role.DIALER org.cobogos.phone
+adb emu gsm call 5551234     # it rings; try it with the screen on, and off
+adb emu gsm cancel 5551234   # the other side hangs up
+```
+
+Seen that way on 2027-01-01: a call arriving with the phone in use and locked, answering, hold, a second call, hanging up, leaving the screen with the call going on, and saving a number as a contact. Not tried: a call on a real phone, an emergency call, two SIM cards, Bluetooth, and the proximity sensor. It is not released before calls and emergency calls are tested on a real phone ([ADR-0012](../docs/adr/0012-four-core-apps-rewritten-for-1-0.md)).

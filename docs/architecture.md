@@ -12,6 +12,7 @@ flowchart TB
         home["Home<br/>Shelf · Tile Grid · App List · multitasking"]
         tiles["Tile service<br/>and public tile API"]
         clock["Clock"]
+        phone["Phone"]
     end
     subgraph forks["Forks of LineageOS, as rebased patch series"]
         sysui["SystemUI"]
@@ -26,12 +27,14 @@ flowchart TB
     tokens -->|generated XML| fw
     brise --> home
     brise --> clock
+    brise --> phone
     brise --> sysui
     brise --> settings
     tiles --> home
     fw --> core
     home --> los
     clock --> los
+    phone --> los
     sysui --> los
     settings --> los
     core --> los

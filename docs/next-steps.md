@@ -44,7 +44,7 @@ See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The fir
 
 [ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md) says which are rewritten, and that every other one is redesigned. In order:
 
-1. Build Phone, Settings, and Camera from the Brise library, to match their drawings, as [Clock](../clock/README.md) was.
+1. Finish [Phone](../phone/README.md): put it in the image in place of the one of LineageOS, give the band of a call and its label in the status bar the colors of Brise. Then build Settings and Camera from the Brise library, to match their drawings.
 2. Draw the others in the prototype, one by one: messages, contacts, calculator, files, gallery, browser, calendar, music, and recorder. Then adapt each to its drawing.
 
 ### Review everything built so far, before the next app

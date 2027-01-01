@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Telefone</string>
+    <string name="phone_title">telefone</string>
+    <string name="recent">Recentes</string>
+    <string name="keypad">Teclado</string>
+    <string name="people">Pessoas</string>
+    <string name="today">Hoje</string>
+    <string name="yesterday">Ontem</string>
+    <string name="kind_incoming">Recebida, %1$s</string>
+    <string name="kind_outgoing">Feita, %1$s</string>
+    <string name="kind_missed">Perdida, %1$s</string>
+    <string name="kind_declined">Recusada, %1$s</string>
+    <string name="hidden_number">Número oculto</string>
+    <string name="no_calls">Nenhuma ligação ainda</string>
+    <string name="no_people">Ninguém com número ainda</string>
+    <string name="call">Ligar</string>
+    <string name="call_person">Ligar para %1$s</string>
+    <string name="message">Mensagem</string>
+    <string name="save_contact">Salvar contato</string>
+    <string name="erase">Apagar</string>
+    <string name="erase_all">Apagar tudo</string>
+    <string name="plus">Escrever um mais</string>
+    <string name="voicemail">Ligar para a caixa postal</string>
+    <string name="become">Usar para ligações</string>
+    <string name="become_detail">Este ainda não é o app de telefone deste aparelho. Ele só pode mostrar e fazer ligações depois que for.</string>
+    <string name="incoming_call">Recebendo ligação</string>
+    <string name="call_with">Ligar com</string>
+    <string name="calling">Chamando</string>
+    <string name="on_hold">Em espera</string>
+    <string name="in_call">Na ligação</string>
+    <string name="call_ended">Ligação encerrada</string>
+    <string name="answer">Atender</string>
+    <string name="decline">Recusar</string>
+    <string name="end_call">Encerrar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="mute">Mudo</string>
+    <string name="speaker">Viva-voz</string>
+    <string name="more">Mais</string>
+    <string name="hold">Espera</string>
+    <string name="add_call">Adicionar</string>
+    <string name="hide_keypad">Ocultar teclado</string>
+    <string name="speak_with">Falar com %1$s</string>
+    <string name="incoming_calls">Ligações recebidas</string>
+    <string name="calls_under_way">Ligações em andamento</string>
+</resources>

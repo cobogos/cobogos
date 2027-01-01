@@ -69,8 +69,9 @@ O código é Apache 2.0, sobre o [LineageOS](https://lineageos.org). O design, [
 |---|---|
 | [Home](./home/README.md): tiles, lista de apps, busca, multitarefa, Personalização | Escrita. Também roda como um app comum no Android 12 ou mais novo |
 | [Relógio](./clock/README.md): alarmes, cidades, timer, cronômetro | Escrito |
+| [Telefone](./phone/README.md): ligações recentes, teclado, pessoas e a tela da ligação | Escrito, e ainda fora da imagem |
 | Action Center, barra de status, Configurações, teclado, primeira configuração | No Brise na imagem, com detalhes a corrigir |
-| Telefone, Configurações e Câmera, reescritos no Brise | Desenhados, e os próximos a escrever |
+| Configurações e Câmera, reescritos no Brise | Desenhados, e os próximos a escrever |
 | [A imagem do sistema](./docs/building.md) | Inicia no emulador. Ainda não foi testada em um celular |
 
 O [roadmap](./docs/roadmap.md) vai até a 1.0. Até lá, experimente o [protótipo](https://cobogos.org/prototype/) no navegador: ele tem as superfícies do sistema, com os mesmos [Brise Tokens](./brise/tokens/README.md).
