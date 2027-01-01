@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.PagerState
@@ -39,18 +38,20 @@ import java.time.format.DateTimeFormatter
 import org.cobogos.brise.Brise
 import org.cobogos.brise.BriseIcons
 import org.cobogos.brise.Button
+import org.cobogos.brise.Command
+import org.cobogos.brise.Dialog
 import org.cobogos.brise.FittedText
 import org.cobogos.brise.Icon
 import org.cobogos.brise.IconButton
-import org.cobogos.brise.ListItem
 import org.cobogos.brise.Overline
 import org.cobogos.brise.Pivot
 import org.cobogos.brise.PivotSection
+import org.cobogos.brise.Scrim
 import org.cobogos.brise.Text
-import org.cobogos.brise.pageBottom
 import org.cobogos.brise.pageTop
 import org.cobogos.brise.pressable
 import org.cobogos.brise.shapeSurface
+import org.cobogos.phone.Draft
 import org.cobogos.phone.Kind
 import org.cobogos.phone.Numbers
 import org.cobogos.phone.Person
@@ -77,8 +78,10 @@ interface Asks {
     fun call(number: String)
     fun voicemail()
     fun message(number: String)
-    /** Makes a new contact with this number. */
-    fun save(number: String)
+    /** Keeps what was written of this person, or of someone new. */
+    fun keep(person: Person?, draft: Draft)
+    fun favorite(person: Person, on: Boolean)
+    fun delete(person: Person)
     /** The sound of a key. */
     fun key(key: Char)
     /** A number as it is written in this country. */
@@ -89,20 +92,34 @@ interface Asks {
 @Composable
 fun PhoneScreen(known: Known, asks: Asks, pages: PagerState = rememberPagerState { 3 }, dialed: String, onDialed: (String) -> Unit, today: LocalDate = LocalDate.now(), zone: ZoneId = ZoneId.systemDefault()) {
     val tokens = Brise.tokens
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
-    val person = open?.let { key -> known.people?.find { it.key == key } }
+    var open by rememberSaveable { mutableStateOf<Long?>(null) }
+    val person = open?.let { id -> known.people?.find { it.id == id } }
     // Someone without a contact is opened by the number. Once it is saved, the same page is of the person.
     var number by rememberSaveable { mutableStateOf<String?>(null) }
-    BackHandler(person != null || number != null) { open = null; number = null }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
+    // Someone new has no page to go back to, unless it began from the page of the number.
+    var begun by rememberSaveable { mutableStateOf(false) }
+    val leave = { open = null; number = null; editing = false; deleting = false; begun = false }
+    BackHandler(person != null || number != null) { if (deleting) deleting = false else if (editing && !begun) editing = false else leave() }
     val numbers = remember(known.people) { known.people.orEmpty().byNumber() }
     val days = remember(known.recent, zone) { known.recent?.byDay(zone) }
     val last = remember(known.recent) { known.recent?.filter { it.kind == Kind.Outgoing }?.maxByOrNull { it.at }?.number }
-    val onPerson = { one: Person -> open = one.key }
+    val onPerson = { one: Person -> open = one.id }
+    val begin = { from: String -> number = from; begun = true; editing = true }
 
-    Box(Modifier.fillMaxSize().background(tokens.colorBackground).padding(bottom = pageBottom())) {
+    Box(Modifier.fillMaxSize().background(tokens.colorBackground)) {
         val shown = person ?: number?.let(numbers::of)
-        if (shown != null || number != null) {
-            PersonPage(shown, number.orEmpty(), asks)
+        if (editing && (shown != null || number != null)) {
+            PersonEditor(shown, number.orEmpty(), { deleting = true }) { draft ->
+                asks.keep(shown, draft)
+                // The page that follows is of the person, whom the number finds.
+                if (shown != null) open = shown.id else number = draft.numbers.first(String::isNotBlank)
+                editing = false
+                begun = false
+            }
+        } else if (shown != null || number != null) {
+            PersonPage(shown, number.orEmpty(), asks) { editing = true }
         } else if (!known.isPhoneApp) {
             Column(Modifier.padding(start = tokens.space5, top = pageTop(), end = tokens.space5), Arrangement.spacedBy(tokens.space5)) {
                 FittedText(stringResource(R.string.phone_title), Modifier.semantics { heading() })
@@ -110,16 +127,29 @@ fun PhoneScreen(known: Known, asks: Asks, pages: PagerState = rememberPagerState
                 Button(stringResource(R.string.become), asks::becomePhoneApp)
             }
         } else {
-            Pivot(
-                stringResource(R.string.phone_title),
-                modifier = Modifier.padding(top = pageTop()),
-                state = pages,
-                sections = listOf(
-                    PivotSection.list(BriseIcons.Clock, stringResource(R.string.recent)) { recent(days, numbers, today, zone, asks, onPerson) { number = it } },
-                    PivotSection(BriseIcons.Keypad, stringResource(R.string.keypad)) { Dialer(dialed, onDialed, known.people.orEmpty(), last, asks) },
-                    PivotSection.list(BriseIcons.Contact, stringResource(R.string.people)) { people(known.people, asks, onPerson) },
-                ),
-            )
+            // A Command Bar belongs to its section, and leaves with it.
+            val commands = if (pages.targetPage == PEOPLE) listOf(Command(BriseIcons.Addperson, stringResource(R.string.new_contact)) { begin("") }) else emptyList()
+            Page(commands) {
+                Pivot(
+                    stringResource(R.string.phone_title),
+                    modifier = Modifier.padding(top = pageTop()),
+                    state = pages,
+                    sections = listOf(
+                        PivotSection.list(BriseIcons.Clock, stringResource(R.string.recent)) { recent(days, numbers, today, zone, asks, onPerson) { number = it } },
+                        PivotSection(BriseIcons.Keypad, stringResource(R.string.keypad)) { Dialer(dialed, onDialed, known.people.orEmpty(), last, asks, begin) },
+                        PivotSection.list(BriseIcons.Contact, stringResource(R.string.people)) { people(known.people, asks, onPerson) },
+                    ),
+                )
+            }
+        }
+        if (deleting && shown != null) {
+            Scrim(Modifier.fillMaxSize()) {
+                Dialog(
+                    stringResource(R.string.delete_person, shown.name), stringResource(R.string.delete_detail),
+                    stringResource(R.string.delete), { asks.delete(shown); leave() },
+                    stringResource(R.string.cancel), { deleting = false },
+                )
+            }
         }
     }
 }
@@ -205,7 +235,7 @@ private fun Offer(text: String, onClick: () -> Unit) {
 
 /** With nothing written, Call writes the [last] number that was called. */
 @Composable
-private fun Dialer(dialed: String, onDialed: (String) -> Unit, people: List<Person>, last: String?, asks: Asks) {
+private fun Dialer(dialed: String, onDialed: (String) -> Unit, people: List<Person>, last: String?, asks: Asks, onSave: (String) -> Unit) {
     val tokens = Brise.tokens
     val match = remember(people, dialed) { people.matching(dialed) }
     Column(verticalArrangement = Arrangement.spacedBy(tokens.space3)) {
@@ -214,7 +244,7 @@ private fun Dialer(dialed: String, onDialed: (String) -> Unit, people: List<Pers
             if (match != null) {
                 Offer(match.first.name) { onDialed(match.second.filter { it.isDigit() || it == '+' }) }
             } else if (dialed.canBeSaved()) {
-                Offer(stringResource(R.string.save_contact)) { asks.save(dialed) }
+                Offer(stringResource(R.string.save_contact)) { onSave(dialed) }
             }
         }
         Keypad({ asks.key(it); onDialed(dialed + it) }) { if (it == '0') onDialed("$dialed+") else asks.voicemail() }
@@ -224,22 +254,6 @@ private fun Dialer(dialed: String, onDialed: (String) -> Unit, people: List<Pers
                 Box(Modifier.pressable({ onDialed(dialed.dropLast(1)) }, onHoldLabel = stringResource(R.string.erase_all), onHold = { onDialed("") }).size(tokens.sizeTouchTarget), Alignment.Center) {
                     Icon(BriseIcons.Erase, label = stringResource(R.string.erase))
                 }
-            }
-        }
-    }
-}
-
-/** A person, or a [number] that is nobody's yet, which can be saved. */
-@Composable
-private fun PersonPage(person: Person?, number: String, asks: Asks) {
-    val tokens = Brise.tokens
-    LazyColumn(Modifier.fillMaxSize().padding(start = tokens.space5, top = pageTop(), end = tokens.space5), verticalArrangement = Arrangement.spacedBy(tokens.space4)) {
-        item { FittedText(person?.name ?: asks.spell(number), Modifier.semantics { heading() }.padding(bottom = tokens.space2)) }
-        items(person?.numbers ?: listOf(number)) { number ->
-            Column(verticalArrangement = Arrangement.spacedBy(tokens.space4)) {
-                ListItem(stringResource(R.string.call), detail = asks.spell(number), icon = BriseIcons.Phone) { asks.call(number) }
-                ListItem(stringResource(R.string.message), detail = asks.spell(number), icon = BriseIcons.Message) { asks.message(number) }
-                if (person == null) ListItem(stringResource(R.string.save_contact), icon = BriseIcons.Addperson) { asks.save(number) }
             }
         }
     }

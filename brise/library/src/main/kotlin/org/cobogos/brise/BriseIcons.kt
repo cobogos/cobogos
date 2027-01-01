@@ -42,6 +42,7 @@ object BriseIcons {
     val Display = BriseIcon("display", "M4,3h16a2,2 0 0 1 2,2v10a2,2 0 0 1 -2,2h-16a2,2 0 0 1 -2,-2v-10a2,2 0 0 1 2,-2ZM8,21L16,21M12,17L12,21")
     val Dnd = BriseIcon("dnd", "M2,12A10,10 0 1 0 22,12A10,10 0 1 0 2,12ZM8 12h8")
     val Down = BriseIcon("down", "M6 9l6 6 6-6")
+    val Edit = BriseIcon("edit", "M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM13.5 7l3.5 3.5")
     val Emergency = BriseIcon("emergency", "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27")
     val Enter = BriseIcon("enter", "M20 5v7a3 3 0 0 1-3 3H4M9 10l-5 5 5 5")
     val Erase = BriseIcon("erase", "M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM12 9l6 6M18 9l-6 6")
@@ -100,6 +101,8 @@ object BriseIcons {
     val Smile = BriseIcon("smile", "M3,12A9,9 0 1 0 21,12A9,9 0 1 0 3,12ZM8 14a4.6 4.6 0 0 0 8 0M9 9v.5M15 9v.5")
     val Sound = BriseIcon("sound", "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6")
     val Split = BriseIcon("split", "M5,3h14a2,2 0 0 1 2,2v14a2,2 0 0 1 -2,2h-14a2,2 0 0 1 -2,-2v-14a2,2 0 0 1 2,-2ZM3 12h18")
+    val Star = BriseIcon("star", "M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3-5.6-3.1-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z")
+    val Staroff = BriseIcon("staroff", "M10.3 6.6L12 3l2.7 5.8 6.3.8-4 3.8M7 9.1l-4 .5 4.6 4.4-1.2 6.3 5.6-3.1 5.6 3.1-.3-1.7M3 3l18 18")
     val Storage = BriseIcon("storage", "M10 16h.01M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11zM21.946 12.013H2.054M6 16h.01")
     val System = BriseIcon("system", "M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3")
     val Theme = BriseIcon("theme", "M2,12A10,10 0 1 0 22,12A10,10 0 1 0 2,12ZM12 18a6 6 0 0 0 0-12z")
@@ -115,5 +118,5 @@ object BriseIcons {
     val Workout = BriseIcon("workout", "M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829zM2.5 21.5l1.4-1.4M20.1 3.9l1.4-1.4M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829zM9.6 14.4l4.8-4.8")
 
     /** Every icon, by the name it has in brise/icons/icons.json. */
-    val all: List<BriseIcon> = listOf(About, Accessibility, Accounts, Add, Addperson, Alarm, Apps, Battery, Bell, Belloff, Bluetooth, Bolt, Browser, Calculator, Calendar, Camera, Check, Clipboard, Clock, Close, Contact, Data, Devices, Display, Dnd, Down, Emergency, Enter, Erase, Eyeoff, Face, Files, Fingerprint, Flip, Gear, Grid, Guides, Hangup, Help, Home, Hotspot, Hourglass, Icon, Keypad, Left, Location, Lock, Logout, Maps, Message, Mic, Micoff, More, Music, Mute, Network, Next, Note, Pause, Personal, Phone, Photo, Pin, Plane, Play, Power, Prev, Privacy, Resize, Restart, Right, Rotation, Saver, Scan, Screenshot, Search, Security, Send, Shift, Shiftlock, Signal, Smile, Sound, Split, Storage, System, Theme, Timer, Torch, Trash, Unlock, Unpin, Vibrate, Video, Weather, Wifi, Workout)
+    val all: List<BriseIcon> = listOf(About, Accessibility, Accounts, Add, Addperson, Alarm, Apps, Battery, Bell, Belloff, Bluetooth, Bolt, Browser, Calculator, Calendar, Camera, Check, Clipboard, Clock, Close, Contact, Data, Devices, Display, Dnd, Down, Edit, Emergency, Enter, Erase, Eyeoff, Face, Files, Fingerprint, Flip, Gear, Grid, Guides, Hangup, Help, Home, Hotspot, Hourglass, Icon, Keypad, Left, Location, Lock, Logout, Maps, Message, Mic, Micoff, More, Music, Mute, Network, Next, Note, Pause, Personal, Phone, Photo, Pin, Plane, Play, Power, Prev, Privacy, Resize, Restart, Right, Rotation, Saver, Scan, Screenshot, Search, Security, Send, Shift, Shiftlock, Signal, Smile, Sound, Split, Star, Staroff, Storage, System, Theme, Timer, Torch, Trash, Unlock, Unpin, Vibrate, Video, Weather, Wifi, Workout)
 }

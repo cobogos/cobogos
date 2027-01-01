@@ -6,7 +6,6 @@ import android.media.AudioManager
 import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Bundle
-import android.provider.ContactsContract
 import android.provider.Settings
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
@@ -40,6 +39,9 @@ private val SECRET = Regex("""\*#\*#(\d+)#\*#\*""")
 private const val KEY_LENGTH = 120
 private const val KEY_VOLUME = 80
 private const val DIALED = "dialed"
+
+/** The id of someone Android has not given one to yet. */
+private const val NOT_KEPT_YET = -1L
 
 class PhoneActivity : ComponentActivity(), Asks {
     private val telecom by lazy { getSystemService(TelecomManager::class.java) }
@@ -120,8 +122,19 @@ class PhoneActivity : ComponentActivity(), Asks {
         runCatching { startActivity(Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null))) }
     }
 
-    override fun save(number: String) {
-        runCatching { startActivity(Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI).putExtra(ContactsContract.Intents.Insert.PHONE, number)) }
+    override fun keep(person: Person?, draft: Draft) = change({ if (person == null) add(draft) else edit(person, draft) }) { people ->
+        val numbers = draft.numbers.map(String::trim).filter(String::isNotEmpty)
+        val now = person?.copy(name = draft.name.trim(), numbers = numbers) ?: Person(NOT_KEPT_YET, "", draft.name.trim(), numbers, false)
+        if (person == null) people + now else people.map { if (it.id == person.id) now else it }
+    }
+
+    override fun favorite(person: Person, on: Boolean) = change({ favorite(person, on) }) { people -> people.map { if (it.id == person.id) it.copy(favorite = on) else it } }
+
+    override fun delete(person: Person) = change({ delete(person) }) { people -> people.filter { it.id != person.id } }
+
+    private fun change(work: Keeper.() -> Unit, seen: (List<Person>) -> List<Person>) {
+        // It is finished even if the app is left meanwhile.
+        phone.scope.launch { phone.book.keep(seen(phone.book.people.value.orEmpty()), work) }
     }
 
     override fun key(key: Char) {

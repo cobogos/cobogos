@@ -13,6 +13,7 @@ flowchart LR
     service --> notices["Notices<br/>band, label at the top"]
     notices -->|"full screen when locked"| call
     contacts["Contacts and call log<br/>of Android"] --> book["Book"] --> screen["PhoneScreen"]
+    screen -->|"Draft"| keeper["Keeper"] --> contacts
     screen -->|"placeCall"| telecom
 ```
 
@@ -23,7 +24,8 @@ Android makes and keeps the calls. The app shows them: Telecom binds to `CallSer
 - **At the ear.** While the sound comes from the earpiece, the proximity sensor turns the screen off.
 - **Numbers.** Two numbers are the same when their last eight digits are, so a person is known with or without the code of the country.
 - **Codes.** `*#*#code#*#*` goes to the app of the system that listens to it.
-- **Nothing of its own.** People and calls are read from Android and never copied. The app saves nothing but the number being written, while Android puts the app away.
+- **Writing a person.** `Keeper` changes only names and numbers in the contacts of Android, so what other apps know of someone stays. Someone new goes to the account the user chose for new people, or stays in the phone. One person can come from several accounts: a number is changed in all that have it, and when every account can only be read, what is new goes beside them, as the same person. The page shows the change at once and reads it again once Android has it.
+- **Nothing of its own.** People and calls are read from Android and never copied. The app saves nothing but the number being written, while Android puts the app away. A contact being written is lost if Android ends the app.
 
 ## Where things are
 
@@ -34,10 +36,11 @@ Under `src/main/kotlin/org/cobogos/phone/`:
 | `Call.kt`, `CallModel.kt` | What a call is, and the calls of now. No Android. |
 | `Recent.kt`, `Person.kt` | The days of the recent calls, and finding a person by a number. No Android. |
 | `Book.kt` | Reads people and calls from Android, again only when they change, and only with the app on screen |
+| `Draft.kt`, `Keeper.kt` | What is written about someone and what changed in it (no Android), and writing it in the contacts |
 | `Country.kt` | Writes a number as the country does |
 | `PhoneApplication.kt`, `PhoneActivity.kt` | What is made once, and the app, with what other apps ask of it |
 | `call/` | What speaks with Telecom: the service, its notifications, and the screen over the lock screen |
-| `ui/` | What is drawn: the three sections, a person, the keys, and a call |
+| `ui/` | What is drawn: the three sections, a person and their editor, the keys, and a call |
 
 ## What it costs
 
@@ -48,8 +51,10 @@ Measured on the emulator on 2027-01-01 with 1,000 people, as the time the main t
 | Scrolling the people | 0.6 ms | 4.1 ms | 0 in 359 |
 | 12 keys touched | 0.1 ms | 4.9 ms | 0 in 417 |
 | Switching sections, four times | 0.2 to 0.8 ms | 6.3 to 8.3 ms | 2 in 637 |
+| Writing someone new, then opening a person and editing them | 1.2 ms | 15.2 ms | 1 in 81 |
+| The same again, with the app still open | 1.3 ms | 8.2 ms | 1 in 63 |
 
-The longest frame of switching is the one in which a section shows for the first time and is made whole. It happens once for each section. From nothing, the app opens in 269 to 380 ms, and keeps 40 MB.
+The frame of 15.2 ms is the first field to write in since the app started, and happens once. The editor of an alarm in Clock, which has none, takes 7.9 ms. The longest frame of switching is the one in which a section shows for the first time and is made whole. It happens once for each section. From nothing, the app opens in 269 to 380 ms, and keeps 40 MB.
 
 People and calls are lists that make only the rows in sight. They are read away from the main thread, and nothing is read or counted with the app out of sight. During a call the time is counted once a second, and only with its screen in sight.
 

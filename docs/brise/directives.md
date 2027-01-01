@@ -20,8 +20,9 @@ This page has the rules. How each is drawn and built is in the chapter it links 
 2. **A Command Bar belongs to its section**, and leaves with it.
 3. **There is no back arrow.** Back is the gesture or the button of the system.
 4. **A choice applies at once**, with no button to save it. Editing something that exists, such as an alarm, is saved by name.
-5. **What cannot be undone asks first**, in a [dialog](./navigation.md#system-dialog), with the action named on the button.
-6. **An action that reaches someone else has its own button.** Touching a name opens the person; it never calls.
+5. **A screen does its whole job.** It never hands over to a screen LineageOS made. Where one still does, its page says so, and it is work owed.
+6. **What cannot be undone asks first**, in a [dialog](./navigation.md#system-dialog), with the action named on the button.
+7. **An action that reaches someone else has its own button.** Touching a name opens the person; it never calls.
 
 ## What a screen says
 

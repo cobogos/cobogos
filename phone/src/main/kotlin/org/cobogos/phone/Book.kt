@@ -7,6 +7,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.provider.CallLog
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.util.Log
 import androidx.core.os.bundleOf
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +36,15 @@ class Book(private val context: Context) {
         launch { changes(CallLog.Calls.CONTENT_URI).collect { allRecent.value = withContext(Dispatchers.IO) { readRecent() } } }
     }
 
+    /** Does [work] on the contacts away from the main thread. The page shows [people] at once, and Android's own soon after. */
+    suspend fun keep(people: List<Person>, work: Keeper.() -> Unit) {
+        allPeople.value = people
+        withContext(Dispatchers.IO) {
+            val kept = runCatching { Keeper(context.contentResolver).work() }.onFailure { Log.e("Phone", "The contacts did not change", it) }
+            if (kept.isFailure) allPeople.value = readPeople()
+        }
+    }
+
     private fun changes(uri: Uri) = callbackFlow {
         val observer = object : ContentObserver(null) { override fun onChange(selfChange: Boolean) { trySend(Unit) } }
         context.contentResolver.registerContentObserver(uri, true, observer)
@@ -45,13 +55,13 @@ class Book(private val context: Context) {
     private fun readPeople(): List<Person> {
         val columns = arrayOf(Phone.CONTACT_ID, Phone.LOOKUP_KEY, Phone.DISPLAY_NAME_PRIMARY, Phone.NUMBER, Phone.STARRED)
         val people = LinkedHashMap<Long, Person>()
-        context.contentResolver.query(Phone.CONTENT_URI, columns, null, null, Phone.SORT_KEY_PRIMARY)?.use { row ->
+        context.contentResolver.query(Phone.CONTENT_URI, columns, null, null, "${Phone.SORT_KEY_PRIMARY}, ${Phone._ID}")?.use { row ->
             while (row.moveToNext()) {
                 val number = row.getString(3) ?: continue
                 val name = row.getString(2) ?: number
                 val person = people[row.getLong(0)] ?: Person(row.getLong(0), row.getString(1), name, emptyList(), row.getInt(4) != 0)
                 // The same number may come from two accounts.
-                if (person.numbers.none { digits(it) == digits(number) }) people[person.id] = person.copy(numbers = person.numbers + number)
+                if (person.numbers.none { sameNumber(it, number) }) people[person.id] = person.copy(numbers = person.numbers + number)
             }
         }
         return people.values.toList()
@@ -75,6 +85,4 @@ class Book(private val context: Context) {
         },
         Instant.ofEpochMilli(getLong(4)),
     )
-
-    private fun digits(number: String) = number.filter { it.isDigit() || it == '+' }
 }

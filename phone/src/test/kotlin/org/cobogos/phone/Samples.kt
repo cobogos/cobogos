@@ -29,7 +29,9 @@ internal class FakeAsks(private val asked: MutableList<String> = mutableListOf()
     override fun call(number: String) { asked += "call $number" }
     override fun voicemail() { asked += "voicemail" }
     override fun message(number: String) { asked += "message $number" }
-    override fun save(number: String) { asked += "save $number" }
+    override fun keep(person: Person?, draft: Draft) { asked += "keep ${person?.name} ${draft.name} ${draft.numbers.filter(String::isNotBlank)}" }
+    override fun favorite(person: Person, on: Boolean) { asked += "favorite ${person.name} $on" }
+    override fun delete(person: Person) { asked += "delete ${person.name}" }
     override fun key(key: Char) { asked += "key $key" }
     override fun spell(number: String) = number.filter { it != ' ' }.let { if (it.length == 10) "${it.take(2)} ${it.substring(2, 6)} ${it.drop(6)}" else it }
     override fun becomePhoneApp() { asked += "become" }

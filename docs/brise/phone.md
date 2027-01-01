@@ -13,6 +13,8 @@ A Pivot of three sections.
 | People | The favorites as Small Tiles, four in a row and as many rows as it takes, then everyone by name |
 
 - Tapping a name opens the person. Calling is always its own button, the phone at the right, so nobody is called by accident.
+- A person is written in the app, never in another: the name, and as many numbers as it takes, with an empty line always there for one more. Save appears once there is a name and a number.
+- The page of a person has Edit and Favorite in its Command Bar. Delete is inside Edit, and asks first. People has New contact.
 - The keys go from edge to edge, with no circles. They have the Control radius and the surface color, and the digit is in the Pivot role.
 - The number is in the Display role and steps down in size to fit. From the third digit, the person it matches is offered under it. When it is nobody's, saving it as a contact is.
 - Touching a recent call from a number that is nobody's opens the number, to call, send a message, or save it. Once saved, the page is the person's.
@@ -38,7 +40,8 @@ The whole screen is the Accent, up to its edges and behind the system's bars, an
 ## Open
 
 - Listening to the voicemail in the app, video, conference calls, and replying to a call with a message.
-- Searching people, adding one without a number at hand, and adding a number to someone who is already a contact.
+- Searching people, and adding a number that called to someone who is already a contact.
+- The rest of a contact (email, address, picture, the kind of each number), people without a number, and what other apps ask about contacts. They belong to the app of contacts, which [comes later](../deferred.md).
 - Choosing between several Bluetooth devices, and deleting a recent call.
 - `*#06#`, which shows the number that identifies the phone: reading it needs a permission only the system gives.
 - The picture of a person, on their Tile and on the screen of a call.

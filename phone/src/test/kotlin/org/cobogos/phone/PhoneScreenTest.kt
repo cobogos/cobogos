@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import java.time.Instant
 import org.cobogos.brise.BriseTheme
@@ -77,9 +79,18 @@ class PhoneScreenTest {
         compose.onNodeWithText("Save contact").assertDoesNotExist()
         compose.onNodeWithText("9").performClick()
         compose.onNodeWithText("Save contact").performClick()
+        compose.onNodeWithText("999").assertIsDisplayed()
+        compose.onNodeWithText("Save").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Name").performTextInput("Zeca")
+        compose.onNodeWithText("Save").performClick()
+        assertEquals(listOf("key 9", "keep null Zeca [999]"), asked)
+    }
+
+    @Test
+    fun `a code is not offered to be saved`() {
         dialed = "*#06#"
+        show(KEYPAD)
         compose.onNodeWithText("Save contact").assertDoesNotExist()
-        assertEquals(listOf("key 9", "save 999"), asked)
     }
 
     @Test
@@ -88,7 +99,9 @@ class PhoneScreenTest {
         compose.setContent { BriseTheme { PhoneScreen(known, FakeAsks(asked), rememberPagerState(RECENT) { 3 }, "", {}, TODAY, ZONE) } }
         compose.onNodeWithText("81 5550 0109").performClick()
         compose.onNodeWithText("Save contact").performClick()
-        assertEquals(listOf("save 8155500109"), asked)
+        compose.onNodeWithContentDescription("Name").performTextInput("Zeca")
+        compose.onNodeWithText("Save").performClick()
+        assertEquals(listOf("keep null Zeca [8155500109]"), asked)
         known = SAMPLE.copy(people = SAMPLE.people!! + Person(9, "Zeca", "Zeca", listOf("81 5550 0109"), false))
         compose.onNodeWithText("Zeca").assertIsDisplayed()
         compose.onNodeWithText("Save contact").assertDoesNotExist()
@@ -118,6 +131,34 @@ class PhoneScreenTest {
         show(PEOPLE)
         compose.onAllNodesWithText("Bruno")[0].performClick()
         compose.onNodeWithText("Message").assertIsDisplayed()
+    }
+
+    @Test
+    fun `someone new is written from the people, with as many numbers as it takes`() {
+        show(PEOPLE)
+        compose.onNodeWithText("New contact").performClick()
+        compose.onNodeWithContentDescription("Name").performTextInput("Zeca")
+        compose.onNodeWithText("Save").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Number").performTextInput("1111")
+        compose.onNodeWithContentDescription("Another number").performTextInput("2222")
+        compose.onNodeWithText("Save").performClick()
+        assertEquals(listOf("keep null Zeca [1111, 2222]"), asked)
+    }
+
+    @Test
+    fun `a person is edited, made a favorite, and deleted only after asking`() {
+        show(PEOPLE)
+        compose.onNodeWithText("Carla").performClick()
+        compose.onNodeWithText("Favorite").performClick()
+        compose.onNodeWithText("Edit").performClick()
+        compose.onNodeWithContentDescription("Name").performTextReplacement("Carla Dias")
+        compose.onNodeWithText("Save").performClick()
+        compose.onNodeWithText("Edit").performClick()
+        compose.onNodeWithText("Delete").performClick()
+        assertEquals(listOf("favorite Carla true", "keep Carla Carla Dias [81 5550 0113]"), asked)
+        compose.onAllNodesWithText("Delete")[1].performClick()
+        assertEquals("delete Carla", asked.last())
+        compose.onNodeWithText("New contact").assertIsDisplayed()
     }
 
     @Test
