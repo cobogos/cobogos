@@ -146,32 +146,56 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `while arranging, a tap on another tile holds that one and opens nothing`() {
+    fun `while arranging, a tap outside the held tile lets it go and opens nothing`() {
         show()
         tile("Camera").performTouchInput { longClick() }
         tile("Phone").performClick()
-        assertEquals(Samples.id("Phone"), ui.arrangement.held)
+        assertNull("on another tile", ui.arrangement.held)
+        tile("Camera").performTouchInput { longClick() }
+        tile("Camera").performClick()
+        assertEquals("on the tile itself", Samples.id("Camera"), ui.arrangement.held)
+        tile("Phone").performTouchInput { longClick() }
+        assertEquals("holding another", Samples.id("Phone"), ui.arrangement.held)
         tile("Unpin Phone").performClick()
         assertEquals(listOf("unpin sample.phone"), recorded.log)
     }
 
-    @Test
-    fun `holding and dragging in one gesture moves a tile, and the others make room`() {
-        show()
+    /** Holds Phone and takes it over Camera, in steps with no time for the finger to rest. */
+    private fun dragPhoneOverCamera() {
         val phone = tile("Phone")
         phone.performTouchInput { down(center) }
         compose.mainClock.advanceTimeBy(700)
         assertEquals(Samples.id("Phone"), ui.arrangement.held)
+        compose.mainClock.autoAdvance = false
         phone.performTouchInput { moveBy(Offset(60f, 0f)) }
         phone.performTouchInput { moveBy(Offset(width * 1.1f, 0f)) }
-        compose.waitForIdle()
-        assertEquals("move sample.phone onto sample.camera", recorded.log.first())
+        compose.mainClock.advanceTimeBy(50)
         assertEquals(Samples.id("Phone"), ui.arrangement.dragged)
+        assertEquals("nothing moves under a finger on its way", emptyList<String>(), recorded.log)
+    }
+
+    @Test
+    fun `holding and dragging in one gesture moves a tile, and the others make room once the finger rests`() {
+        show()
+        dragPhoneOverCamera()
+        compose.mainClock.advanceTimeBy(300)
+        assertEquals(listOf("move sample.phone onto sample.camera"), recorded.log)
         compose.onRoot().performTouchInput { up() }
+        compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         assertNull(ui.arrangement.dragged)
         assertEquals("the page does not turn while a tile is dragged", TILE_GRID, ui.pages.currentPage)
         assertEquals("the end of a drag is not a tap", 1, recorded.log.size)
+    }
+
+    @Test
+    fun `a tile dropped before the others made room takes its place all the same`() {
+        show()
+        dragPhoneOverCamera()
+        compose.onRoot().performTouchInput { up() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(listOf("move sample.phone onto sample.camera"), recorded.log)
     }
 
     @Test

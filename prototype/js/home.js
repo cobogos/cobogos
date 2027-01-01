@@ -256,9 +256,21 @@
     if (!press.dragging) return;
     event.preventDefault();
     press.node.style.transform = `translate(${dx}px, ${dy}px) scale(${window.brise.token("--tile-lift")})`;
-    // Whichever Tile is under the finger makes room: the dragged Tile takes its place.
+    press.at = { x: event.clientX, y: event.clientY };
+    // The others wait until the finger rests: a Tile on its way disturbs none of those it passes.
+    if (!press.rested || Math.hypot(press.at.x - press.rested.x, press.at.y - press.rested.y) > 8) {
+      press.rested = press.at;
+      clearTimeout(press.resting);
+      press.resting = setTimeout(makeRoom, duration("--motion-duration-rest"));
+    }
+  });
+
+  // Whichever Tile is under the finger makes room: the dragged Tile takes its place.
+  function makeRoom() {
+    if (!press?.dragging) return;
+    const { x, y } = press.at;
     press.node.style.pointerEvents = "none";
-    const under = document.elementFromPoint(event.clientX, event.clientY)?.closest(".tile");
+    const under = document.elementFromPoint(x, y)?.closest(".tile");
     press.node.style.pointerEvents = "";
     if (under && under !== press.node && under.parentNode === grid) {
       const before = press.node.getBoundingClientRect();
@@ -269,13 +281,15 @@
       const after = press.node.getBoundingClientRect();
       press.x += after.left - before.left;
       press.y += after.top - before.top;
-      press.node.style.transform = `translate(${event.clientX - press.x}px, ${event.clientY - press.y}px) scale(${window.brise.token("--tile-lift")})`;
+      press.node.style.transform = `translate(${x - press.x}px, ${y - press.y}px) scale(${window.brise.token("--tile-lift")})`;
     }
-  });
+  }
 
   function endPress(event) {
     if (!press || (event && event.pointerId !== press.pointer)) return;
     clearTimeout(press.timer);
+    clearTimeout(press.resting);
+    makeRoom();                                         // a quick drop takes its place all the same
     const { id, dragging, held, node } = press;
     press = null;
     if (dragging) {
@@ -288,7 +302,7 @@
       return;
     }
     if (held) return;                                   // the hold just selected it
-    if (selected) { if (selected !== id) select(id); return; }
+    if (selected) { if (selected !== id) leaveArranging(); return; }   // a tap outside the held Tile
     const tile = tiles.find((candidate) => candidate.id === id);
     if (tile && hasApp(tile.app)) openApp(tile.app, { tapped: tile.id });
   }

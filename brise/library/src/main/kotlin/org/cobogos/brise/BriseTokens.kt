@@ -117,6 +117,7 @@ class BriseTokens(
     val motionDurationFeatherStep: Int = 40
     val motionDurationShrink: Int = 320
     val motionDurationHold: Int = 450
+    val motionDurationRest: Int = 150
     val motionDurationPanel: Int = 280
     val motionDurationNotification: Int = 5000
     val motionDurationLoading: Int = 1800

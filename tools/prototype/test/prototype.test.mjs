@@ -39,6 +39,25 @@ for (const corner of ["classic", "soft", "modern"]) {
   }
 }
 
+test("a Tile dropped on another takes its place, and a tap outside the held one lets it go", async () => {
+  await page.open();
+  const ids = () => page.evaluate(`[...document.querySelectorAll(".home .tile-grid .tile")].map((tile) => tile.dataset.id)`);
+  const held = () => page.evaluate(`document.querySelector(".home .tile-grid").hasAttribute("data-arranging")`);
+  const tile = (id) => `.home .tile-grid .tile[data-id="${id}"]`;
+  const before = await ids();
+  const from = await page.center(tile(before[0]));
+  const to = await page.center(tile(before[1]));
+  await page.hold(from);
+  assert.ok(await held());
+  await page.drag(from, [to[0] - from[0], to[1] - from[1]]);
+  assert.deepEqual((await ids()).slice(0, 2), [before[1], before[0]]);
+  assert.ok(await held(), "the end of a drag is not a tap outside");
+  await page.click(tile(before[3]));
+  assert.equal(await held(), false);
+  assert.equal(await page.evaluate(`brise.foreground()`), "home", "and opens nothing");
+  await page.evaluate(`localStorage.clear()`);
+});
+
 test("the wallpaper darkens behind the Tiles only below the factory opacity", async () => {
   await page.open();
   // The slider sets the transparency, which is the rest of the opacity.

@@ -133,7 +133,7 @@ Holding a Tile picks it up: it lifts slightly and gains an outline, and the othe
 | Bottom corner of the Tile | Change Tile Size: each tap moves to the next size the Tile's content accepts |
 | Command Bar, at the bottom of the screen | Color, icon, static, and hide content |
 
-Moving needs no control: the Tile is dragged, the other Tiles make room as it passes, and they close the gap it left.
+Moving needs no control: the Tile is dragged, the other Tiles make room where the finger rests, and they close the gap it left. A Tile on its way disturbs none of those it passes, as on Windows Phone: when every Tile it crossed made room, the grid changed all the time and the place being aimed at moved away. The wait is a Brise Token (`motion.duration.rest`). Letting go without resting drops the Tile there all the same.
 
 The two actions used most sit on the Tile, where the finger already is, and the rest sit in the Command Bar, which is where Brise puts actions. The Command Bar is only there while a Tile is held. A floating menu beside the Tile was rejected because it covers the neighboring Tiles, which are where the Tile would be dropped; controls all around the Tile were rejected because they cover its content and do not fit a Small tile.
 
@@ -141,9 +141,8 @@ The two actions used most sit on the Tile, where the finger already is, and the 
 
 After a Tile is held, the Tile Grid stays in arrangement mode until the user leaves it, so the whole screen can be arranged in one pass.
 
-- Tapping another Tile moves the selection to it, with no need to hold again.
-- Dragging any Tile moves it.
-- Tapping outside the Tiles, or the back action, ends arrangement mode.
+- Holding or dragging another Tile moves the selection to it.
+- Tapping anywhere outside the held Tile, on another Tile too, or the back action, ends arrangement mode. On a full grid there is hardly anything to tap between the Tiles.
 
 ## Per-tile controls
 

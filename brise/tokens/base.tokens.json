@@ -845,6 +845,13 @@
           "unit": "ms"
         }
       },
+      "rest": {
+        "$description": "How long the finger rests with a dragged Tile before the other Tiles make room.",
+        "$value": {
+          "value": 150,
+          "unit": "ms"
+        }
+      },
       "panel": {
         "$value": {
           "value": 280,

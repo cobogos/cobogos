@@ -7,9 +7,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import org.cobogos.brise.Brise
 import org.cobogos.brise.BriseIcon
 import org.cobogos.brise.BriseIcons
@@ -103,6 +106,7 @@ fun TileGrid(
     onMove: (TileId, onto: TileId) -> Unit,
     onUnpin: (TileId) -> Unit,
     onResize: (TileId) -> Unit,
+    onLetGo: () -> Unit,
     modifier: Modifier = Modifier,
     viewport: Int = 0,
     above: Dp = 0.dp,
@@ -128,14 +132,29 @@ fun TileGrid(
     var grip by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(places) { onPlaced(places) }
 
-    // Whichever Tile is under the finger makes room. It is not asked again until the finger leaves
-    // it, or two Tiles of different sizes would keep trading places under a still finger.
+    // Whichever Tile is under the finger makes room, once the finger rests there or lets go: a Tile on its way
+    // to somewhere else disturbs none of those it passes. A Tile that made room is not asked again until the finger
+    // leaves it, or two Tiles of different sizes would keep trading places under a still finger.
     var passed by remember { mutableStateOf<TileId?>(null) }
+    var restedAt by remember { mutableStateOf(Offset.Zero) }
     fun makeRoom() {
         val dragged = arrangement.dragged ?: return
         val under = currentPlaces.entries.find { (id, cell) -> id != dragged && rectOf(cell).contains(finger) }?.key
         if (under != null && under != passed) move(dragged, under)
         passed = under
+    }
+    fun moveFinger(to: Offset, slop: Float) {
+        finger = to
+        if ((to - restedAt).getDistance() > slop) restedAt = to
+        if (passed?.let { currentPlaces[it] }?.let { rectOf(it).contains(to) } == false) passed = null
+    }
+    val rest by rememberUpdatedState(tokens.motionDurationRest)
+    LaunchedEffect(arrangement) {
+        snapshotFlow { restedAt to arrangement.dragged }.collectLatest { (_, dragged) ->
+            if (dragged == null) return@collectLatest
+            delay(rest.toLong())
+            makeRoom()
+        }
     }
 
     // Holding a Tile brings the Command Bar, and the page gets shorter: the Tile and its controls must not end up under it.
@@ -168,8 +187,7 @@ fun TileGrid(
                 val now = withFrameNanos { it }
                 val moved = scroll.scrollBy(towards * unit * SCROLL_PER_SECOND * (now - last) / 1e9f)
                 last = now
-                finger += Offset(0f, moved)
-                makeRoom()
+                moveFinger(finger + Offset(0f, moved), 0f)
             } while (moved != 0f)
         }
     }
@@ -189,7 +207,10 @@ fun TileGrid(
                             val change = awaitPointerEvent(PointerEventPass.Initial).changes.find { it.id == down.id } ?: break
                             if (change.changedToUp()) {
                                 // The end of a drag is not a tap.
-                                if (arrangement.dragged != null) change.consume()
+                                if (arrangement.dragged != null) {
+                                    makeRoom()
+                                    change.consume()
+                                }
                                 break
                             }
                             if (!arrangement.active) continue
@@ -198,12 +219,12 @@ fun TileGrid(
                                 arrangement.held = id
                                 arrangement.dragged = id
                                 passed = null
+                                restedAt = start
                                 grip = start - rectOf(cell).topLeft
                             }
                             // A scroll moves the grid under a still finger, so positions are the grid's own.
-                            if (change.positionChange() != Offset.Zero || finger == Offset.Zero) finger = change.position
+                            if (change.positionChange() != Offset.Zero || finger == Offset.Zero) moveFinger(change.position, viewConfiguration.touchSlop)
                             change.consume()
-                            makeRoom()
                         }
                     } finally {
                         arrangement.dragged = null
@@ -250,7 +271,7 @@ fun TileGrid(
                             }
                         },
                 ) {
-                    HoldableTile(model, isHeld, arrangement, onOpen = { onOpen(id, rect) }, onUnpin = { onUnpin(id) }, onResize = { onResize(id) }) {
+                    HoldableTile(model, isHeld, arrangement, onOpen = { onOpen(id, rect) }, onUnpin = { onUnpin(id) }, onResize = { onResize(id) }, onLetGo = onLetGo) {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         arrangement.held = id
                     }
@@ -275,6 +296,7 @@ private fun HoldableTile(
     onOpen: () -> Unit,
     onUnpin: () -> Unit,
     onResize: () -> Unit,
+    onLetGo: () -> Unit,
     onHold: () -> Unit,
 ) {
     val tokens = Brise.tokens
@@ -297,7 +319,7 @@ private fun HoldableTile(
                     )
                 }
                 .pressable(
-                    onClick = { if (arrangement.active) arrangement.held = model.pinned.id else onOpen() },
+                    onClick = { if (!arrangement.active) onOpen() else if (!isHeld) onLetGo() },
                     tile = true,
                     shape = tokens.shapeSurface,
                     onHoldLabel = arrange,
