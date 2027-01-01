@@ -71,6 +71,7 @@ import org.cobogos.brise.pageTop
 import org.cobogos.brise.pressable
 import org.cobogos.brise.shapeControl
 import org.cobogos.home.R
+import org.cobogos.home.system.DarkMarks
 import org.cobogos.home.apps.App
 import org.cobogos.home.apps.Letter
 import org.cobogos.home.apps.Person
@@ -166,6 +167,19 @@ fun wallpaperScrim(tokens: BriseTokens, factoryOpacity: Float): Float {
 fun darkOnWallpaper(tokens: BriseTokens, scrim: Float, darkMarks: Boolean?): Boolean = when {
     darkMarks == null -> tokens.theme == Theme.Light
     else -> darkMarks && scrim == 0f
+}
+
+/** Which bars of the phone need dark icons, for what Home draws behind each. */
+data class DarkBars(val status: Boolean, val navigation: Boolean)
+
+/** Only the Tile Grid shows the wallpaper as it is. The other pages, and the bar of what is held, have a surface of the theme. */
+fun HomeUi.darkBars(tokens: BriseTokens, scrim: Float, darkMarks: DarkMarks?, inside: Boolean): DarkBars {
+    val light = tokens.theme == Theme.Light
+    if (pages.targetPage != TILE_GRID) return DarkBars(light, light)
+    return DarkBars(
+        status = !tilesUnderStatusBar && darkOnWallpaper(tokens, scrim, darkMarks?.top.takeUnless { inside }),
+        navigation = if (isHolding) light else darkOnWallpaper(tokens, scrim, darkMarks?.bottom.takeUnless { inside }),
+    )
 }
 
 /** The three pages of Home, over the wallpaper. With the wallpaper [inside] the Tiles, each Tile is a window onto it and nothing else shows it. */

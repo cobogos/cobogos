@@ -1,5 +1,6 @@
 package org.cobogos.home
 
+import androidx.compose.foundation.pager.PagerState
 import android.content.pm.ApplicationInfo
 import androidx.compose.ui.graphics.Color
 import org.cobogos.brise.BrisePreferences
@@ -11,7 +12,14 @@ import org.cobogos.home.apps.byLetter
 import org.cobogos.home.apps.isRemovable
 import org.cobogos.home.apps.search
 import org.cobogos.home.grid.Cell
+import org.cobogos.home.grid.TileId
+import org.cobogos.home.system.DarkMarks
+import org.cobogos.home.ui.APP_LIST
+import org.cobogos.home.ui.DarkBars
+import org.cobogos.home.ui.HomeUi
+import org.cobogos.home.ui.TILE_GRID
 import org.cobogos.home.ui.countText
+import org.cobogos.home.ui.darkBars
 import org.cobogos.home.ui.darkOnWallpaper
 import org.cobogos.home.ui.delaysOf
 import org.cobogos.home.ui.headingPositions
@@ -94,6 +102,21 @@ class AppsTest {
             assertEquals(false, darkOnWallpaper(tokens, 0f, false))
             assertEquals("the scrim makes any wallpaper dark", false, darkOnWallpaper(tokens, 0.3f, true))
             assertEquals(theme == Theme.Light, darkOnWallpaper(tokens, 0f, null))
+        }
+    }
+
+    @Test
+    fun `each bar of the phone is read over what is behind it, in both themes`() {
+        val marks = DarkMarks(top = true, bottom = false)
+        for (theme in Theme.entries) {
+            val tokens = BrisePreferences(theme = theme).resolve()
+            val light = theme == Theme.Light
+            val ui = HomeUi(PagerState(TILE_GRID) { 3 })
+            assertEquals(DarkBars(status = true, navigation = false), ui.darkBars(tokens, 0f, marks, inside = false))
+            assertEquals("not on the picture", DarkBars(light, light), ui.darkBars(tokens, 0f, marks, inside = true))
+            ui.heldApp = TileId("a", "b")
+            assertEquals("the command bar is behind the buttons", DarkBars(status = true, navigation = light), ui.darkBars(tokens, 0f, marks, inside = false))
+            assertEquals(DarkBars(light, light), HomeUi(PagerState(APP_LIST) { 3 }).darkBars(tokens, 0f, marks, inside = false))
         }
     }
 

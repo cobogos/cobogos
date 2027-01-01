@@ -78,7 +78,7 @@ Only the wallpaper behind the Tile Grid is darkened. The Shelf, the App List, an
 
 The system comes with five [wallpapers](../../brand/wallpapers/README.md) and starts with `mural`. **Beside them there is always Your picture: any image of the user's.** No setting, theme, or version takes that choice away. None of the five carries the name or the mark, which would sit under the Tiles and under the words of the lock screen.
 
-The search and App List buttons, and the status bar, sit straight on the wallpaper. They are dark or light according to the part of the wallpaper each is on, not to the theme, and always light once the wallpaper is darkened.
+The search and App List buttons, the status bar, and the navigation buttons sit straight on the wallpaper. They are dark or light according to the part of the wallpaper each is on, not to the theme, and always light once the wallpaper is darkened.
 
 ### Wallpaper Place
 
@@ -90,7 +90,7 @@ Inside the Tiles:
 - Each Tile is a window onto one picture, which stays still while the Tiles scroll over it.
 - The color of a Tile still counts: Tile Transparency says how much of it covers the picture. It has a value of its own here, 50% at the factory (`tile.opacityInside`), because at 15% the picture would hardly be seen.
 - The picture is darkened in the Tiles by the same rule as behind them, so text reads as well.
-- The status bar and the two buttons take the colors of the theme, since they are no longer on the picture.
+- The status bar, the navigation buttons, and the two buttons take the colors of the theme, since they are no longer on the picture.
 
 #### How it is drawn, and why
 

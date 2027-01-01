@@ -16,7 +16,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Rect
 import androidx.core.view.WindowCompat
 import org.cobogos.brise.Brise
-import org.cobogos.brise.Theme
 import org.cobogos.brise.WallpaperPlace
 import org.cobogos.brise.resolve
 import org.cobogos.home.apps.Person
@@ -29,9 +28,8 @@ import org.cobogos.home.ui.HomeActions
 import org.cobogos.home.ui.HomeScreen
 import org.cobogos.home.ui.HomeTheme
 import org.cobogos.home.ui.HomeUi
-import org.cobogos.home.ui.TILE_GRID
 import org.cobogos.home.ui.TileMotion
-import org.cobogos.home.ui.darkOnWallpaper
+import org.cobogos.home.ui.darkBars
 import org.cobogos.home.ui.rememberHomeUi
 import org.cobogos.home.ui.wallpaperScrim
 
@@ -52,9 +50,13 @@ class HomeActivity : ComponentActivity(), HomeActions {
                 val tokens = Brise.tokens
                 val inside = preferences.wallpaperPlace == WallpaperPlace.Inside
                 val darkMarks by remember { darkMarksOnWallpaper() }.collectAsState(null)
-                // Only the Tile Grid shows the wallpaper as it is; the other pages have a surface of the theme.
-                val dark = if (ui.pages.targetPage == TILE_GRID) !ui.tilesUnderStatusBar && darkOnWallpaper(tokens, wallpaperScrim(tokens, factoryOpacity), darkMarks?.top.takeUnless { inside }) else tokens.theme == Theme.Light
-                LaunchedEffect(dark, tokens.theme) { WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = dark }
+                val dark = ui.darkBars(tokens, wallpaperScrim(tokens, factoryOpacity), darkMarks, inside)
+                LaunchedEffect(dark, tokens.theme) {
+                    WindowCompat.getInsetsController(window, window.decorView).run {
+                        isAppearanceLightStatusBars = dark.status
+                        isAppearanceLightNavigationBars = dark.navigation
+                    }
+                }
                 HomeScreen(state, this@HomeActivity, ui, factoryOpacity = factoryOpacity, darkMarks = darkMarks?.bottom, inside = inside)
             }
         }
