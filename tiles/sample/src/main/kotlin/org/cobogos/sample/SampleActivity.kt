@@ -72,7 +72,7 @@ class SampleActivity : ComponentActivity() {
     private fun example(template: TileTemplate): TileContent = when (template) {
         TileTemplate.Icon -> TileContent.Icon
         TileTemplate.Count -> TileContent.Count(7)
-        TileTemplate.Text -> TileContent.Text(listOf("First line of the sample", "Second line of the sample"), 2)
+        TileTemplate.Text -> TileContent.Text(listOf("First", "Second", "Third", "Fourth", "Fifth").map { "$it line of the sample" }, 5) // More than fit, so the Tile turns over.
         TileTemplate.Value -> TileContent.Value("", "Tea", System.currentTimeMillis() + FIVE_MINUTES)
         TileTemplate.Image -> TileContent.Image(picture(), "A picture")
         TileTemplate.Media -> TileContent.Media("Sample song", "Sample artist", picture(), false)
