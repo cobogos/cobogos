@@ -60,14 +60,14 @@ Asked for by the maintainer: part by part and screen by screen, against the prot
 | 5. Setup, the navigation bar, and the boot | Time to start, and what stays in memory after setup |
 | 6. The Brise library | What every screen above shares: a cost here is paid everywhere |
 
-Measured on the emulator on 2027-01-01, as the time the main thread worked in each frame. Nothing was measured on a phone.
+Measured on the emulator on 2027-01-01, as the time the main thread worked in each frame. Nothing was measured on a phone. Home is compiled ahead in the image. Installed as an app and not yet compiled by Android, the same drag had 4 frames in 300 over 8 ms, the longest 12 ms.
 
 | What | Frames | Average | Longest | Over 8 ms |
 |---|---|---|---|---|
 | Home, opening an app and coming back | 95 | 0.5 ms | 8.1 ms | 1 |
 | Home, scrolling the Tile Grid | 120 | 0.9 ms | 4.2 ms | 0 |
 | Home, one Tile counting and three turning over together, in 12 s | 63 | 1.2 ms | 6.8 ms | 0 |
-| Home, a Tile dragged over the others, which make room and go back, in 9 s | 378 | 0.5 ms | 3.2 ms | 0 |
+| Home, a Tile dragged over the others, which make room and go back, in 9 s | 280 | 0.6 ms | 4.2 ms | 0 |
 | Home, scrolling the App List | 153 | 1.3 ms | 5.1 ms | 0 |
 | Action Center, scrolling 12 notifications | 226 | 0.9 ms | 3.1 ms | 0 |
 | Settings, scrolling the first page | 211 | 0.4 ms | 1.5 ms | 0 |

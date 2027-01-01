@@ -1,6 +1,7 @@
 package org.cobogos.home.grid
 
-import kotlin.math.roundToInt
+import kotlin.math.floor
+import kotlin.math.hypot
 import org.cobogos.tiles.TileSize
 
 /** Where the user left a Tile, in units from the top left. */
@@ -59,24 +60,49 @@ fun Layout.withoutEmptyRows(): Layout {
     return mapValues { (_, cell) -> cell.copy(row = cell.row - above[cell.row]) }
 }
 
-/** The place nearest to where a dragged Tile is, its top left corner [across] and [down] units into the grid. */
-fun Layout.nearest(id: TileId, across: Float, down: Float, units: Int): Spot {
-    val cell = getValue(id)
-    val step = if (cell.across > 1) 2 else 1
-    val lowest = (this - id).rows
-    return Spot(((across / step).roundToInt() * step).coerceIn(0, units - cell.across), down.roundToInt().coerceIn(0, lowest))
+/** How much further away, in units, a place may be and still be chosen over one where the others must go down. */
+private const val PUSHING = 0.5f
+
+/** How much nearer another place must be to take over from the one already aimed at, so a finger between two does not flicker. */
+private const val STAYING = 0.2f
+
+/**
+ * The place a dragged Tile is aimed at, its top left corner [across] and [down] units into the grid: the nearest
+ * one, but rather one that is free or trades than one that pushes the others down, and rather [current] than another.
+ */
+fun Layout.nearest(id: TileId, across: Float, down: Float, units: Int, current: Spot? = null): Spot {
+    val from = getValue(id)
+    val others = this - id
+    val step = if (from.across > 1) 2 else 1
+    val (lastColumn, lastRow) = units - from.across to others.rows
+    val x = across.coerceIn(0f, lastColumn.toFloat())
+    val y = down.coerceIn(0f, lastRow.toFloat())
+    val column = floor(x / step).toInt() * step
+    val row = floor(y).toInt()
+    val near = (row - 1..row + 2).flatMap { listOf(Spot(column, it), Spot(column + step, it)) }
+    return near.filter { it.column <= lastColumn && it.row in 0..lastRow }.minBy { spot ->
+        val to = from.copy(column = spot.column, row = spot.row)
+        val under = others.values.filter(to::overlaps)
+        val pushes = under.isNotEmpty() && !trades(from, to, under)
+        hypot(spot.column - x, spot.row - y) + (if (pushes) PUSHING else 0f) - (if (spot == current) STAYING else 0f)
+    }
 }
+
+/** Whether the Tiles [under] a dropped one fit in the place it left, and that place is beside it or right above or below: none is sent far away. */
+private fun trades(from: Cell, to: Cell, under: Collection<Cell>) =
+    !from.overlaps(to) && to.row <= from.bottom && to.bottom >= from.row &&
+        under.all { it.column >= to.column && it.right <= to.right && it.row >= to.row && it.bottom <= to.bottom }
 
 /**
  * What the grid becomes with a Tile dropped at [spot]. Nobody moves but the Tiles under it. They take
- * the place it left if they fit there as they are, and otherwise go down, only as far as they must.
+ * the place it left if it is near and they fit there as they are, and otherwise go down, only as far as they must.
  */
 fun Layout.dropped(id: TileId, spot: Spot): Layout {
     val from = this[id] ?: return this
     val to = from.copy(column = spot.column, row = spot.row)
     val others = this - id
     val under = others.filterValues(to::overlaps)
-    if (!from.overlaps(to) && under.values.all { it.column >= to.column && it.right <= to.right && it.row >= to.row && it.bottom <= to.bottom }) {
+    if (trades(from, to, under.values)) {
         val traded = under.mapValues { (_, cell) -> cell.copy(column = cell.column - to.column + from.column, row = cell.row - to.row + from.row) }
         return (others + traded + (id to to)).inReadingOrder()
     }

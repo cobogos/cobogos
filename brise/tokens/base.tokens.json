@@ -846,9 +846,9 @@
         }
       },
       "rest": {
-        "$description": "How long the finger rests with a dragged Tile before the other Tiles make room.",
+        "$description": "How long a dragged Tile is over the same place before the other Tiles make room.",
         "$value": {
-          "value": 150,
+          "value": 80,
           "unit": "ms"
         }
       },

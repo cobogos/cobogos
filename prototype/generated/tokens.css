@@ -118,7 +118,7 @@
   --motion-duration-feather-step: 40ms;
   --motion-duration-shrink: 320ms;
   --motion-duration-hold: 450ms;
-  --motion-duration-rest: 150ms;
+  --motion-duration-rest: 80ms;
   --motion-duration-panel: 280ms;
   --motion-duration-notification: 5000ms;
   --motion-duration-loading: 1800ms;

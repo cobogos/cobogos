@@ -67,7 +67,7 @@ These are the values in the prototype. The maintainer watched them there and acc
 | Shrink | 320 ms | Entering and leaving multitasking |
 | Feather step | 40 ms | The delay between one item and the next |
 | Hold | 450 ms | How long a press lasts before it becomes a hold |
-| Rest | 150 ms | How long the finger rests with a dragged Tile before the others make room |
+| Rest | 80 ms | How long a dragged Tile is over the same place before the others make room |
 | Notification | 5000 ms | How long an arriving notification stays, in either Motion Level |
 | Loading | 1800 ms | One loop of the loading mark |
 | Loading step | 180 ms | The delay between one module of the loading mark and the next |

@@ -71,6 +71,22 @@ class PlacementTest {
     }
 
     @Test
+    fun `a tile half over another trades with it, and goes between two only when taken there`() {
+        val column = (0..3).map { tile("$it", Medium, 0, it * 2) } + tile("a", Medium, 2, 2)
+        val layout = layoutOf(column, 4)
+        fun aim(down: Float, current: Spot? = null) = layout.nearest(id("a"), 0.2f, down, 4, current).row
+        assertEquals(listOf(2, 2, 2, 3, 4, 4), listOf(1.6f, 2f, 2.6f, 3f, 3.4f, 4.3f).map { aim(it) })
+        assertEquals("a finger between two places does not flicker", listOf(2, 4), listOf(2, 4).map { aim(if (it == 2) 2.8f else 3.2f, Spot(0, it)) })
+    }
+
+    @Test
+    fun `a tile from far away sends nobody to where it came from`() {
+        val grid = grid(tile("a", Small, 0, 0), tile("b", Wide, 0, 1), tile("c", Small, 0, 3), tile("d", Small, 1, 3))
+        assertEquals(mapOf("a" to (1 to 0), "b" to (0 to 1), "c" to (0 to 3), "d" to (1 to 3)), grid.drop("a", 1, 0).at())
+        assertEquals(mapOf("b" to (0 to 0), "a" to (0 to 2), "d" to (1 to 2), "c" to (0 to 3)), grid.drop("a", 0, 3).at())
+    }
+
+    @Test
     fun `a tile wider than a small one starts at every other column`() {
         val layout = layoutOf(grid(tile("a", Medium, 0, 0), tile("b", Small, 2, 0)).tiles, 4)
         assertEquals(listOf(0, 0, 2, 2), listOf(0.4f, 0.9f, 1.1f, 2.4f).map { layout.nearest(id("a"), it, 0f, 4).column })

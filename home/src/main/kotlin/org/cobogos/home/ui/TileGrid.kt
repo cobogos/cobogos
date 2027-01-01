@@ -138,24 +138,19 @@ fun TileGrid(
     var grip by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(layout) { onPlaced(layout) }
 
-    // The others make room once the finger rests: a Tile on its way to somewhere else disturbs none of those it
-    // passes. What they do is worked out from the grid as it was, so taking the Tile elsewhere puts them back.
+    // The others make room once the Tile has been over the same place for a moment: on its way to somewhere else it
+    // disturbs none of those it passes. The finger need not be still, as no finger is. What they do is worked out from the grid as it was, so taking the Tile elsewhere puts them back.
     var target by remember { mutableStateOf<Spot?>(null) }
-    var restedAt by remember { mutableStateOf(Offset.Zero) }
     fun aim(id: TileId): Spot {
         val at = (finger - grip) / (unit + gap)
-        return currentLayout.nearest(id, at.x, at.y, units)
-    }
-    fun moveFinger(to: Offset, slop: Float) {
-        finger = to
-        if ((to - restedAt).getDistance() > slop) restedAt = to
+        return currentLayout.nearest(id, at.x, at.y, units, target)
     }
     val rest by rememberUpdatedState(tokens.motionDurationRest)
     LaunchedEffect(arrangement, units, unit) {
-        snapshotFlow { restedAt to arrangement.dragged }.collectLatest { (_, dragged) ->
-            if (dragged == null) return@collectLatest
+        snapshotFlow { arrangement.dragged?.takeIf { it in currentLayout }?.let(::aim) }.collectLatest { spot ->
+            if (spot == null) return@collectLatest
             delay(rest.toLong())
-            if (dragged in currentLayout) target = aim(dragged)
+            target = spot
         }
     }
 
@@ -206,7 +201,7 @@ fun TileGrid(
                 val now = withFrameNanos { it }
                 val moved = scroll.scrollBy(towards * unit * SCROLL_PER_SECOND * (now - last) / 1e9f)
                 last = now
-                moveFinger(finger + Offset(0f, moved), 0f)
+                finger += Offset(0f, moved)
             } while (moved != 0f)
         }
     }
@@ -238,11 +233,10 @@ fun TileGrid(
                                 arrangement.held = id
                                 arrangement.dragged = id
                                 target = null
-                                restedAt = start
                                 grip = start - rectOf(cell).topLeft
                             }
                             // A scroll moves the grid under a still finger, so positions are the grid's own.
-                            if (change.positionChange() != Offset.Zero || finger == Offset.Zero) moveFinger(change.position, viewConfiguration.touchSlop)
+                            if (change.positionChange() != Offset.Zero || finger == Offset.Zero) finger = change.position
                             change.consume()
                         }
                     } finally {
