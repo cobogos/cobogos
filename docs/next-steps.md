@@ -121,7 +121,7 @@ Each check added is then required in [`tools/github/repositories.json`](./reposi
 | The Android code | `./gradlew verifyRoborazziDebug testDebugUnitTest` |
 | That the generated files are current | `python3 tools/tokens/brise_tokens.py build`, then the tests |
 | The generated Kotlin and XML | `python3 tools/tokens/check_compose.py` and `python3 tools/tokens/check_resources.py`, with `ANDROID_HOME` set |
-| The behavior of the prototype | `node --test tools/prototype/test/prototype.test.mjs` |
+| The behavior of the prototype | `node --test tools/prototype/test/placement.test.mjs tools/prototype/test/prototype.test.mjs` |
 | Secrets in the history | `checks/secrets/check_secrets.sh <directory>`, of the same repository |
 | The icons | `python3 tools/icons/brise_icons.py`, then `python3 -m unittest discover tools/icons` |
 | A surface of the prototype | `tools/prototype/drive.sh <name> '<javascript>'`, then look at the screenshot it writes |

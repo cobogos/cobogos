@@ -15,6 +15,7 @@ Open `index.html` in a browser. Nothing needs to be installed or built to look a
 | `generated/icons.js`, `js/icons.js` | The icons, generated from [`brise/icons/`](../brise/icons/README.md), and what draws them by name |
 | `js/preferences.js` | Sets one data attribute on the page per preference |
 | `js/multitasking.js` | Which surface is on screen, the navigation buttons, and multitasking |
+| `js/placement.js` | Where the Tiles go when one is dropped or changes size, by the same rules as [the real Home](../home/README.md) |
 | `js/home.js` | The Tile Grid: drawing each Tile from data, live content, and arrangement |
 | `js/home-pages.js` | The Shelf and the App List, and paging between the three pages of Home |
 | `js/action-center.js` | The status bar, quick controls, and notifications |
@@ -75,7 +76,7 @@ The tests fail if the generated file is out of date, if a token breaks the forma
 
 ## Arranging the Tile Grid
 
-Hold a Tile to enter arrangement mode. The held Tile gains Unpin and Resize at its corners, and the Command Bar offers Color, Icon, Static, and Hide. Drag a Tile to move it. Tap another Tile to select it, and tap outside the Tiles or press back to finish. From the keyboard: Space on a focused Tile selects it, Escape finishes, Enter opens its app.
+Hold a Tile to enter arrangement mode. The held Tile gains Unpin and Resize at its corners, and the Command Bar offers Color, Icon, Static, and Hide. Drag a Tile to move it: it lands where it is dropped, and the ones under it make room by the rules of [the Tile Grid](../docs/brise/tile-grid.md). Tap another Tile to select it, and tap outside the Tiles or press back to finish. From the keyboard: Space on a focused Tile selects it, Escape finishes, Enter opens its app.
 
 Cards in multitasking are held the same way, by pointer or with Space, and Escape finishes. Delete closes a card.
 

@@ -66,7 +66,7 @@ test("a Tile dropped on another takes its place, and a tap outside the held one 
   await page.hold(from);
   assert.ok(await held());
   await page.drag(from, [to[0] - from[0], to[1] - from[1]]);
-  assert.deepEqual((await ids()).slice(0, 2), [before[1], before[0]]);
+  assert.deepEqual(await ids(), [before[1], before[2], before[0], ...before.slice(3)], "the two below take the place it left, and nobody else moves");
   assert.ok(await held(), "the end of a drag is not a tap outside");
   await page.click(tile(before[3]));
   assert.equal(await held(), false);

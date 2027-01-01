@@ -3,6 +3,7 @@
 
 (() => {
   const { openApp, hasApp, motionAllowed, duration, onBack } = window.brise;
+  const { layoutOf, nearest, dropped, resized, withoutEmptyRows } = window.brisePlacement;
   const root = document.documentElement;
   const grid = document.querySelector("#tile-grid");
   const commands = document.querySelector("#tile-commands");
@@ -148,6 +149,7 @@
   function render() {
     if (selected && !tiles.some((tile) => tile.id === selected)) selected = null;
     grid.replaceChildren(...tiles.map(element));
+    place(layoutOf(tiles, density()));
     grid.toggleAttribute("data-arranging", Boolean(selected));
     commands.hidden = !selected;
     if (!selected) colors.hidden = true;
@@ -158,10 +160,30 @@
     }
   }
 
+  function place(layout) {
+    for (const node of grid.children) {
+      const { column, row, across, down } = layout.get(node.dataset.id);
+      node.style.gridArea = `${row + 1} / ${column + 1} / span ${down} / span ${across}`;
+    }
+  }
+
+  /** Keeps every Tile where a layout has it, at this Grid Density. */
+  function keep(layout) {
+    const order = [...layout.keys()];
+    for (const tile of tiles) {
+      const { column, row } = layout.get(tile.id);
+      tile.spots = { ...tile.spots, [density()]: [column, row] };
+    }
+    tiles.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  }
+
   function refresh(id) {
     const tile = tiles.find((candidate) => candidate.id === id);
     const old = grid.querySelector(`.tile[data-id="${id}"]`);
-    if (tile && old) old.replaceWith(element(tile));
+    if (!tile || !old) return;
+    const node = element(tile);
+    node.style.gridArea = old.style.gridArea;
+    old.replaceWith(node);
   }
 
   // ---- what a Tile does when it is not being arranged
@@ -202,7 +224,10 @@
 
   // ---- arranging: hold, drag, and the controls of a held Tile
 
+  let sizing = null;   // the grid before the held Tile changed size: through all its sizes and back, nobody has moved
+
   function select(id) {
+    sizing = null;
     selected = id;
     render();
   }
@@ -218,7 +243,9 @@
 
   function resize(tile) {
     const allowed = TEMPLATE_SIZES[tile.static ? "icon" : tile.template].filter((size) => !(density() === 6 && size === "small" && tile.template === "value" && !tile.static));
+    sizing ||= layoutOf(tiles, density());
     tile.size = allowed[(allowed.indexOf(tile.size) + 1) % allowed.length] || allowed[0];
+    keep(resized(sizing, tile.id, tile.size, density()));
   }
 
   let press = null;   // the pointer currently down on a Tile
@@ -250,38 +277,50 @@
     if (!press.dragging && moved) {
       if (selected !== press.id) { select(press.id); press.node = grid.querySelector(`.tile[data-id="${press.id}"]`); }
       press.dragging = true;
+      sizing = null;
+      press.layout = layoutOf(tiles, density());
       press.node.dataset.dragging = "";
       press.node.setPointerCapture(event.pointerId);
     }
     if (!press.dragging) return;
     event.preventDefault();
-    press.node.style.transform = `translate(${dx}px, ${dy}px) scale(${window.brise.token("--tile-lift")})`;
     press.at = { x: event.clientX, y: event.clientY };
-    // The others wait until the finger rests: a Tile on its way disturbs none of those it passes.
-    if (!press.rested || Math.hypot(press.at.x - press.rested.x, press.at.y - press.rested.y) > 8) {
-      press.rested = press.at;
-      clearTimeout(press.resting);
-      press.resting = setTimeout(makeRoom, duration("--motion-duration-rest"));
-    }
+    press.node.style.transform = `translate(${dx}px, ${dy}px) scale(${window.brise.token("--tile-lift")})`;
+    // The others wait until the aim rests: a Tile on its way disturbs none of those it passes.
+    const aimed = aim();
+    if (press.next?.column === aimed.column && press.next.row === aimed.row) return;
+    press.next = aimed;
+    clearTimeout(press.resting);
+    press.resting = setTimeout(makeRoom, duration("--motion-duration-rest"));
   });
 
-  // Whichever Tile is under the finger makes room: the dragged Tile takes its place.
+  // The place the dragged Tile is aimed at, from where its top left corner is over the grid.
+  function aim() {
+    const area = grid.getBoundingClientRect();
+    const box = press.node.getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(grid).columnGap);
+    const unit = (area.width + gap) / density();
+    const cell = press.layout.get(press.id);
+    const corner = (from, to, origin, units) => ((from + to) / 2 - origin - (units * unit - gap) / 2) / unit;
+    return nearest(press.layout, press.id, corner(box.left, box.right, area.left, cell.across), corner(box.top, box.bottom, area.top, cell.down), density(), press.next);
+  }
+
+  // The Tiles under the dragged one go where they will be when it is let go, and it stays under the finger.
   function makeRoom() {
-    if (!press?.dragging) return;
-    const { x, y } = press.at;
-    press.node.style.pointerEvents = "none";
-    const under = document.elementFromPoint(x, y)?.closest(".tile");
-    press.node.style.pointerEvents = "";
-    if (under && under !== press.node && under.parentNode === grid) {
-      const before = press.node.getBoundingClientRect();
-      const nodes = [...grid.children];
-      if (nodes.indexOf(press.node) < nodes.indexOf(under)) under.after(press.node);
-      else under.before(press.node);
-      // Keep the Tile under the finger after the grid reflows.
-      const after = press.node.getBoundingClientRect();
-      press.x += after.left - before.left;
-      press.y += after.top - before.top;
-      press.node.style.transform = `translate(${x - press.x}px, ${y - press.y}px) scale(${window.brise.token("--tile-lift")})`;
+    if (!press?.dragging || !press.next) return;
+    const spot = press.next;
+    const before = new Map([...grid.children].map((node) => [node, node.getBoundingClientRect()]));
+    place(dropped(press.layout, press.id, spot, density()));
+    for (const [node, was] of before) {
+      const now = node.getBoundingClientRect();
+      const [dx, dy] = [was.left - now.left, was.top - now.top];
+      if (node === press.node) {
+        press.x -= dx;
+        press.y -= dy;
+        node.style.transform = `translate(${press.at.x - press.x}px, ${press.at.y - press.y}px) scale(${window.brise.token("--tile-lift")})`;
+      } else if ((dx || dy) && motionAllowed()) {
+        node.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: duration("--motion-duration-flip"), easing: window.brise.token("--motion-easing-standard") });
+      }
     }
   }
 
@@ -289,14 +328,12 @@
     if (!press || (event && event.pointerId !== press.pointer)) return;
     clearTimeout(press.timer);
     clearTimeout(press.resting);
-    makeRoom();                                         // a quick drop takes its place all the same
-    const { id, dragging, held, node } = press;
+    const { id, dragging, held, node, layout, next } = press;
     press = null;
     if (dragging) {
       node.style.transform = "";
       delete node.dataset.dragging;
-      const order = [...grid.children].map((child) => child.dataset.id);
-      tiles.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+      if (next) keep(withoutEmptyRows(dropped(layout, id, next, density())));
       save();
       render();
       return;
@@ -316,7 +353,7 @@
     if (!node) { leaveArranging(); return; }             // a tap outside the Tiles
     const tile = tiles.find((candidate) => candidate.id === node.dataset.id);
     if (control && tile) {
-      if (control.dataset.control === "unpin") { tiles = tiles.filter((other) => other !== tile); selected = null; }
+      if (control.dataset.control === "unpin") { keep(layoutOf(tiles, density())); tiles = tiles.filter((other) => other !== tile); selected = null; }
       else resize(tile);
       save();
       render();

@@ -135,6 +135,9 @@
 .swatch-strip__swatch svg { width: var(--size-icon); height: var(--size-icon); color: var(--color-text-on-accent); }
 
 /* ---- home: three pages side by side */
+/* A Tile is where its place says, so a row is as tall as a unit is wide even with nothing in it. */
+.home__scroll { container-type: inline-size; }
+.home .tile-grid { grid-auto-rows: calc((100cqi - (var(--grid-units) - 1) * var(--tile-gap)) / var(--grid-units)); }
 .home { flex: 1; min-height: 0; display: flex; flex-direction: column; background-color: var(--color-background); }
 .home__pages { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .home__pages::-webkit-scrollbar { display: none; }
