@@ -42,5 +42,5 @@ The order is identity, then prototype, then website: the prototype uses the mark
 
 - **App tier before system tier.** Milestones 0.2 to 0.4 happen without building Android. That is where feedback is fast and where the identity shows first.
 - **Home is tested privately at 0.3.** At that point there is an app that works as a launcher on any Android. It is shared with the creator's friends for testing and is not published, so that the first public announcement is of the system. CobogOS is not a launcher.
-- **Full-screen wallpaper mode comes before the mode seen through the tiles**, which needs a masked renderer with parallax and carries the performance risk.
+- **Full-screen wallpaper mode comes before the mode seen through the tiles**, which carried the performance risk. Both are written: the second cuts the Tiles out of the background, and needs no renderer of its own ([Wallpaper Place](./brise/tile-grid.md#wallpaper-place)). How it performs is still to be measured.
 - **The emulator carries the project.** A test on the Redmi 12, and CobogOS's own sounds, are welcome whenever they come, and no 0.x milestone waits for them. Unlocking the phone's bootloader can take weeks and wipes it.

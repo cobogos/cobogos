@@ -8,7 +8,7 @@ Designed and built in the prototype, on 2026-12-31. The image runs the wizard of
 
 | Page | Asks | Can be skipped |
 |---|---|---|
-| welcome | Nothing. The mark, "welcome to CobogOS" and the name of the version, Start, the language, and, in quiet words below, the emergency call and accessibility | |
+| welcome | Nothing. The mark, "welcome", "Let's get your phone ready.", the [name of the version](../releases.md#codenames) in small, Start, the language, and, in quiet words below, the emergency call and accessibility | |
 | internet | A Wi-Fi network | Yes |
 | color | The Accent and the theme | A choice is already made |
 | shape | The Corner Style | A choice is already made |

@@ -30,9 +30,10 @@ The rules every screen follows are the [directives of the interface](./brise/dir
 | To change | Edit |
 |---|---|
 | Tile Grid, App List, Shelf, multitasking, Personalization | `home/`. [Its page](../home/README.md) says which package does what. |
+| Alarms, world clock, timer, stopwatch | `clock/`. [Its page](../clock/README.md) says what each file does. |
 | What a Tile shows for an app that publishes nothing | `home/src/main/kotlin/org/cobogos/home/tiles/Derivation.kt` |
 | What an app can publish on its Tile | `tiles/api/`. Read [its page](../tiles/README.md) first: other people's apps depend on it. |
-| A text on screen | `home/src/main/res/values/strings.xml` |
+| A text on screen | `src/main/res/values/strings.xml` of the app, and the same file under `values-pt-rBR/` |
 | The factory value of a preference | `BrisePreferences`, in `brise/library/src/main/kotlin/org/cobogos/brise/BriseTheme.kt`, and the default of the same preference in `brise/tokens/brise.resolver.json`. The factory choice has no overlay, so the overlays change too: run the tokens and the platform colors again. |
 | Whether the phone starts in dark, or with three buttons | `overlay/CobogosDefaultsOverlay/`, in `vendor_cobogos` |
 
@@ -45,7 +46,7 @@ These are in `vendor_cobogos`, whose README describes each directory.
 | Which packages the image has | `config/common.mk` |
 | A resource of Android or of one of its apps, while the phone runs | An overlay under `overlay/` |
 | A resource that no running overlay may reach | `overlay/static/`, which applies when the image is built |
-| A permission Home needs | `home/permissions.json` and the manifest of Home, in `cobogos`. The allowlists are generated from the first, and assembling fails when the two disagree. |
+| A permission an app of ours needs | `permissions.json` and the manifest of that app, in `cobogos`. The allowlists are generated from the first, and assembling fails when the two disagree. |
 | Code of LineageOS, when no resource reaches it | A fork: the README of `manifest` says how one is added. It is the last resort, because each patch has to be carried to every new version. |
 
 ## After changing a token

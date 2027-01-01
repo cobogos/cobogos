@@ -112,6 +112,10 @@ _Avoid_: Column count, show more tiles, grid size
 The user's choice of how much of the wallpaper shows through the Tiles, set with a slider.
 _Avoid_: Tile opacity, tile alpha, translucency
 
+**Wallpaper Place**:
+The user's choice of where the wallpaper is seen on the Tile Grid: behind the Tiles, or only inside them.
+_Avoid_: Wallpaper mode, tile picture, parallax mode
+
 **Action Center Transparency**:
 The user's choice of how much of the app behind it shows through the Action Center, set with a slider that stops where text would no longer be legible.
 _Avoid_: Panel transparency, action center opacity, blur

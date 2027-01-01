@@ -18,6 +18,7 @@ Each major version, from 1.0 on, has a codename on the theme "Brasilidades", wit
 
 - Each major version has [wallpapers](../brand/wallpapers/README.md) that refer to its codename.
 - 1.0 is "Olinda". The 0.x versions carry no codename.
+- Where the system says which version it is to a person, such as the first page of setup, it says the codename, and the number only while there is none. The number is in About the phone. In the image they are `ro.cobogos.version.name` and `ro.cobogos.version`.
 - "Samba" is noted as a candidate for a later version.
 
 ## Channels

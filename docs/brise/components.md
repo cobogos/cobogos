@@ -34,6 +34,18 @@ Height 44, Control radius, label in the Body role and Semibold, sentence case. F
 
 A choice among a few values is a row of outlined buttons; the chosen one is filled with the Accent. A color choice is a row of square swatches; the chosen one is outlined in the text color.
 
+## Several
+
+A row of square buttons of one letter each, of which any number may be chosen, as the days of an alarm. A chosen one is filled with the Accent; the others have an outline. What the choice adds up to is written in words near it, and a screen reader says the whole name of each.
+
+## Wheel
+
+One value out of many, turned with the finger, in the Display role. Three lines are in sight, and the ones above and below the chosen one fade out. It stops only on a value. Tapping a line brings it to the middle.
+
+## Emptying block
+
+How much is left of something, as one block of the Accent that empties from the top.
+
 ## Toggle
 
 A track 52 × 28 with a 20 thumb. On: the track takes the Accent and the thumb moves to the right, settling with a slight overshoot.

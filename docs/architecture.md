@@ -11,6 +11,7 @@ flowchart TB
         brise["Brise library<br/>Compose components"]
         home["Home<br/>Shelf · Tile Grid · App List · multitasking"]
         tiles["Tile service<br/>and public tile API"]
+        clock["Clock"]
     end
     subgraph forks["Forks of LineageOS, as rebased patch series"]
         sysui["SystemUI"]
@@ -24,11 +25,13 @@ flowchart TB
     tokens --> brise
     tokens -->|generated XML| fw
     brise --> home
+    brise --> clock
     brise --> sysui
     brise --> settings
     tiles --> home
     fw --> core
     home --> los
+    clock --> los
     sysui --> los
     settings --> los
     core --> los
@@ -40,10 +43,11 @@ flowchart TB
 | Brise library | The components: Pivot, Command Bar, lists, buttons, dialogs, controls | Own code |
 | Home | Shelf, Tile Grid, App List, and multitasking | Replaces the upstream launcher ([ADR-0002](./adr/0002-transformation-strategy-per-component.md)) |
 | Tile service and tile API | Assembles every Tile's content and exposes the public API | Own code ([ADR-0003](./adr/0003-system-rendered-tiles-with-derived-content.md)) |
+| Clock | Alarms, world clock, timer, and stopwatch | Own code, in place of the app of LineageOS ([ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md)) |
 | SystemUI | Lock screen, status bar, notifications, quick controls, volume, power menu | Fork, modified in the presentation layer |
 | Settings | Root in categories, shared list components restyled | Fork, modified little and overlaid much |
 | Framework theme | Type, color, shape, motion, dialogs, sounds, system-wide | Resource overlays and minimal patches |
-| Core apps | Phone, messages, contacts, clock, calculator, files, camera, gallery, browser | Phone, clock, and camera rewritten in Brise for 1.0 ([ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md)); the others adapted first, rewritten later ([ADR-0004](./adr/0004-core-apps-adapted-first-rewritten-later.md)) |
+| Core apps | Phone, messages, contacts, calculator, files, camera, gallery, browser | Phone and camera to be rewritten in Brise for 1.0 ([ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md)); the others adapted first, rewritten later ([ADR-0004](./adr/0004-core-apps-adapted-first-rewritten-later.md)) |
 | Base | LineageOS 24 (Android 17) | Tracked by weekly rebase ([ADR-0006](./adr/0006-rebased-patch-series-on-latest-upstream.md)) |
 
 The project's own code is Kotlin with Jetpack Compose, under the package prefix `org.cobogos`.
@@ -66,7 +70,7 @@ Notifications, the media session, and live progress are privileged platform feat
 
 ## User preferences
 
-Seven preferences apply to the whole system. Five have a small closed set of values, validated in advance; Tile Transparency and Action Center Transparency are sliders. All resolve to Brise Tokens identically in Compose and in XML.
+Eight preferences apply to the whole system. Six have a small closed set of values, validated in advance; Tile Transparency and Action Center Transparency are sliders. All resolve to Brise Tokens identically in Compose and in XML.
 
 | Preference | Values | Factory default |
 |---|---|---|
@@ -74,7 +78,8 @@ Seven preferences apply to the whole system. Five have a small closed set of val
 | Theme | Dark, Light | Dark |
 | Accent | Twelve colors, or follow the wallpaper | Cobogó |
 | Grid Density | Four, Six | Four |
-| Tile Transparency | A slider | 15% |
+| Wallpaper Place | Behind the Tiles, Inside the Tiles | Behind the Tiles |
+| Tile Transparency | A slider, with a value for each Wallpaper Place | 15% behind, 50% inside |
 | Action Center Transparency | A slider | 0% |
 | Motion Level | Full, Reduced | Full |
 

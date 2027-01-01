@@ -80,6 +80,39 @@ The system comes with five [wallpapers](../../brand/wallpapers/README.md) and st
 
 The search and App List buttons, and the status bar, sit straight on the wallpaper. They are dark or light according to the part of the wallpaper each is on, not to the theme, and always light once the wallpaper is darkened.
 
+### Wallpaper Place
+
+The wallpaper is **behind the Tiles**, filling the screen, which is the factory choice, or only **inside the Tiles**. Windows 10 Mobile had both, and the second is the one Windows Phone 8.1 began with. Decided by the maintainer on 2027-01-01.
+
+Inside the Tiles:
+
+- Everything around them is the background of the theme: black in dark, off-white in light. So are the Shelf and the App List.
+- Each Tile is a window onto one picture, which stays still while the Tiles scroll over it.
+- The color of a Tile still counts: Tile Transparency says how much of it covers the picture. It has a value of its own here, 50% at the factory (`tile.opacityInside`), because at 15% the picture would hardly be seen.
+- The picture is darkened in the Tiles by the same rule as behind them, so text reads as well.
+- The status bar and the two buttons take the colors of the theme, since they are no longer on the picture.
+
+#### How it is drawn, and why
+
+Home does not read or copy the picture. It paints the background and cuts the Tiles out of it, and the wallpaper, which Android draws under the window, is seen through the cuts. Any wallpaper works, a live one included.
+
+The ways there were, compared by reading the source of Android 17 and of Skia, before any was measured:
+
+| Way | Draws on each pixel of a Tile | What else it costs |
+|---|---|---|
+| **Cut, then one color** (chosen) | 3: background, cut, color | No memory and no texture. Nothing is recorded again while scrolling |
+| Each Tile paints its part of the picture | 2, one of them a texture | The whole picture in memory, about 10 MB at 1080 × 2400 in four bytes a pixel, beside Android's own; every Tile recorded again at each frame of a scroll; no live wallpapers |
+| Replace instead of cut (`Src`) | 2 | The soft edge of a round corner needs dual-source blending, and where the GPU has none, Skia blends in the shader instead (`BlendFormula.cpp`, `GrPorterDuffXferProcessor.cpp`) |
+| Paint the background only around the Tiles | 1 | A path of every Tile, made again at each frame in which one moves or turns |
+
+What keeps the chosen one light:
+
+- The darkening and the color of a Tile are one color, worked out once, and not two draws.
+- While the Tiles turn in and out, or recede, they have no buffer of their own each (`CompositingStrategy.ModulateAlpha`). Android gives one to anything see-through otherwise (`saveLayerAlpha` in `RenderNodeDrawable.cpp`).
+- The wallpaper is drawn by Android once, in a surface of its own, and not again while the Tiles scroll (`ImageWallpaper.java`). That surface is there with the picture behind the Tiles too.
+
+If measuring shows it is not enough, the next to try is the last of the table while the Tiles are still, and the chosen one while they move.
+
 ## Arrangement
 
 - The grid scrolls vertically. It has no pages.

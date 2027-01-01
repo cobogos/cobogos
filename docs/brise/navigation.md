@@ -107,7 +107,9 @@ The App List is typographic: the type organizes it, with no boxes.
 
 - One field searches apps, people, and settings together, with results grouped under those headings.
 - Before anything is typed, the Shelf shows the most recent apps.
-- Pressing enter opens the first result.
+- The web comes last: one row with what was typed, which opens it in Google, in the browser. It is there for every search, so a search never ends in nothing.
+- What is typed stays on the phone until that row is chosen. There are no suggestions from the web as the user types, because each letter would be sent to Google.
+- Pressing enter opens the first result, which is the web when nothing on the phone matches.
 
 ## Multitasking
 
