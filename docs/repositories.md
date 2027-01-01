@@ -37,6 +37,7 @@ flowchart LR
 | `manifest` | The list of repositories that make up the source tree: those of LineageOS at fixed commits, and ours at their main branch until the first release | The names of the others | Nobody can get the same source tree twice |
 | `android_frameworks_base` | A fork of the LineageOS repository of that name, with our patches on top, on the branch `cobogos-0.6`: the Action Center, the app pages of Settings, the battery and the clock of the status bar, and the slider of the volume. | The LineageOS original, and the tokens and icons in `brise/` of `vendor_cobogos` | Those surfaces stay as LineageOS draws them |
 | `android_packages_apps_SetupWizard` | A fork of the LineageOS repository of that name, on the branch `cobogos-0.6`: the welcome page, the choices, and the page of navigation of first-run setup, with buttons as the default | The LineageOS original, and the tokens in `brise/` of `vendor_cobogos` | The wizard is the one of LineageOS, and starts with gestures |
+| `.github` | The documents a contributor looks for, and the checks that are the same everywhere ([its page](https://github.com/cobogos/.github)) | Nothing | The others keep the version of the checks they name. Their documents for contributors are gone. |
 | `website` | The site at `cobogos.org`. Private. | `tools/sync.sh` copies from `cobogos` | The system is unaffected |
 
 The source tree is put together by [`repo`](https://gerrit.googlesource.com/git-repo/), the tool Android itself uses. The `manifest` repository does for it what submodules would do in a single repository, so no repository here has submodules.
@@ -52,7 +53,7 @@ Every repository follows the same rules, written in [`tools/github/`](../tools/R
 | A protected branch is not deleted nor rewritten, and its history is a line | A commit someone has keeps existing |
 | The branch of a pull request is deleted when GitHub merges it | Only work in progress stays in the list |
 | A secret is refused when it is pushed, and a vulnerable dependency opens a pull request | |
-| A vulnerability can be reported in private, on the site | [SECURITY.md](../SECURITY.md) |
+| A vulnerability can be reported in private, on the site | [SECURITY.md](https://github.com/cobogos/.github/blob/main/SECURITY.md) |
 | Workflows only read the repository, use actions pinned to a commit, and wait for a yes when a pull request comes from outside | A pull request cannot run what it likes with our permissions |
 
 The protected branches are `main`, and in a fork also those named `cobogos-*`. In a fork, dependencies are left to its upstream. While `website` is private, the free plan gives it only the last rule's permissions and pinning, the deleted branches, and the dependencies.
@@ -62,7 +63,7 @@ python3 tools/github/settings.py            # says what differs, and changes not
 python3 tools/github/settings.py --apply    # makes GitHub follow the file
 ```
 
-**A new repository** gets a line in `repositories.json`, with the names of its checks, and then `--apply`. Until it has one, the command says it is missing. Who can see a repository is never changed by it.
+**A new repository** takes its documents from `.github` with nothing to do, and copies the workflow and `dependabot.yml` there. Then it gets a line in `repositories.json`, with the names of its checks, and `--apply`. Until it has one, the command says it is missing. Who can see a repository is never changed by it.
 
 ## Inside `cobogos`
 

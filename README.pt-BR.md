@@ -68,7 +68,7 @@ A documentação técnica está em inglês.
 
 ## Como contribuir
 
-Leia o [CONTRIBUTING.md](./CONTRIBUTING.md) e o [Código de Conduta](./CODE_OF_CONDUCT.md). Para relatar um problema de segurança, veja o [SECURITY.md](./SECURITY.md). As questões em aberto estão em [docs/decisions.md](./docs/decisions.md).
+Leia o [CONTRIBUTING.md](./CONTRIBUTING.md) e o [Código de Conduta](https://github.com/cobogos/.github/blob/main/CODE_OF_CONDUCT.md). Para relatar um problema de segurança, veja o [SECURITY.md](https://github.com/cobogos/.github/blob/main/SECURITY.md). As questões em aberto estão em [docs/decisions.md](./docs/decisions.md).
 
 ## Licença
 

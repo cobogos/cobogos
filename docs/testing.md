@@ -82,7 +82,7 @@ Write the numbers, the device they came from, and what was not measured in the p
 - **Resource check** (`tools/tokens/check_resources.py`). Compiles and links the XML with Android's own tools, each overlay as a package of its own. Whether an overlay takes effect on a running Android is checked by hand: install the resources and their overlays on an emulator and read the values with `cmd overlay lookup`. On 2026-12-30 every token but the type roles and easings was read this way on Android 17, with each overlay enabled, in both themes, and matched its source.
 - **Icon tests** (`tools/icons/`). Every icon follows the drawing rules, exists under the name the page uses, and is up to date in the generated file.
 - **Prototype tests** (`tools/prototype/test/`). Real mouse and keyboard input in headless Chrome: every surface opens in the three Corner Styles and both themes, multitasking, a reply to a notification, and the boot sequence. Any script error or failed request fails them, and so does any request to the network. They check behavior; how a surface looks is still judged by looking.
-- **Repository checks** (`tools/ci/`), with their own tests. One checks that each commit of a pull request has a scope, its author's sign-off, and no other trailer; the other, that every link between the documents leads to a file and a heading that exist. Links to other websites are not followed. A third, that everything is documented: each directory has a page, each page names what is beside it, and links lead to every page ([documentation.md](./documentation.md)).
+- **Repository checks** (`tools/ci/`), with their own tests. One checks that every link between the documents leads to a file and a heading that exist. Links to other websites are not followed. Another, that everything is documented: each directory has a page, each page names what is beside it, and links lead to every page ([documentation.md](./documentation.md)).
 - **Android tests** (`home/`, `tiles/`, `brise/library/`). Logic and touch run on the JVM with Robolectric, and Roborazzi compares each screen and component with its approved image. A check finds values written by hand in Kotlin (`tools/rules/check_kotlin.py`).
 - **Surface Inventory** (`tools/surfaces/surfaces.py check`). Every entry is complete and uses the words of the glossary.
 
@@ -98,9 +98,10 @@ Write the numbers, the device they came from, and what was not measured in the p
 
 ### Security
 
-- **Secrets** (`tools/ci/check_secrets.sh`). Gitleaks reads every commit, looking for passwords, keys, and tokens. A key planted at each run proves that it still finds them.
+- **Shared with every repository**, and kept in [`.github`](https://github.com/cobogos/.github#using-the-checks): the format of the commits and of the title of a pull request, secrets, and lint.
+- **Secrets**. Gitleaks reads every commit, looking for passwords, keys, and tokens. A key planted at each run proves that it still finds them.
 - **CodeQL** reads the Python, the JavaScript, and the workflows, looking for vulnerabilities. Kotlin joins with the app build.
-- **Workflow rules** (`tools/ci/test_workflows.py`). Every action is pinned to a commit, permissions are read-only unless a job asks for more, and no workflow gives secrets to code from a fork or runs text taken from an event.
+- **Workflow rules**, part of the lint. Every action is pinned to a commit, permissions are read-only unless a job asks for more, and no workflow gives secrets to code from a fork or runs text taken from an event.
 
 ### In CI
 

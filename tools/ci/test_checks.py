@@ -4,44 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import check_commits
 import check_docs
 import check_links
-
-SIGN_OFF = "Signed-off-by: Ana Lima <ana@example.org>"
-
-
-class CommitTest(unittest.TestCase):
-    def problems(self, message, author="Ana Lima <ana@example.org>"):
-        return check_commits.problems(message, author)
-
-    def test_conventional_commit_with_scope_and_sign_off_passes(self):
-        for subject in ("feat(tile-grid): close gaps after a tile is removed", "fix(tokens)!: rename the radii"):
-            with self.subTest(subject=subject):
-                self.assertEqual(self.problems(f"{subject}\n\nWhy: it left holes.\n\n{SIGN_OFF}\n"), [])
-
-    def test_subject_without_type_or_scope_fails(self):
-        for subject in ("close gaps", "docs: fix a typo", "feat(): x", "feat(tile grid): x", "wow(tokens): x", "feat(tokens):x"):
-            with self.subTest(subject=subject):
-                self.assertEqual(len(self.problems(f"{subject}\n\n{SIGN_OFF}\n")), 1)
-
-    def test_missing_sign_off_fails(self):
-        self.assertEqual(len(self.problems("feat(tokens): x\n")), 1)
-
-    def test_sign_off_by_someone_else_fails(self):
-        self.assertEqual(len(self.problems(f"feat(tokens): x\n\n{SIGN_OFF}\n", "Bia <bia@example.org>")), 1)
-
-    def test_any_other_trailer_fails(self):
-        for line in ("Co-Authored-By: Tool <tool@example.org>", "Tool-Session: https://example.org/1"):
-            with self.subTest(line=line):
-                self.assertEqual(len(self.problems(f"feat(tokens): x\n\n{line}\n{SIGN_OFF}\n")), 1)
-
-    def test_co_author_above_the_last_paragraph_fails(self):
-        message = f"feat(tokens): x\n\nCo-authored-by: Tool <tool@example.org>\n\n{SIGN_OFF}\n"
-        self.assertEqual(len(self.problems(message)), 1)
-
-    def test_breaking_change_footer_passes(self):
-        self.assertEqual(self.problems(f"feat(tokens)!: x\n\nBREAKING CHANGE: names changed\n{SIGN_OFF}\n"), [])
 
 
 class LinkTest(unittest.TestCase):

@@ -2,6 +2,8 @@ name: Checks
 
 on:
   pull_request:
+    # "edited" because the title is checked too.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
   schedule:
@@ -26,13 +28,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 tools/ci/check_commits.py "$BASE..$HEAD"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+      - uses: cobogos/.github/checks/commits@3c139c971d5f68500f91ab6084c6a33c18fe9e8b # v1.0.0
 
   repository:
-    name: Links and workflow rules
+    name: Links and documentation
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -120,6 +119,16 @@ jobs:
           persist-credentials: false
       - run: node --test tools/prototype/test/prototype.test.mjs
 
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cobogos/.github/checks/lint@3c139c971d5f68500f91ab6084c6a33c18fe9e8b # v1.0.0
+
   secrets:
     name: Secrets
     runs-on: ubuntu-24.04
@@ -129,4 +138,4 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: tools/ci/check_secrets.sh
+      - uses: cobogos/.github/checks/secrets@3c139c971d5f68500f91ab6084c6a33c18fe9e8b # v1.0.0

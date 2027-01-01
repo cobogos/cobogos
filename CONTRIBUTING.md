@@ -2,7 +2,7 @@
 
 Thank you for wanting to help. This page holds the rules; the reasons are in the documents it links to.
 
-By taking part you agree to the [Code of Conduct](./CODE_OF_CONDUCT.md). To report a problem under it, write to contato@cobogos.org.
+By taking part you agree to the [Code of Conduct](https://github.com/cobogos/.github/blob/main/CODE_OF_CONDUCT.md). To report a problem under it, write to contato@cobogos.org.
 
 ## Before you start
 
@@ -24,7 +24,7 @@ The project's language is English: code, commits, issues, pull requests, and doc
 3. Make the change, and run the checks that page gives for it.
 4. Commit with `git commit -s` and open a pull request. The template asks for what a review needs. A draft is welcome when you want an opinion first.
 
-Found a security problem? Do not open an issue: see [SECURITY.md](./SECURITY.md).
+Found a security problem? Do not open an issue: see [SECURITY.md](https://github.com/cobogos/.github/blob/main/SECURITY.md).
 
 ## The rule every change is judged by
 

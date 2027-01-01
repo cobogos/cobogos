@@ -4,10 +4,11 @@
   "repositories": {
     "cobogos": {
       "branches": ["~DEFAULT_BRANCH"],
-      "checks": ["Commit format", "Links and workflow rules", "Brise Tokens", "Icons", "Brise rules and Surface Inventory", "Android", "Prototype", "Secrets", "Analyze (actions)", "Analyze (javascript-typescript)", "Analyze (python)", "CodeQL"]
+      "checks": ["Commit format", "Links and documentation", "Lint", "Brise Tokens", "Icons", "Brise rules and Surface Inventory", "Android", "Prototype", "Secrets", "Analyze (actions)", "Analyze (javascript-typescript)", "Analyze (python)", "CodeQL"]
     },
-    "vendor_cobogos": { "branches": ["~DEFAULT_BRANCH"], "checks": ["Checks"] },
-    "manifest": { "branches": ["~DEFAULT_BRANCH"], "checks": ["Checks"] },
+    ".github": { "branches": ["~DEFAULT_BRANCH"], "checks": ["Commit format", "Secrets", "Lint", "Tests"] },
+    "vendor_cobogos": { "branches": ["~DEFAULT_BRANCH"], "checks": ["Commit format", "Secrets", "Lint", "Tests"] },
+    "manifest": { "branches": ["~DEFAULT_BRANCH"], "checks": ["Commit format", "Secrets", "Lint", "Tests"] },
     "android_frameworks_base": { "fork": true, "branches": ["~DEFAULT_BRANCH", "refs/heads/cobogos-*"], "checks": [] },
     "android_packages_apps_SetupWizard": { "fork": true, "branches": ["~DEFAULT_BRANCH", "refs/heads/cobogos-*"], "checks": [] },
     "website": { "private": true, "checks": [] }

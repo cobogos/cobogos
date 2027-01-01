@@ -11,7 +11,7 @@ Generators, checks, and the scripts that drive the prototype. The Python ones us
 | [`surfaces/`](./surfaces/) | Checks the [Surface Inventory](../surfaces/README.md), lists the Leaks, and captures every surface | A System Surface |
 | [`prototype/`](./prototype/) | `drive.sh` opens the [prototype](../prototype/README.md) and takes a screenshot; `test/` holds its tests | The prototype |
 | [`github/`](./github/) | `settings.py` compares the [settings of every repository](../docs/repositories.md#settings-on-github) on GitHub with `repositories.json`, and applies them | `repositories.json`, or after creating a repository |
-| [`ci/`](./ci/) | Checks commits, links, documentation, secrets, and the workflows themselves | Documentation, workflows |
+| [`ci/`](./ci/) | Checks links and documentation. Commits, secrets, and workflows are checked by [`.github`](https://github.com/cobogos/.github) | Documentation |
 
 Run every Python test:
 

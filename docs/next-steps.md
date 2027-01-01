@@ -98,12 +98,12 @@ Asked for by the maintainer: as many automatic checks as each repository can use
 
 | Repository | Has | Lacks |
 |---|---|---|
-| `cobogos` | Commit format, links, tokens, icons, rules, Android tests and screenshots, prototype, secrets, CodeQL for Python, JavaScript, and the workflows | CodeQL for Kotlin, Android Lint, a review of new dependencies, the format of a pull request's title, lint of Python, shell, and workflows |
-| `vendor_cobogos`, `manifest` | Unit tests | Commit format, secrets, lint, valid XML, the revisions of the manifest exist, CodeQL |
+| `cobogos` | Commit format, links, tokens, icons, rules, Android tests and screenshots, prototype, secrets, lint, CodeQL for Python, JavaScript, and the workflows | CodeQL for Kotlin, Android Lint, a review of new dependencies |
+| `vendor_cobogos`, `manifest` | Unit tests, commit format, secrets, lint | The revisions of the manifest exist, CodeQL |
 | The two forks | Nothing of ours | Commit format, sign-off, and secrets in our patches only, and the patch count |
-| `website` | Nothing | Links, valid HTML, accessibility, secrets, commit format, and that the prototype is the one of `cobogos` |
+| `website` | Commit format, secrets, lint | Links, valid HTML, accessibility, and that the prototype is the one of `cobogos` |
 
-Each check added is then required in [`tools/github/repositories.json`](./repositories.md#settings-on-github). Every repository also gets what a contributor looks for: README, license, how to contribute, conduct, security, and the templates of issues and pull requests.
+Each check added is then required in [`tools/github/repositories.json`](./repositories.md#settings-on-github). The checks that are the same everywhere are in [`.github`](https://github.com/cobogos/.github). Every repository also gets what a contributor looks for: README, license, how to contribute, conduct, security, and the templates of issues and pull requests.
 
 ### 6. Images other than the emulator's
 
@@ -114,7 +114,7 @@ Each check added is then required in [`tools/github/repositories.json`](./reposi
 | To check | Do |
 |---|---|
 | The token files and generator | `python3 -m unittest discover tools/tokens` |
-| Commit messages, before a pull request | `python3 tools/ci/check_commits.py main..HEAD` |
+| Commit messages, before a pull request | `python3 checks/commits/check_commits.py main..HEAD`, with the script of [`.github`](https://github.com/cobogos/.github) |
 | Links between the documents | `python3 tools/ci/check_links.py` |
 | That everything is documented | `python3 tools/ci/check_docs.py` |
 | Values written by hand in Kotlin | `python3 tools/rules/check_kotlin.py` |
@@ -122,7 +122,7 @@ Each check added is then required in [`tools/github/repositories.json`](./reposi
 | That the generated files are current | `python3 tools/tokens/brise_tokens.py build`, then the tests |
 | The generated Kotlin and XML | `python3 tools/tokens/check_compose.py` and `python3 tools/tokens/check_resources.py`, with `ANDROID_HOME` set |
 | The behavior of the prototype | `node --test tools/prototype/test/prototype.test.mjs` |
-| Secrets in the history | `tools/ci/check_secrets.sh` |
+| Secrets in the history | `checks/secrets/check_secrets.sh <directory>`, of the same repository |
 | The icons | `python3 tools/icons/brise_icons.py`, then `python3 -m unittest discover tools/icons` |
 | A surface of the prototype | `tools/prototype/drive.sh <name> '<javascript>'`, then look at the screenshot it writes |
 | The website | In the website repository, `tools/realtime-shot.sh`, then look at the screenshot |

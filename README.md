@@ -66,7 +66,7 @@ These are stated up front so nobody is surprised.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](./CONTRIBUTING.md) and the [Code of Conduct](./CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](./SECURITY.md). Open questions are listed in [docs/decisions.md](./docs/decisions.md).
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) and the [Code of Conduct](https://github.com/cobogos/.github/blob/main/CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](https://github.com/cobogos/.github/blob/main/SECURITY.md). Open questions are listed in [docs/decisions.md](./docs/decisions.md).
 
 ## License
 
