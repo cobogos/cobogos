@@ -24,10 +24,12 @@ import org.cobogos.home.apps.SearchResults
 import org.cobogos.home.apps.byLetter
 import org.cobogos.home.apps.search
 import org.cobogos.home.grid.PinnedTile
+import org.cobogos.home.grid.Spot
 import org.cobogos.home.grid.TileGridState
 import org.cobogos.home.grid.TileId
 import org.cobogos.home.grid.nextSize
 import org.cobogos.home.grid.sizesFor
+import org.cobogos.home.grid.units
 import org.cobogos.home.tiles.MediaFacts
 import org.cobogos.home.tiles.NotificationFacts
 import org.cobogos.home.tiles.PlatformSources
@@ -152,9 +154,13 @@ class HomeModel(
 
     fun offerOf(id: TileId): Intent? = id.tile?.let { store.offers.value[TileKey(id.packageName, it)]?.open }
 
-    fun pin(id: TileId) = arrange { it.pin(id) }
-    fun unpin(id: TileId) = arrange { it.unpin(id) }
-    fun move(id: TileId, onto: TileId) = arrange { it.move(id, onto) }
+    private val units get() = preferences.preferences.value.density.units
+
+    fun pin(id: TileId) = arrange { it.pin(id, units) }
+    fun unpin(id: TileId) = arrange { it.unpin(id, units) }
+
+    /** The user dropped a Tile, and these are where the Tiles are now. */
+    fun place(spots: Map<TileId, Spot>) = arrange { it.place(spots, units) }
     fun change(id: TileId, change: (PinnedTile) -> PinnedTile) = arrange { it.change(id, change) }
 
     fun resize(id: TileId) {
@@ -162,10 +168,16 @@ class HomeModel(
         val shown = state.value.tiles.find { it.pinned.id == id }?.content ?: TileContent.Icon
         // A Text Tile made Small becomes a Count, so the sizes of both are open to it.
         val content = if (shown is TileContent.Count) TileContent.Icon else shown
-        arrange { grid -> grid.change(id) { it.copy(size = nextSize(it, content, density)) } }
+        val before = resizing?.takeIf { it.first == id }?.second ?: grid.value ?: return
+        arrange { grid -> grid[id]?.let { grid.resize(id, nextSize(it, content, density), density.units, before) } ?: grid }
+        resizing = id to before
     }
 
+    /** The Tile last resized, and the grid before that, until anything else changes it. */
+    private var resizing: Pair<TileId, TileGridState>? = null
+
     private fun arrange(change: (TileGridState) -> TileGridState) {
+        resizing = null
         grid.update { it?.let(change) }
         grid.value?.let(grids::save)
     }

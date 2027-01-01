@@ -18,7 +18,9 @@ import org.cobogos.home.apps.Directory
 import org.cobogos.home.apps.Person
 import org.cobogos.home.apps.SettingEntry
 import org.cobogos.home.grid.PinnedTile
+import org.cobogos.home.grid.Spot
 import org.cobogos.home.grid.TileGridState
+import org.cobogos.home.grid.layoutOf
 import org.cobogos.home.grid.TileId
 import org.cobogos.home.tiles.MediaFacts
 import org.cobogos.home.tiles.NotificationFacts
@@ -30,6 +32,7 @@ import org.cobogos.tiles.TileContent
 import org.cobogos.tiles.TileResult
 import org.cobogos.tiles.TileSize
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -81,9 +84,22 @@ class HomeModelTest {
     fun `a new phone starts with the factory grid, and an arrangement is kept`() = runTest {
         val home = model()
         assertEquals(listOf("Music", "Mail"), home.state.value.tiles.map { it.app.name })
-        home.move(Samples.id("Mail"), Samples.id("Music"))
+        home.place(mapOf(Samples.id("Mail") to Spot(2, 0), Samples.id("Music") to Spot(0, 2)))
         home.pin(Samples.id("Notes"))
-        assertEquals(listOf("Mail", "Music", "Notes"), model().state.value.tiles.map { it.app.name })
+        val again = model().state.value.tiles
+        assertEquals(listOf("Mail", "Music", "Notes"), again.map { it.app.name })
+        assertEquals(listOf(Spot(2, 0), Spot(0, 2), Spot(0, 4)), again.map { it.pinned.spots[4] })
+    }
+
+    @Test
+    fun `a tile taken through its sizes and back leaves the others where they were`() = runTest {
+        val home = model()
+        val before = home.state.value.tiles.map { it.pinned }
+        val spots = layoutOf(before, 4)
+        home.resize(Samples.id("Mail"))
+        assertNotEquals(spots, layoutOf(home.state.value.tiles.map { it.pinned }, 4))
+        repeat(TileSize.entries.size - 1) { home.resize(Samples.id("Mail")) }
+        assertEquals(spots, layoutOf(home.state.value.tiles.map { it.pinned }, 4))
     }
 
     @Test

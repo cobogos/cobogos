@@ -68,9 +68,16 @@ import org.cobogos.brise.shapeControl
 import org.cobogos.brise.shapeSurface
 import org.cobogos.home.R
 import org.cobogos.home.grid.Cell
+import org.cobogos.home.grid.Layout
+import org.cobogos.home.grid.Spot
 import org.cobogos.home.grid.TileId
-import org.cobogos.home.grid.mosaicOf
+import org.cobogos.home.grid.dropped
+import org.cobogos.home.grid.layoutOf
+import org.cobogos.home.grid.nearest
+import org.cobogos.home.grid.rows
+import org.cobogos.home.grid.spot
 import org.cobogos.home.grid.units
+import org.cobogos.home.grid.withoutEmptyRows
 
 /** Which Tile is held. While one is, the grid is in Arrangement Mode. */
 @Stable
@@ -103,7 +110,7 @@ fun TileGrid(
     motion: TileMotion,
     scroll: ScrollState,
     onOpen: (TileId, Rect) -> Unit,
-    onMove: (TileId, onto: TileId) -> Unit,
+    onPlace: (Map<TileId, Spot>) -> Unit,
     onUnpin: (TileId) -> Unit,
     onResize: (TileId) -> Unit,
     onLetGo: () -> Unit,
@@ -118,49 +125,61 @@ fun TileGrid(
     val units = tokens.density.units
     val gap = with(density) { tokens.tileGap.toPx() }
     val unit = (constraints.maxWidth - gap * (units - 1)) / units
-    val mosaic = remember(tiles.map { it.pinned.size }, units) { mosaicOf(tiles.map { it.pinned.size }, units) }
+    val layout = remember(tiles.map { Triple(it.pinned.id, it.pinned.size, it.pinned.spots[units]) }, units) { layoutOf(tiles.map { it.pinned }, units) }
 
     fun rectOf(cell: Cell): Rect {
         val left = cell.column * (unit + gap)
         val top = cell.row * (unit + gap)
         return Rect(left, top, left + cell.across * unit + (cell.across - 1) * gap, top + cell.down * unit + (cell.down - 1) * gap)
     }
-    val places = tiles.indices.associate { tiles[it].pinned.id to mosaic.cells[it] }
-    val currentPlaces by rememberUpdatedState(places)
-    val move by rememberUpdatedState(onMove)
+    val currentLayout by rememberUpdatedState(layout)
+    val place by rememberUpdatedState(onPlace)
     var finger by remember { mutableStateOf(Offset.Zero) }
     var grip by remember { mutableStateOf(Offset.Zero) }
-    LaunchedEffect(places) { onPlaced(places) }
+    LaunchedEffect(layout) { onPlaced(layout) }
 
-    // Whichever Tile is under the finger makes room, once the finger rests there or lets go: a Tile on its way
-    // to somewhere else disturbs none of those it passes. A Tile that made room is not asked again until the finger
-    // leaves it, or two Tiles of different sizes would keep trading places under a still finger.
-    var passed by remember { mutableStateOf<TileId?>(null) }
+    // The others make room once the finger rests: a Tile on its way to somewhere else disturbs none of those it
+    // passes. What they do is worked out from the grid as it was, so taking the Tile elsewhere puts them back.
+    var target by remember { mutableStateOf<Spot?>(null) }
     var restedAt by remember { mutableStateOf(Offset.Zero) }
-    fun makeRoom() {
-        val dragged = arrangement.dragged ?: return
-        val under = currentPlaces.entries.find { (id, cell) -> id != dragged && rectOf(cell).contains(finger) }?.key
-        if (under != null && under != passed) move(dragged, under)
-        passed = under
+    fun aim(id: TileId): Spot {
+        val at = (finger - grip) / (unit + gap)
+        return currentLayout.nearest(id, at.x, at.y, units)
     }
     fun moveFinger(to: Offset, slop: Float) {
         finger = to
         if ((to - restedAt).getDistance() > slop) restedAt = to
-        if (passed?.let { currentPlaces[it] }?.let { rectOf(it).contains(to) } == false) passed = null
     }
     val rest by rememberUpdatedState(tokens.motionDurationRest)
-    LaunchedEffect(arrangement) {
+    LaunchedEffect(arrangement, units, unit) {
         snapshotFlow { restedAt to arrangement.dragged }.collectLatest { (_, dragged) ->
             if (dragged == null) return@collectLatest
             delay(rest.toLong())
-            makeRoom()
+            if (dragged in currentLayout) target = aim(dragged)
         }
     }
 
+    // A dropped Tile stays where it is until Home has kept its place. It is kept with the grid it was dropped on.
+    var landed by remember { mutableStateOf<Pair<Layout, Layout>?>(null) }
+    fun drop(id: TileId) {
+        if (id !in currentLayout) return
+        val after = currentLayout.dropped(id, aim(id)).withoutEmptyRows()
+        if (after == currentLayout) return
+        landed = currentLayout to after
+        place(after.mapValues { it.value.spot })
+    }
+    val dragged = arrangement.dragged?.takeIf { it in layout }
+    val aimed = target
+    val shown = remember(layout, landed, dragged, aimed) {
+        if (dragged != null && aimed != null) layout.dropped(dragged, aimed) else landed?.takeIf { it.first === layout }?.second ?: layout
+    }
+    // Below the last Tile there is room for the one being dragged.
+    val rows = if (dragged == null) shown.rows else maxOf(shown.rows, layout.rows) + layout.getValue(dragged).down
+
     // Holding a Tile brings the Command Bar, and the page gets shorter: the Tile and its controls must not end up under it.
     val resting = arrangement.held.takeIf { arrangement.dragged == null }
-    LaunchedEffect(resting, viewport, mosaic) {
-        val cell = currentPlaces[resting] ?: return@LaunchedEffect
+    LaunchedEffect(resting, viewport, layout) {
+        val cell = resting?.let(layout::get) ?: return@LaunchedEffect
         if (viewport == 0) return@LaunchedEffect
         val end = with(density) { (above + tokens.sizeTileControl * CONTROL_OUTSIDE).toPx() } + rectOf(cell).bottom
         val hidden = end - scroll.value - viewport
@@ -195,20 +214,20 @@ fun TileGrid(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(with(density) { (mosaic.rows * unit + (mosaic.rows - 1).coerceAtLeast(0) * gap).toDp() })
+            .height(with(density) { (rows * unit + (rows - 1).coerceAtLeast(0) * gap).toDp() })
             // Dragging. It listens before the Tiles and the scroll do, and takes over once a Tile is held.
-            .pointerInput(unit, gap) {
+            .pointerInput(unit, gap, units) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val start = down.position
-                    val (id, cell) = currentPlaces.entries.find { rectOf(it.value).contains(start) } ?: return@awaitEachGesture
+                    val (id, cell) = currentLayout.entries.find { rectOf(it.value).contains(start) } ?: return@awaitEachGesture
                     try {
                         while (true) {
                             val change = awaitPointerEvent(PointerEventPass.Initial).changes.find { it.id == down.id } ?: break
                             if (change.changedToUp()) {
                                 // The end of a drag is not a tap.
                                 if (arrangement.dragged != null) {
-                                    makeRoom()
+                                    drop(id)
                                     change.consume()
                                 }
                                 break
@@ -218,7 +237,7 @@ fun TileGrid(
                                 if ((change.position - start).getDistance() < viewConfiguration.touchSlop) continue
                                 arrangement.held = id
                                 arrangement.dragged = id
-                                passed = null
+                                target = null
                                 restedAt = start
                                 grip = start - rectOf(cell).topLeft
                             }
@@ -233,15 +252,26 @@ fun TileGrid(
             },
     ) {
         val cutOut = LocalTileWindow.current != null
-        tiles.forEachIndexed { index, model ->
+        if (dragged != null) {
+            // Where the Tile goes if it is let go now.
+            val mark = rectOf(shown.getValue(dragged))
+            Box(
+                Modifier
+                    .offset { IntOffset(mark.left.roundToInt(), mark.top.roundToInt()) }
+                    .size(with(density) { mark.width.toDp() }, with(density) { mark.height.toDp() })
+                    .border(tokens.borderWidth, tokens.colorTextPrimary, tokens.shapeSurface),
+            )
+        }
+        tiles.forEach { model ->
             val id = model.pinned.id
             key(id) {
-                val rect = rectOf(mosaic.cells[index])
+                val cell = shown.getValue(id)
+                val rect = rectOf(cell)
                 val isHeld = arrangement.held == id
                 val isDragged = arrangement.dragged == id
                 val target = if (isDragged) (finger - grip) else rect.topLeft
                 val timing = tween<IntOffset>(tokens.motionDurationFlip, easing = tokens.motionEasingStandard)
-                val place by animateIntOffsetAsState(
+                val at by animateIntOffsetAsState(
                     IntOffset(target.x.roundToInt(), target.y.roundToInt()),
                     if (isDragged || tokens.motion == MotionLevel.Reduced) snap() else timing,
                     label = "place",
@@ -253,7 +283,7 @@ fun TileGrid(
                 Box(
                     Modifier
                         .zIndex(if (isDragged) 2f else if (isHeld) 1f else 0f)
-                        .offset { place }
+                        .offset { at }
                         .size(width, height)
                         .graphicsLayer {
                             val turned = motion.turned(id, tokens)
@@ -264,7 +294,7 @@ fun TileGrid(
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                                 cameraDistance = tokens.motionTurnstilePerspective.value / CAMERA_UNIT
                                 rotationY = -tokens.motionTurnstileAngle * turned
-                                translationX = -place.x * turned
+                                translationX = -at.x * turned
                             } else {
                                 scaleX = lift
                                 scaleY = lift
@@ -278,7 +308,7 @@ fun TileGrid(
                     if (isHeld && !isDragged) {
                         val outside = tokens.sizeTileControl * CONTROL_OUTSIDE
                         // Beside the edge of the screen there is less room than that.
-                        val aside = if (mosaic.cells[index].right == units) tokens.space1 else outside
+                        val aside = if (cell.right == units) tokens.space1 else outside
                         TileControl(BriseIcons.Unpin, stringResource(R.string.unpin_named, model.app.name), { onUnpin(id) }, Modifier.align(Alignment.TopEnd).offset(aside, -outside))
                         TileControl(BriseIcons.Resize, stringResource(R.string.resize_named, model.app.name), { onResize(id) }, Modifier.align(Alignment.BottomEnd).offset(aside, outside))
                     }

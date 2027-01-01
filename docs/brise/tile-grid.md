@@ -88,6 +88,7 @@ Inside the Tiles:
 
 - Everything around them is the background of the theme: black in dark, off-white in light. So are the Shelf and the App List.
 - Each Tile is a window onto one picture, which stays still while the Tiles scroll over it.
+- The page does not stretch when it is pulled past its end, as it does with the wallpaper behind. To stretch it, Android draws it in a layer of its own, and the Tiles there no longer show the wallpaper.
 - The color of a Tile still counts: Tile Transparency says how much of it covers the picture. It has a value of its own here, 50% at the factory (`tile.opacityInside`), because at 15% the picture would hardly be seen.
 - The picture is darkened in the Tiles by the same rule as behind them, so text reads as well.
 - The status bar, the navigation buttons, and the two buttons take the colors of the theme, since they are no longer on the picture.
@@ -116,7 +117,8 @@ If measuring shows it is not enough, the next to try is the last of the table wh
 ## Arrangement
 
 - The grid scrolls vertically. It has no pages.
-- Tiles move up by themselves to close gaps, so the grid always reads as a mosaic.
+- A Tile stays where the user leaves it, with a gap beside it if that is where they want one. Until they arrange it, the grid is a mosaic with no gaps.
+- A row with nothing in it goes away. So no Tile can be left far below the others, and the Tile Grid is never longer than what is on it.
 - Tile folders are not part of the first version.
 
 ## Arranging and configuring by hand
@@ -133,9 +135,21 @@ Holding a Tile picks it up: it lifts slightly and gains an outline, and the othe
 | Bottom corner of the Tile | Change Tile Size: each tap moves to the next size the Tile's content accepts |
 | Command Bar, at the bottom of the screen | Color, icon, static, and hide content |
 
-Moving needs no control: the Tile is dragged, the other Tiles make room where the finger rests, and they close the gap it left. A Tile on its way disturbs none of those it passes, as on Windows Phone: when every Tile it crossed made room, the grid changed all the time and the place being aimed at moved away. The wait is a Brise Token (`motion.duration.rest`). Letting go without resting drops the Tile there all the same.
+Moving needs no control: the Tile is dragged, the other Tiles make room where the finger rests, and an outline marks where it goes if it is let go. A Tile on its way disturbs none of those it passes, as on Windows Phone: when every Tile it crossed made room, the grid changed all the time and the place being aimed at moved away. The wait is a Brise Token (`motion.duration.rest`). Letting go without resting drops the Tile there all the same.
 
 The two actions used most sit on the Tile, where the finger already is, and the rest sit in the Command Bar, which is where Brise puts actions. The Command Bar is only there while a Tile is held. A floating menu beside the Tile was rejected because it covers the neighboring Tiles, which are where the Tile would be dropped; controls all around the Tile were rejected because they cover its content and do not fit a Small tile.
+
+Where a Tile goes, decided by the maintainer on 2027-01-01 after using the first version on a phone, in which the grid closed every gap by itself and a Tile often ended where nobody had put it:
+
+- **It lands where it is dropped, and nobody moves but the Tiles under it.** If they fit in the place it left, they trade with it. Otherwise they go down, only as far as they must.
+- **A Tile wider than a Small one starts at every other column.** Anywhere else it would leave a strip on each side that only Small tiles fit in.
+- **The lowest place is the row right below the last Tile.**
+- **Taking it back undoes it.** What the others do is worked out from the grid as it was when the Tile was picked up.
+- **Changing its size keeps its place**, moved back inside if it would leave the grid. Going through the sizes and back to the first puts the others back too.
+- **Unpinning leaves the gap.** An app pinned goes to the end, beside the lowest Tile or below it, and not into a gap far above, where it would be hard to find.
+- **Each [Grid Density](#grid-density) keeps its own arrangement**, so trying the other one loses nothing.
+
+On Windows Phone 8.1 the Tiles also stayed where they were left, and empty rows also went away. The prototype still closes gaps by itself.
 
 ### Arrangement mode
 

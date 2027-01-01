@@ -49,6 +49,3 @@ fun mosaicOf(sizes: List<TileSize>, units: Int): Mosaic {
     }
     return Mosaic(cells, units)
 }
-
-/** Moves one item to where another is. The rest keep their order. */
-fun <T> List<T>.moved(from: Int, to: Int): List<T> = toMutableList().apply { add(to, removeAt(from)) }

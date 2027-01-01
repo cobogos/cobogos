@@ -12,6 +12,7 @@ import org.cobogos.home.apps.Person
 import org.cobogos.home.apps.SettingEntry
 import org.cobogos.home.apps.byLetter
 import org.cobogos.home.grid.PinnedTile
+import org.cobogos.home.grid.Spot
 import org.cobogos.home.grid.TileId
 import org.cobogos.home.ui.HomeActions
 import org.cobogos.home.ui.HomeState
@@ -69,7 +70,7 @@ class RecordingActions : HomeActions {
     override fun unpin(id: TileId) { log += "unpin ${id.packageName}" }
     override fun showInfo(id: TileId) { log += "info ${id.packageName}" }
     override fun uninstall(id: TileId) { log += "uninstall ${id.packageName}" }
-    override fun move(id: TileId, onto: TileId) { log += "move ${id.packageName} onto ${onto.packageName}" }
+    override fun place(spots: Map<TileId, Spot>) { log += "place ${spots.size}" }
     override fun resize(id: TileId) { log += "resize ${id.packageName}" }
     override fun change(id: TileId, change: (PinnedTile) -> PinnedTile) { log += "change ${id.packageName}: ${change(PinnedTile(id))}" }
 }

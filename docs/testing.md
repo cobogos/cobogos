@@ -4,7 +4,7 @@
 
 | Layer | Verifies | Runs on | When |
 |---|---|---|---|
-| 1. Logic | Rules with no screen: how a Derived Tile is assembled from a notification, how the Tile Grid closes gaps, how a change of Grid Density reorganizes the layout | Any machine, no emulator | Every pull request |
+| 1. Logic | Rules with no screen: how a Derived Tile is assembled from a notification, where a dropped Tile lands and who makes room, how a change of Grid Density reorganizes the layout | Any machine, no emulator | Every pull request |
 | 2. Appearance | A screenshot of each component and screen, compared with an approved reference image, across the full matrix: three Corner Styles, two themes | Any machine, no emulator | Every pull request |
 | 3. Brise rules | Static analysis that fails a color, radius, type size, or duration written by hand instead of coming from a Brise Token | Any machine | Every pull request |
 | 4. System | The full image boots on the emulator, reaches Home, and a script opens every surface in the Surface Inventory and captures it | The system-tier build machine | Every full build |

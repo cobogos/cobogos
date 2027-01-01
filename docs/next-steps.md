@@ -67,6 +67,7 @@ Measured on the emulator on 2027-01-01, as the time the main thread worked in ea
 | Home, opening an app and coming back | 95 | 0.5 ms | 8.1 ms | 1 |
 | Home, scrolling the Tile Grid | 120 | 0.9 ms | 4.2 ms | 0 |
 | Home, one Tile counting and three turning over together, in 12 s | 63 | 1.2 ms | 6.8 ms | 0 |
+| Home, a Tile dragged over the others, which make room and go back, in 9 s | 378 | 0.5 ms | 3.2 ms | 0 |
 | Home, scrolling the App List | 153 | 1.3 ms | 5.1 ms | 0 |
 | Action Center, scrolling 12 notifications | 226 | 0.9 ms | 3.1 ms | 0 |
 | Settings, scrolling the first page | 211 | 0.4 ms | 1.5 ms | 0 |

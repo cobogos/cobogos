@@ -24,6 +24,8 @@ data class PinnedTile(
     val static: Boolean = false,
     /** Live content is there, but its words and numbers are not shown. */
     val hidesContent: Boolean = false,
+    /** Where the user left it, by how many units across the grid had. */
+    val spots: Map<Int, Spot> = emptyMap(),
 )
 
 val GridDensity.units: Int get() = when (this) {
@@ -76,24 +78,33 @@ fun actionLimit(template: TileTemplate, size: TileSize, density: GridDensity): I
     else -> template.maxActions
 }
 
-/** The user's grid, in order. Every change gives a new one. */
+/** The user's grid. The order of the Tiles is the one they are read in, and places those with no place of their own. Every change gives a new one. */
 data class TileGridState(val tiles: List<PinnedTile> = emptyList()) {
     operator fun get(id: TileId): PinnedTile? = tiles.find { it.id == id }
 
     fun isPinned(id: TileId) = this[id] != null
 
-    fun pin(id: TileId): TileGridState = if (isPinned(id)) this else copy(tiles = tiles + PinnedTile(id))
+    /** Keeps the Tiles of [layout] where it has them, at this width. */
+    fun place(layout: Map<TileId, Spot>, units: Int): TileGridState {
+        val order = layout.keys.withIndex().associate { it.value to it.index }
+        return copy(tiles = tiles.map { tile -> layout[tile.id]?.let { tile.copy(spots = tile.spots + (units to it)) } ?: tile }.sortedBy { order[it.id] ?: Int.MAX_VALUE })
+    }
 
-    fun unpin(id: TileId): TileGridState = copy(tiles = tiles.filter { it.id != id })
+    /** Every Tile stays where it is seen, so that what is done next to one moves no other. */
+    private fun settle(units: Int) = place(layoutOf(tiles, units).mapValues { it.value.spot }, units)
+
+    fun pin(id: TileId, units: Int): TileGridState = if (isPinned(id)) this else settle(units).let { it.copy(tiles = it.tiles + PinnedTile(id)) }.settle(units)
+
+    fun unpin(id: TileId, units: Int): TileGridState = settle(units).let { it.copy(tiles = it.tiles.filter { tile -> tile.id != id }) }
+
+    /** With [from], the others start from where they were in it: a Tile that goes through its sizes and back moves nobody. */
+    fun resize(id: TileId, size: TileSize, units: Int, from: TileGridState = this): TileGridState {
+        val start = if (from.tiles.mapTo(HashSet()) { it.id } == tiles.mapTo(HashSet()) { it.id }) from else this
+        val layout = layoutOf(start.tiles, units).resized(id, size, units)
+        return change(id) { it.copy(size = size) }.place(layout.mapValues { it.value.spot }, units)
+    }
 
     fun change(id: TileId, change: (PinnedTile) -> PinnedTile): TileGridState = copy(tiles = tiles.map { if (it.id == id) change(it) else it })
-
-    /** Puts one Tile in the place of another, which makes room. */
-    fun move(id: TileId, onto: TileId): TileGridState {
-        val from = tiles.indexOfFirst { it.id == id }
-        val to = tiles.indexOfFirst { it.id == onto }
-        return if (from < 0 || to < 0 || from == to) this else copy(tiles = tiles.moved(from, to))
-    }
 
     /** Drops the Tiles of apps that are gone. */
     fun keepOnly(exists: (TileId) -> Boolean): TileGridState = copy(tiles = tiles.filter { exists(it.id) })
@@ -109,6 +120,7 @@ data class TileGridState(val tiles: List<PinnedTile> = emptyList()) {
             .putOpt("icon", tile.icon)
             .put("static", tile.static)
             .put("hidesContent", tile.hidesContent)
+            .put("spots", JSONObject().apply { tile.spots.forEach { (units, spot) -> put("$units", JSONArray(listOf(spot.column, spot.row))) } })
     })).toString()
 
     companion object {
@@ -123,6 +135,7 @@ data class TileGridState(val tiles: List<PinnedTile> = emptyList()) {
                     tile.optString("icon").ifEmpty { null },
                     tile.optBoolean("static"),
                     tile.optBoolean("hidesContent"),
+                    tile.optJSONObject("spots")?.let { spots -> spots.keys().asSequence().associate { it.toInt() to spots.getJSONArray(it).run { Spot(getInt(0), getInt(1)) } } }.orEmpty(),
                 )
             }.distinctBy { it.id })
         } catch (_: JSONException) {

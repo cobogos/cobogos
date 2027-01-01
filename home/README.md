@@ -49,7 +49,7 @@ Under `src/main/kotlin/org/cobogos/home/`:
 |---|---|
 | (root) | `HomeApplication` makes everything once; `HomeActivity` is the screen; `HomeModel` joins the data; `Preferences.kt` keeps the user's choices and arrangement |
 | `apps/` | The list of apps, search, and the symbol of each app: its own, then Lawnicons, then its icon |
-| `grid/` | The rules of the Tile Grid, with no screen: sizes, order, how gaps close (`Mosaic.kt`) |
+| `grid/` | The rules of the Tile Grid, with no screen: sizes, the mosaic it starts as (`Mosaic.kt`), and where a dropped Tile lands and who makes room (`Placement.kt`) |
 | `tiles/` | The tile service: `TileProvider` is its door, `TileStore` keeps what was published, `Derivation.kt` makes a Tile from notifications and media |
 | `ui/` | What is drawn: the grid, one Tile (`TileView.kt`), the App List, the Shelf, and their motion |
 | `recents/` | Multitasking: the screen, the service SystemUI calls, and the two sources of recent apps |

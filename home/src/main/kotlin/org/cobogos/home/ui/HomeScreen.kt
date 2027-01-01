@@ -21,6 +21,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -79,6 +80,7 @@ import org.cobogos.home.apps.SearchResults
 import org.cobogos.home.apps.SettingEntry
 import org.cobogos.home.grid.Cell
 import org.cobogos.home.grid.PinnedTile
+import org.cobogos.home.grid.Spot
 import org.cobogos.home.grid.TileId
 
 const val SHELF = 0
@@ -97,7 +99,8 @@ interface HomeActions {
     fun unpin(id: TileId)
     fun showInfo(id: TileId)
     fun uninstall(id: TileId)
-    fun move(id: TileId, onto: TileId)
+    /** A Tile was dropped: where every Tile on the grid is now. */
+    fun place(spots: Map<TileId, Spot>)
     fun resize(id: TileId)
     fun change(id: TileId, change: (PinnedTile) -> PinnedTile)
 }
@@ -240,7 +243,8 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
             Modifier
                 // The page ends above the navigation buttons, so that nothing passes under them.
                 .padding(bottom = if (ui.isHolding) 0.dp else pageBottom())
-                .verticalScroll(scroll)
+                // Android stretches a page past its end in a layer of its own, where a Tile no longer cuts through to the wallpaper.
+                .verticalScroll(scroll, overscrollEffect = if (inside) null else rememberOverscrollEffect())
                 .heightIn(min = maxHeight - if (ui.isHolding) 0.dp else pageBottom())
                 .pointerInput(ui) { detectTapGestures { ui.letGo() } }
                 .padding(start = tokens.space3, top = pageTop(), end = tokens.space3),
@@ -257,7 +261,7 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
                             actions.open(id, rect)
                         }
                     },
-                    onMove = actions::move,
+                    onPlace = actions::place,
                     onUnpin = { actions.unpin(it); ui.letGo() },
                     onResize = actions::resize,
                     onLetGo = ui::letGo,

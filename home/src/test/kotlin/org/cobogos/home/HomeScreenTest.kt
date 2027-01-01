@@ -1,9 +1,16 @@
 package org.cobogos.home
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.foundation.OverscrollEffect
+import androidx.compose.foundation.OverscrollFactory
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.WindowInsets
 import androidx.compose.ui.test.assertCountEquals
@@ -20,18 +27,21 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.Velocity
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
-import androidx.activity.OnBackPressedDispatcher
-import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import kotlin.math.roundToInt
 import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.BriseTheme
 import org.cobogos.brise.MotionLevel
+import org.cobogos.brise.WallpaperPlace
 import org.cobogos.home.apps.SearchResults
-import org.cobogos.home.apps.webSearch
 import org.cobogos.home.apps.byLetter
+import org.cobogos.home.apps.webSearch
+import org.cobogos.home.grid.Spot
 import org.cobogos.home.grid.TileGridState
 import org.cobogos.home.grid.TileId
 import org.cobogos.home.ui.AppList
@@ -60,10 +70,10 @@ class HomeScreenTest {
 
     /** Applies a move to the grid, as Home does, so that dragging meets a grid that answers. */
     private val actions = object : HomeActions by recorded {
-        override fun move(id: TileId, onto: TileId) {
-            recorded.move(id, onto)
-            val order = TileGridState(state.tiles.map { it.pinned }).move(id, onto).tiles.map { it.id }
-            state = state.copy(tiles = state.tiles.sortedBy { order.indexOf(it.pinned.id) })
+        override fun place(spots: Map<TileId, Spot>) {
+            recorded.place(spots)
+            val placed = TileGridState(state.tiles.map { it.pinned }).place(spots, 4)
+            state = state.copy(tiles = state.tiles.map { it.copy(pinned = placed[it.pinned.id]!!) })
         }
     }
     private lateinit var ui: HomeUi
@@ -160,6 +170,9 @@ class HomeScreenTest {
         assertEquals(listOf("unpin sample.phone"), recorded.log)
     }
 
+    /** The column a Tile is at. A lifted one is a little to the side of it. */
+    private fun column(name: String) = (tile(name).getUnclippedBoundsInRoot().left.value / 86).roundToInt()
+
     /** Holds Phone and takes it over Camera, in steps with no time for the finger to rest. */
     private fun dragPhoneOverCamera() {
         val phone = tile("Phone")
@@ -168,34 +181,89 @@ class HomeScreenTest {
         assertEquals(Samples.id("Phone"), ui.arrangement.held)
         compose.mainClock.autoAdvance = false
         phone.performTouchInput { moveBy(Offset(60f, 0f)) }
-        phone.performTouchInput { moveBy(Offset(width * 1.1f, 0f)) }
+        phone.performTouchInput { moveBy(Offset(width * 1.06f - 60f, 0f)) }
         compose.mainClock.advanceTimeBy(50)
         assertEquals(Samples.id("Phone"), ui.arrangement.dragged)
-        assertEquals("nothing moves under a finger on its way", emptyList<String>(), recorded.log)
+    }
+
+    private fun letGo() {
+        compose.onRoot().performTouchInput { up() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
     }
 
     @Test
     fun `holding and dragging in one gesture moves a tile, and the others make room once the finger rests`() {
         show()
+        val (phone, camera) = column("Phone") to column("Camera")
         dragPhoneOverCamera()
+        assertEquals("nothing moves under a finger on its way", camera, column("Camera"))
         compose.mainClock.advanceTimeBy(300)
-        assertEquals(listOf("move sample.phone onto sample.camera"), recorded.log)
-        compose.onRoot().performTouchInput { up() }
-        compose.mainClock.autoAdvance = true
-        compose.waitForIdle()
+        assertEquals("they trade places", phone, column("Camera"))
+        assertEquals("and nothing is kept before the tile is let go", emptyList<String>(), recorded.log)
+        letGo()
+        assertEquals(phone to camera, column("Camera") to column("Phone"))
         assertNull(ui.arrangement.dragged)
         assertEquals("the page does not turn while a tile is dragged", TILE_GRID, ui.pages.currentPage)
-        assertEquals("the end of a drag is not a tap", 1, recorded.log.size)
+        assertEquals("the end of a drag is not a tap", listOf("place ${state.tiles.size}"), recorded.log)
+    }
+
+    @Test
+    fun `a tile taken back to where it was puts the others back, and keeps nothing`() {
+        show()
+        val before = column("Camera")
+        dragPhoneOverCamera()
+        compose.mainClock.advanceTimeBy(300)
+        compose.onRoot().performTouchInput { moveBy(Offset(-width * 0.26f, 0f)) }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(600)
+        assertEquals(before, column("Camera"))
+        letGo()
+        assertEquals(emptyList<String>(), recorded.log)
     }
 
     @Test
     fun `a tile dropped before the others made room takes its place all the same`() {
         show()
+        val camera = column("Camera")
         dragPhoneOverCamera()
-        compose.onRoot().performTouchInput { up() }
-        compose.mainClock.autoAdvance = true
+        letGo()
+        assertEquals(camera, column("Phone"))
+    }
+
+    /** Counts what reaches the stretch of Android at the end of a page. */
+    private class Stretch : OverscrollEffect {
+        var pulls = 0
+        override val isInProgress = false
+        override fun applyToScroll(delta: Offset, source: NestedScrollSource, performScroll: (Offset) -> Offset): Offset {
+            val used = performScroll(delta)
+            if (used.y != delta.y) pulls++
+            return used
+        }
+        override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) { performFling(velocity) }
+    }
+
+    @Test
+    fun `with the wallpaper inside the tiles, the page does not stretch past its end`() {
+        val stretch = Stretch()
+        val factory = object : OverscrollFactory {
+            override fun createOverscrollEffect() = stretch
+            override fun equals(other: Any?) = other === this
+            override fun hashCode() = 1
+        }
+        var place by mutableStateOf(WallpaperPlace.Behind)
+        compose.setContent {
+            BriseTheme(BrisePreferences(motion = MotionLevel.Reduced, wallpaperPlace = place)) {
+                CompositionLocalProvider(LocalOverscrollFactory provides factory) { HomeScreen(state, actions, rememberHomeUi(), inside = place == WallpaperPlace.Inside) }
+            }
+        }
+        compose.onRoot().performTouchInput { swipeDown() }
         compose.waitForIdle()
-        assertEquals(listOf("move sample.phone onto sample.camera"), recorded.log)
+        assertTrue("behind them it does", stretch.pulls > 0)
+        compose.runOnIdle { place = WallpaperPlace.Inside; stretch.pulls = 0 }
+        compose.onRoot().performTouchInput { swipeDown() }
+        compose.waitForIdle()
+        assertEquals(0, stretch.pulls)
     }
 
     @Test

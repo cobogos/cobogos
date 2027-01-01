@@ -5,6 +5,7 @@ import org.cobogos.brise.Accent
 import org.cobogos.brise.GridDensity
 import org.cobogos.home.grid.Cell
 import org.cobogos.home.grid.PinnedTile
+import org.cobogos.home.grid.Spot
 import org.cobogos.home.grid.TileGridState
 import org.cobogos.home.grid.TileId
 import org.cobogos.home.grid.actionLimit
@@ -66,18 +67,11 @@ class TileGridTest {
     fun `an empty grid has no rows`() = assertEquals(0, mosaicOf(emptyList(), 4).rows)
 
     @Test
-    fun `a dragged tile takes the place of the one it passes, both ways`() {
-        assertEquals(listOf("b", "c", "a"), grid("a", "b", "c").move(id("a"), id("c")).names)
-        assertEquals(listOf("c", "a", "b"), grid("a", "b", "c").move(id("c"), id("a")).names)
-        assertEquals(listOf("a", "b"), grid("a", "b").move(id("a"), id("gone")).names)
-    }
-
-    @Test
     fun `an app is pinned once, as a small tile at the end`() {
-        val state = grid("a").pin(id("b")).pin(id("b"))
+        val state = grid("a").pin(id("b"), 4).pin(id("b"), 4)
         assertEquals(listOf("a", "b"), state.names)
         assertEquals(Small, state[id("b")]?.size)
-        assertFalse(state.unpin(id("b")).isPinned(id("b")))
+        assertFalse(state.unpin(id("b"), 4).isPinned(id("b")))
     }
 
     @Test
@@ -88,7 +82,7 @@ class TileGridTest {
     fun `the arrangement is read back as it was saved`() {
         val state = TileGridState(listOf(
             PinnedTile(id("a"), Large, Accent.Mare, "note", static = true, hidesContent = true),
-            PinnedTile(TileId("b", "Main", user = 10, tile = "ana")),
+            PinnedTile(TileId("b", "Main", user = 10, tile = "ana"), spots = mapOf(4 to Spot(3, 2), 6 to Spot(5, 0))),
         ))
         assertEquals(state, TileGridState.fromJson(state.toJson()))
     }
