@@ -60,9 +60,9 @@ Asked for by the maintainer: part by part and screen by screen, against the prot
 | 5. Setup, the navigation bar, and the boot | Time to start, and what stays in memory after setup |
 | 6. The Brise library | What every screen above shares: a cost here is paid everywhere |
 
-### Measure the wallpaper inside the Tiles
+### Measure the wallpaper inside the Tiles on a phone
 
-Asked for by the maintainer. In the image, scroll a long Tile Grid with each [Wallpaper Place](./brise/tile-grid.md#wallpaper-place) and compare the frames with `dumpsys gfxinfo org.cobogos.home`. If the one inside the Tiles is worse, the setting says so to the user, in a line under it.
+Asked for by the maintainer. On the emulator the two [Wallpaper Places](./brise/tile-grid.md#wallpaper-place) [cost the same](../home/README.md#what-it-costs). If on a phone the one inside the Tiles is worse, the setting says so to the user, in a line under it.
 
 ### 4. A notification arriving
 

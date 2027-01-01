@@ -265,7 +265,8 @@ private fun HoldableTile(
     val unpin = stringResource(R.string.unpin)
     val resize = stringResource(R.string.resize)
     val outline = if (isHeld) Modifier.border(tokens.borderWidth, tokens.colorTextPrimary, tokens.shapeSurface).padding(tokens.borderWidth * 2) else Modifier
-    CompositionLocalProvider(LocalTilesLive provides !arrangement.active) {
+    val seen = LocalTilesLive.current
+    CompositionLocalProvider(LocalTilesLive provides remember(seen, arrangement) { { !arrangement.active && seen() } }, LocalTileActionsOn provides !arrangement.active) {
         TileView(
             model,
             Modifier

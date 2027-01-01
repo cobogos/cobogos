@@ -97,11 +97,11 @@ fun AppList(letters: List<Letter>, held: TileId?, onOpen: (App) -> Unit, onHold:
         if (hidden <= 0) return@LaunchedEffect
         if (tokens.motion == MotionLevel.Reduced) list.scrollBy(hidden.toFloat()) else list.animateScrollBy(hidden.toFloat())
     }
-    Row(modifier.fillMaxSize()) {
+    Row(modifier.fillMaxSize().padding(bottom = bottom)) {
         LazyColumn(
             Modifier.weight(1f).fillMaxHeight(),
             list,
-            PaddingValues(start = tokens.space5, top = pageTop(), end = tokens.space2, bottom = tokens.space6 + bottom),
+            PaddingValues(start = tokens.space5, top = pageTop(), end = tokens.space2, bottom = tokens.space6),
             verticalArrangement = Arrangement.spacedBy(tokens.space1),
         ) {
             item(key = "title") { Text(stringResource(R.string.apps_title), Modifier.semantics { heading() }, tokens.typeDisplay, maxLines = 1) }
@@ -147,7 +147,7 @@ private fun Alphabet(present: Set<Char>, bottom: Dp, onLetter: (Char) -> Unit) {
                     drag(down.id) { at(it.position.y); it.consume() }
                 }
             }
-            .padding(top = pageTop(), bottom = tokens.space4 + bottom),
+            .padding(top = pageTop(), bottom = tokens.space4),
         Arrangement.SpaceBetween,
         Alignment.CenterHorizontally,
     ) {

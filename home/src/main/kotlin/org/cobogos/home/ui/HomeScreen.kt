@@ -49,6 +49,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
@@ -211,6 +214,9 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
     val scroll = rememberScrollState()
+    // With another app, another page, or nothing on the screen, no Tile turns over and no time is counted.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val inSight = remember(ui, lifecycle) { { lifecycle.value.isAtLeast(Lifecycle.State.STARTED) && ui.pages.targetPage == TILE_GRID } }
     var page by remember { mutableStateOf(IntSize.Zero) }
     var places by remember { mutableStateOf(emptyMap<TileId, Cell>()) }
     LaunchedEffect(ui, scroll) { snapshotFlow { scroll.value > 0 }.collect { ui.tilesUnderStatusBar = it } }
@@ -218,12 +224,14 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
         val viewport = constraints.maxHeight
         Column(
             Modifier
+                // The page ends above the navigation buttons, so that nothing passes under them.
+                .padding(bottom = if (ui.isHolding) 0.dp else pageBottom())
                 .verticalScroll(scroll)
-                .heightIn(min = maxHeight)
+                .heightIn(min = maxHeight - if (ui.isHolding) 0.dp else pageBottom())
                 .pointerInput(ui) { detectTapGestures { ui.letGo() } }
                 .padding(start = tokens.space3, top = pageTop(), end = tokens.space3),
         ) {
-            CompositionLocalProvider(LocalTileWindow provides scrim.takeIf { inside }) {
+            CompositionLocalProvider(LocalTileWindow provides scrim.takeIf { inside }, LocalTilesLive provides inSight) {
                 TileGrid(
                     state.tiles,
                     ui.arrangement,
@@ -251,7 +259,7 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
                     scrim > 0f -> tokens.colorTextPrimary
                     else -> tokens.colorTextSecondary
                 }
-                Row(Modifier.fillMaxWidth().padding(top = tokens.space4, bottom = tokens.space2 + pageBottom()), Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth().padding(top = tokens.space4, bottom = tokens.space2), Arrangement.SpaceBetween) {
                     IconButton(BriseIcons.Search, stringResource(R.string.search), { onSearch() }, color = color)
                     IconButton(BriseIcons.Right, stringResource(R.string.all_apps), { goTo(APP_LIST) }, color = color)
                 }

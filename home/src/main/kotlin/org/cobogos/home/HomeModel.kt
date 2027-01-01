@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -17,6 +19,7 @@ import kotlinx.coroutines.withContext
 import org.cobogos.home.apps.App
 import org.cobogos.home.apps.AppRepository
 import org.cobogos.home.apps.Directory
+import org.cobogos.home.apps.Letter
 import org.cobogos.home.apps.SearchResults
 import org.cobogos.home.apps.byLetter
 import org.cobogos.home.apps.search
@@ -49,6 +52,7 @@ class HomeModel(
     private val preferences: PreferenceStore,
 ) {
     private data class Installed(val apps: List<App>, val refusing: Set<String>)
+    private class Sorted(val all: Installed, val byId: Map<TileId, App>, val letters: List<Letter>)
     private data class Sources(val published: Map<TileKey, TileContent>, val notifications: Map<String, List<NotificationFacts>>, val media: Map<String, MediaFacts>)
 
     private val installed = MutableStateFlow<Installed?>(null)
@@ -64,17 +68,21 @@ class HomeModel(
         else SearchResults(all.apps.search(text) { it.name }.take(MOST_RESULTS), withContext(io) { directory.people(text) }, settings.search(text) { it.name }.take(MOST_RESULTS))
     }.stateIn(scope, SharingStarted.Eagerly, SearchResults())
 
-    val state: StateFlow<HomeState> = combine(installed.filterNotNull(), grid.filterNotNull(), said, recent, results) { all, grid, said, recent, results ->
-        val byId = all.apps.associateBy { it.id }
-        HomeState(
-            tiles = grid.tiles.mapNotNull { tile -> modelOf(tile, byId, all, said) },
-            letters = byLetter(all.apps),
-            recent = recent.mapNotNull(byId::get),
-            results = results,
-        )
+    /** What only an app coming or going changes. It is put in order once, and not at each notification. */
+    private val sorted = installed.filterNotNull().map { all -> Sorted(all, all.apps.associateBy { it.id }, byLetter(all.apps)) }
+
+    /** Apart from the search, so that a key pressed does not go over every Tile. */
+    private val tiles = combine(sorted, grid.filterNotNull(), said) { apps, grid, said -> apps to grid.tiles.mapNotNull { tile -> modelOf(tile, apps.byId, apps.all, said) } }.distinctUntilChanged()
+
+    val state: StateFlow<HomeState> = combine(tiles, recent, results) { (apps, tiles), recent, results ->
+        HomeState(tiles, apps.letters, recent.mapNotNull(apps.byId::get), results)
     }.stateIn(scope, SharingStarted.Eagerly, HomeState())
 
     init {
+        scope.launch {
+            // A static Tile shows nothing of its app, and a profile's Tile takes nothing from the owner's.
+            grid.filterNotNull().map { now -> now.tiles.filter { !it.static && it.id.user == 0L }.mapTo(HashSet()) { TileKey(it.id.packageName, it.id.tile) } }.distinctUntilChanged().collect(store::watch)
+        }
         scope.launch {
             reload()
             apps.changes.collect { removed ->

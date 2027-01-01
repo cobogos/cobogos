@@ -34,6 +34,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import org.cobogos.brise.Accent
 import org.cobogos.brise.Brise
 import org.cobogos.brise.BriseIcon
@@ -106,8 +109,22 @@ private const val TRACK_FILL = 0.3f
 /** How long each line of a Text Tile stays before the Tile turns over. */
 private const val FLIP_EVERY = 5_000L
 
-/** While the grid is being arranged the Tiles hold still, and their actions do nothing. */
-val LocalTilesLive = compositionLocalOf { true }
+/**
+ * Whether the Tiles are seen and at rest. While they are not, they hold still. It is a question, asked only
+ * by what moves in a Tile: as a plain value, every Tile would be composed again each time Home comes back,
+ * in the first frames of the Turnstile.
+ */
+val LocalTilesLive = staticCompositionLocalOf<() -> Boolean> { { true } }
+
+/** While the grid is being arranged the actions of the Tiles do nothing. */
+val LocalTileActionsOn = compositionLocalOf { true }
+
+/** Runs [block] while the Tiles are seen and at rest, from its start each time. */
+@Composable
+private fun WhileLive(vararg keys: Any?, block: suspend () -> Unit) {
+    val live = LocalTilesLive.current
+    LaunchedEffect(live, *keys) { snapshotFlow(live).collectLatest { if (it) block() } }
+}
 
 /** Set when the wallpaper is inside the Tiles: how dark it is there. Null when it is behind them. */
 val LocalTileWindow = compositionLocalOf<Float?> { null }
@@ -136,7 +153,6 @@ private fun Modifier.window(shape: Shape, scrim: Float, tint: Color) = drawWithC
 /** One Tile, filling the place it is given. Arranging is the grid's business, not the Tile's. */
 @Composable
 fun TileView(model: TileModel, modifier: Modifier = Modifier) {
-    val live = LocalTilesLive.current
     val tokens = Brise.tokens
     val tile = model.pinned
     val template = drawnTemplate(tile, model.content, tokens.density)
@@ -149,8 +165,8 @@ fun TileView(model: TileModel, modifier: Modifier = Modifier) {
             when (val content = if (template == TileTemplate.Icon) TileContent.Icon else model.content) {
                 TileContent.Icon -> IconTile(model, inset)
                 is TileContent.Count -> CountTile(model, content, inset)
-                is TileContent.Text -> TextTile(model, content, live, inset)
-                is TileContent.Value -> ValueTile(model, content, live, inset)
+                is TileContent.Text -> TextTile(model, content, inset)
+                is TileContent.Value -> ValueTile(model, content, inset)
                 is TileContent.Image -> ImageTile(model, content, inset)
                 is TileContent.Media -> MediaTile(model, content, inset)
                 is TileContent.Progress -> ProgressTile(model, content, inset)
@@ -214,12 +230,12 @@ private fun CountTile(model: TileModel, content: TileContent.Count, modifier: Mo
 }
 
 @Composable
-private fun TextTile(model: TileModel, content: TileContent.Text, live: Boolean, modifier: Modifier) = Box(modifier) {
+private fun TextTile(model: TileModel, content: TileContent.Text, modifier: Modifier) = Box(modifier) {
     val tokens = Brise.tokens
     val limit = lineLimit(model.pinned.size, tokens.density).coerceAtLeast(1)
     var first by remember(content.lines) { mutableIntStateOf(0) }
-    if (live && content.lines.size > limit) {
-        LaunchedEffect(content.lines, limit) {
+    if (content.lines.size > limit) {
+        WhileLive(content.lines, limit) {
             while (true) {
                 delay(FLIP_EVERY)
                 first = (first + 1) % content.lines.size
@@ -247,10 +263,10 @@ private fun TextTile(model: TileModel, content: TileContent.Text, live: Boolean,
 }
 
 @Composable
-private fun ValueTile(model: TileModel, content: TileContent.Value, live: Boolean, modifier: Modifier) = Box(modifier) {
+private fun ValueTile(model: TileModel, content: TileContent.Value, modifier: Modifier) = Box(modifier) {
     val tokens = Brise.tokens
     val small = model.pinned.size == TileSize.Small
-    val text = countdown(content.endsAt, live) ?: content.value
+    val text = countdown(content.endsAt) ?: content.value
     if (small) {
         if (model.pinned.hidesContent) {
             AppSymbolView(model.app, tokens.sizeTileIcon, Modifier.align(Alignment.Center), model.pinned.icon)
@@ -277,10 +293,16 @@ private fun ValueTile(model: TileModel, content: TileContent.Value, live: Boolea
 
 /** What is left until [endsAt], counted by the system so that the app need not publish every second. */
 @Composable
-private fun countdown(endsAt: Long?, live: Boolean): String? {
+private fun countdown(endsAt: Long?): String? {
     if (endsAt == null) return null
     var now by remember(endsAt) { mutableLongStateOf(System.currentTimeMillis()) }
-    if (live) LaunchedEffect(endsAt) { while (now < endsAt) { delay(DateUtils.SECOND_IN_MILLIS - now % DateUtils.SECOND_IN_MILLIS); now = System.currentTimeMillis() } }
+    WhileLive(endsAt) {
+        now = System.currentTimeMillis()
+        while (now < endsAt) {
+            delay(DateUtils.SECOND_IN_MILLIS - now % DateUtils.SECOND_IN_MILLIS)
+            now = System.currentTimeMillis()
+        }
+    }
     return DateUtils.formatElapsedTime(((endsAt - now) / DateUtils.SECOND_IN_MILLIS).coerceAtLeast(0))
 }
 
@@ -408,7 +430,7 @@ private fun Actions(actions: List<TileAction>, limit: Int, modifier: Modifier = 
             }
             Box(
                 Modifier
-                    .pressable({ action.send() }, label = action.label, enabled = LocalTilesLive.current)
+                    .pressable({ action.send() }, label = action.label, enabled = LocalTileActionsOn.current)
                     .background(LocalContentColor.current.copy(alpha = ACTION_FILL), tokens.shapeControl)
                     .heightIn(min = tokens.sizeTouchTarget)
                     .widthIn(min = tokens.sizeTouchTarget)

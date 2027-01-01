@@ -83,3 +83,29 @@ The `aidl/` files and [`platform/stubs`](../platform/README.md) describe the par
 | `HomeScreenshotTest` | Each screen against its approved image in `src/test/screenshots/` |
 
 To change something here, start from [changing.md](../docs/changing.md).
+
+## What it costs
+
+Measured on the emulator on 2027-01-01, on the image of that day, before and after the first review. The emulator draws with the graphics card of a computer, so its frame times only compare one version with another. Nothing was measured on a phone yet, battery included.
+
+| What | Before | After |
+|---|---|---|
+| Times Home woke in 20 s with another app in front and one Tile counting down | 60 | 0 |
+| GPU memory of Home after leaving multitasking, once Android has cleaned up | 29 MB, kept | 3 MB |
+| Late frames while Tiles leave and arrive, eight rounds one after the other | 3 in 114 | 3 in 114 |
+
+| Late frames, with the version after the review | Wallpaper behind the Tiles | Inside the Tiles |
+|---|---|---|
+| Scrolling the Tile Grid | 2 and 3 in about 225 | 0 in 40, 8 in 217 |
+| Tiles leaving and arriving | 5 in 115 | 5 in 116 |
+
+The two places of the wallpaper cost the same within what one round differs from the next, so the setting says nothing of it to the user. It is measured again on a phone, where the GPU is the one that counts.
+
+To measure: no build running, the versions compared installed in the same way, and `cmd package compile -m speed -f org.cobogos.home` first. Without that, the same Home gave from 3 to 38% of late frames.
+
+What keeps it so, and has to stay:
+
+- The list of apps is put in order when an app comes or goes, and not at each notification or key pressed (`HomeModel`).
+- A notification changes only itself. The picture of a song is copied when the song changes (`TileListener`).
+- Only the cards near the screen have a picture, and multitasking leaves none behind (`Cards`). Android's own notice of a new picture is listened to only while multitasking is open.
+- What moves in a Tile asks by itself whether it is seen (`LocalTilesLive`). The answer is not passed down as a value, which would compose every Tile again.

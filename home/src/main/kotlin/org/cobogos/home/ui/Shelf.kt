@@ -54,9 +54,10 @@ fun Shelf(
     Column(
         modifier
             .fillMaxSize()
+            .padding(bottom = pageBottom())
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(start = tokens.space5, top = pageTop(), end = tokens.space5, bottom = tokens.space6 + pageBottom()),
+            .padding(start = tokens.space5, top = pageTop(), end = tokens.space5, bottom = tokens.space6),
         Arrangement.spacedBy(tokens.space3),
     ) {
         Overline(stringResource(R.string.search))

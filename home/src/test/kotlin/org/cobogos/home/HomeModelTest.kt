@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.Accent
+import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.Theme
 import org.cobogos.brise.WallpaperPlace
 import org.cobogos.home.apps.App
@@ -27,6 +27,7 @@ import org.cobogos.home.tiles.PublishLimit
 import org.cobogos.home.tiles.TileKey
 import org.cobogos.home.tiles.TileStore
 import org.cobogos.tiles.TileContent
+import org.cobogos.tiles.TileResult
 import org.cobogos.tiles.TileSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -109,6 +110,19 @@ class HomeModelTest {
         assertEquals(TileContent.Count(1), home.content("Mail"))
         home.resize(id)
         assertEquals(TileSize.Medium, home.state.value.tiles.last().pinned.size)
+    }
+
+    @Test
+    fun `a static tile takes nothing from its app until it is live again`() = runTest {
+        val home = model()
+        val key = TileKey("sample.mail")
+        store.publish(key, TileContent.Count(7))
+        home.change(Samples.id("Mail")) { it.copy(static = true) }
+        assertEquals(TileResult.Unseen, store.publish(key, TileContent.Count(8)))
+        home.change(Samples.id("Mail")) { it.copy(static = false) }
+        assertEquals(TileContent.Icon, home.content("Mail"))
+        assertEquals(TileResult.Shown, store.publish(key, TileContent.Count(9)))
+        assertEquals(TileContent.Count(9), home.content("Mail"))
     }
 
     @Test

@@ -57,14 +57,43 @@ fun factsOf(sbn: StatusBarNotification): NotificationFacts {
 
 /** Listens to notifications and to what is playing, for the Derived Tiles. */
 class TileListener : NotificationListenerService() {
-    private var controllers = emptyList<MediaController>()
+    private var playing = emptyList<Playing>()
     private val sessions get() = getSystemService(MediaSessionManager::class.java)
     private val component get() = ComponentName(this, TileListener::class.java)
     private val onSessions = MediaSessionManager.OnActiveSessionsChangedListener { follow(it.orEmpty()) }
-    private val onMedia = object : MediaController.Callback() {
-        override fun onMetadataChanged(metadata: MediaMetadata?) = readMedia()
-        override fun onPlaybackStateChanged(state: PlaybackState?) = readMedia()
-        override fun onSessionDestroyed() = readMedia()
+
+    /** What is waiting, by key. One that comes or goes changes only itself: reading them all again copies every one of them. */
+    private val waiting = LinkedHashMap<String, Pair<String, NotificationFacts>>()
+
+    /** What an app is playing. Its picture is copied when the song changes, and not each time the player says where it is. */
+    private inner class Playing(val controller: MediaController) : MediaController.Callback() {
+        private var metadata = controller.metadata
+        private var state = controller.playbackState?.state
+        var facts = read()
+            private set
+
+        private fun read() = mediaFactsOf(this@TileListener, controller.packageName, metadata, state)
+
+        private fun changed() {
+            facts = read()
+            showMedia()
+        }
+
+        override fun onMetadataChanged(metadata: MediaMetadata?) {
+            this.metadata = metadata
+            changed()
+        }
+
+        override fun onPlaybackStateChanged(state: PlaybackState?) {
+            if (state?.state == this.state) return
+            this.state = state?.state
+            changed()
+        }
+
+        override fun onSessionDestroyed() {
+            metadata = null
+            changed()
+        }
     }
 
     override fun onListenerConnected() {
@@ -76,11 +105,18 @@ class TileListener : NotificationListenerService() {
     override fun onListenerDisconnected() {
         sessions.removeOnActiveSessionsChangedListener(onSessions)
         follow(emptyList())
-        ListenerSources.notificationsNow.value = emptyMap()
+        waiting.clear()
+        showNotifications()
     }
 
-    override fun onNotificationPosted(sbn: StatusBarNotification) = readNotifications()
-    override fun onNotificationRemoved(sbn: StatusBarNotification) = readNotifications()
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        take(sbn)
+        showNotifications()
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        if (waiting.remove(sbn.key) != null) showNotifications()
+    }
 
     private fun readNotifications() {
         val all = try {
@@ -88,33 +124,40 @@ class TileListener : NotificationListenerService() {
         } catch (_: RuntimeException) {
             return // The connection is going away, and onListenerDisconnected follows.
         }
-        ListenerSources.notificationsNow.value = all
-            // Playing media has a notification too, and the session says more.
-            .filterNot { it.notification.extras.containsKey(Notification.EXTRA_MEDIA_SESSION) }
-            .groupBy({ it.packageName }, ::factsOf)
+        waiting.clear()
+        all.forEach(::take)
+        showNotifications()
+    }
+
+    private fun take(sbn: StatusBarNotification) {
+        // Playing media has a notification too, and the session says more.
+        if (sbn.notification.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) waiting -= sbn.key
+        else waiting[sbn.key] = sbn.packageName to factsOf(sbn)
+    }
+
+    private fun showNotifications() {
+        ListenerSources.notificationsNow.value = waiting.values.groupBy({ it.first }, { it.second })
     }
 
     private fun follow(now: List<MediaController>) {
-        controllers.forEach { it.unregisterCallback(onMedia) }
-        controllers = now
-        controllers.forEach { it.registerCallback(onMedia) }
-        readMedia()
+        playing.forEach { it.controller.unregisterCallback(it) }
+        playing = now.map(::Playing)
+        playing.forEach { it.controller.registerCallback(it) }
+        showMedia()
     }
 
-    private fun readMedia() {
+    private fun showMedia() {
         // The system lists the most important session of an app first.
-        ListenerSources.mediaNow.value = controllers.distinctBy { it.packageName }.mapNotNull { controller -> mediaFactsOf(this, controller)?.let { controller.packageName to it } }.toMap()
+        ListenerSources.mediaNow.value = playing.distinctBy { it.controller.packageName }.mapNotNull { one -> one.facts?.let { one.controller.packageName to it } }.toMap()
     }
 }
 
-internal fun mediaFactsOf(context: Context, controller: MediaController): MediaFacts? {
-    val metadata = controller.metadata ?: return null
-    val state = controller.playbackState?.state ?: PlaybackState.STATE_NONE
-    if (state == PlaybackState.STATE_NONE || state == PlaybackState.STATE_STOPPED || state == PlaybackState.STATE_ERROR) return null
+internal fun mediaFactsOf(context: Context, packageName: String, metadata: MediaMetadata?, state: Int?): MediaFacts? {
+    if (metadata == null || state == null || state == PlaybackState.STATE_NONE || state == PlaybackState.STATE_STOPPED || state == PlaybackState.STATE_ERROR) return null
     val playing = state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING
     fun text(vararg keys: String) = keys.firstNotNullOfOrNull { metadata.getText(it)?.toString()?.ifBlank { null } }.orEmpty()
     fun image(vararg keys: String): Bitmap? = keys.firstNotNullOfOrNull { metadata.getBitmap(it) }
-    fun action(name: Int, key: Int, icon: TileActionIcon) = TileAction(context.getString(name), MediaKeyReceiver.intent(context, controller.packageName, key), icon)
+    fun action(name: Int, key: Int, icon: TileActionIcon) = TileAction(context.getString(name), MediaKeyReceiver.intent(context, packageName, key), icon)
     return MediaFacts(
         text(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, MediaMetadata.METADATA_KEY_TITLE),
         text(MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, MediaMetadata.METADATA_KEY_ALBUM),
