@@ -38,7 +38,7 @@ The website is online at `cobogos.org`. `cobogos.dev`, `www.cobogos.dev`, and `w
 
 See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The first tasks:
 
-- **Walk the system.** Open each System Surface in the image, in the three Corner Styles and both themes, and correct [the Surface Inventory](../surfaces/README.md). The first-run wizard still shows the brand of LineageOS.
+- **Walk the system.** Open each System Surface in the image, in the three Corner Styles and both themes, and correct [the Surface Inventory](../surfaces/README.md). In the first setup, walked from a clean install on 2027-01-01 in the dark theme and the default Corner Style, Next, Skip, and Finish are in the typeface of Android, and the titles Internet and Set a PIN start with a capital.
 
 ### 3. The apps
 
