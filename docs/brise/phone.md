@@ -1,6 +1,6 @@
 # Phone
 
-The app for calls, and the screen of a call. Designed and built in the prototype, on 2026-12-31, and [written](../../phone/README.md) on 2027-01-01. The image still has the app of LineageOS: its state is in the [Surface Inventory](../../surfaces/README.md), and that it is rewritten for 1.0 is in [ADR-0012](../adr/0012-four-core-apps-rewritten-for-1-0.md).
+The app for calls, and the screen of a call. Designed and built in the prototype, on 2026-12-31, and [written](../../phone/README.md) on 2027-01-01. It is the phone app of the image: its state is in the [Surface Inventory](../../surfaces/README.md), and that it is rewritten for 1.0 is in [ADR-0012](../adr/0012-four-core-apps-rewritten-for-1-0.md).
 
 ## The app
 
@@ -35,7 +35,11 @@ The whole screen is the Accent, up to its edges and behind the system's bars, an
 - With two calls, the other one is a block under the name. Touching it speaks with it, and puts this one on hold. When one of the two ends, the other is spoken with again, so that nobody is forgotten on hold.
 - A call that arrives with this screen in sight shows on it, without a band.
 - With two SIM cards and none chosen in Settings, the screen asks which one calls.
-- Back and home leave the screen, and the call goes on. A label in the Accent at the top of the screen shows the name and the time, and leads back to it.
+- Back and home leave the screen, and the call goes on. A label in the Accent at the top of the screen shows the name and the time, and leads back to it. A call put away before it was answered has the same label, with the name alone. A long name is cut, and the time never is.
+
+## A missed call
+
+One notification for each person: who it was, how many times, and when, with Call and Message. The Tile of the app shows the same, and how many there are in all. Opening Recent, or dismissing the notification, takes them from both.
 
 ## Open
 

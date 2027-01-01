@@ -1,6 +1,6 @@
 # Phone
 
-Recent calls, a keypad, people, and the screen of a call. It takes the place of the app of LineageOS, and is not in the image yet. How it looks and behaves is in [its chapter](../docs/brise/phone.md); this page says how it is built.
+Recent calls, a keypad, people, and the screen of a call. In the image it takes the place of the app of LineageOS. How it looks and behaves is in [its chapter](../docs/brise/phone.md); this page says how it is built.
 
 ## How it works
 
@@ -20,6 +20,7 @@ flowchart LR
 Android makes and keeps the calls. The app shows them: Telecom binds to `CallService` when a call starts, and lets it go when the last one ends. `CallModel` holds the calls as they are now and knows nothing of Android; what it asks goes through the `Exchange` interface, which the tests replace.
 
 - **Arriving.** A call comes as a notification. Android shows it as a band while the phone is in use, and opens `CallActivity` over the lock screen when it is not. Android rings, and not this app.
+- **Missed.** Android tells `MissedReceiver` that a call was missed, and leaves the notification to this app. `Missed` reads the calls nobody has seen from the call log and says each person once, so what shows is always what the log has. Home makes the Tile from those notifications. To mark them as seen, the app may write in the call log, which Android gives to the app chosen for calls.
 - **Two calls.** `Calls.front` is the one the screen is about: one that arrives, then one being made, then the one being spoken, then the one on hold.
 - **At the ear.** While the sound comes from the earpiece, the proximity sensor turns the screen off.
 - **Numbers.** Two numbers are the same when their last eight digits are, so a person is known with or without the code of the country.
@@ -39,7 +40,7 @@ Under `src/main/kotlin/org/cobogos/phone/`:
 | `Draft.kt`, `Keeper.kt` | What is written about someone and what changed in it (no Android), and writing it in the contacts |
 | `Country.kt` | Writes a number as the country does |
 | `PhoneApplication.kt`, `PhoneActivity.kt` | What is made once, and the app, with what other apps ask of it |
-| `call/` | What speaks with Telecom: the service, its notifications, and the screen over the lock screen |
+| `call/` | What speaks with Telecom: the service, its notifications, the missed calls, and the screen over the lock screen |
 | `ui/` | What is drawn: the three sections, a person and their editor, the keys, and a call |
 
 ## What it costs

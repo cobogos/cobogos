@@ -56,4 +56,9 @@
     <string name="speak_with">Speak with %1$s</string>
     <string name="incoming_calls">Incoming calls</string>
     <string name="calls_under_way">Calls under way</string>
+    <string name="missed_channel">Missed calls</string>
+    <plurals name="missed_calls">
+        <item quantity="one">Missed call, %2$s</item>
+        <item quantity="other">%1$d missed calls, %2$s</item>
+    </plurals>
 </resources>

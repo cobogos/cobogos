@@ -56,6 +56,7 @@ While the phone is in use, a notification shows itself as one band at the top of
 | Swipe to a side | Dismissed for good, as in the action center |
 | Pull down | Its actions show, and the reply is written there, without leaving the app that is open |
 
+- It comes down whole from the top of the screen, and is not cut or faded on the way.
 - There is only ever one band. When another arrives, the band stays and its content turns over.
 - The 5 seconds are time to read: Reduced motion does not shorten them.
 - While its actions are open it does not leave by itself, and one that arrives then goes to the action center without showing. The back action closes the reply, and then the band, before anything behind it.

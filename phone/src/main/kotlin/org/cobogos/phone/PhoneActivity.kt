@@ -23,11 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.cobogos.brise.Brise
 import org.cobogos.brise.PhoneTheme
 import org.cobogos.brise.SystemBars
 import org.cobogos.brise.Theme
+import org.cobogos.phone.call.Missed
 import org.cobogos.phone.ui.Asks
 import org.cobogos.phone.ui.KEYPAD
 import org.cobogos.phone.ui.Known
@@ -68,7 +71,12 @@ class PhoneActivity : ComponentActivity(), Asks {
                 val people by phone.book.people.collectAsState()
                 val recent by phone.book.recent.collectAsState()
                 LaunchedEffect(asked) { asked?.let { pages.scrollToPage(it); asked = null } }
-                LaunchedEffect(pages.settledPage, recent) { if (isPhoneApp && pages.settledPage == RECENT) telecom.cancelMissedCallsNotification() }
+                LaunchedEffect(pages.settledPage, recent) { 
+                    if (isPhoneApp && pages.settledPage == RECENT) {
+                        telecom.cancelMissedCallsNotification()
+                        withContext(Dispatchers.IO) { Missed.seen(this@PhoneActivity) }
+                    }
+                }
                 PhoneScreen(Known(people, recent, isPhoneApp), this, pages, dialed, ::onDialed)
             }
         }

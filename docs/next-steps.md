@@ -44,7 +44,7 @@ See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The fir
 
 [ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md) says which are rewritten, and that every other one is redesigned. In order:
 
-1. Finish [Phone](../phone/README.md): put it in the image in place of the one of LineageOS, give the band of a call and its label in the status bar the colors of Brise. Then build Settings and Camera from the Brise library, to match their drawings.
+1. [Phone](../phone/README.md) is in the image. Now build Settings and Camera from the Brise library, to match their drawings.
 2. Draw the others in the prototype, one by one: messages, contacts, calculator, files, gallery, browser, calendar, music, and recorder. Then adapt each to its drawing.
 
 ### Review everything built so far, before the next app
@@ -94,7 +94,12 @@ Asked for by the maintainer. On the emulator the two [Wallpaper Places](./brise/
 
 ### 4. A notification arriving
 
-It is [designed](./brise/status-and-actions.md#a-notification-arriving) and in the prototype. Build it in the fork of SystemUI.
+It is [designed](./brise/status-and-actions.md#a-notification-arriving) and in the prototype, and the band is in the fork of SystemUI. What it does not do yet:
+
+- The actions of a message always show. In the design they show when the band is pulled down. To decide with the maintainer.
+- When another arrives, the words fade in. In the design they turn over.
+- Over something in full screen it is not one thin line.
+- The messaging app of LineageOS shows its old unread messages again each time one arrives.
 
 ### 5. Checks in every repository
 

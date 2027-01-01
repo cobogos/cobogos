@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.WRITE_CALL_LOG" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.WRITE_CONTACTS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -84,5 +85,18 @@
         <receiver
             android:name=".call.EndReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".call.SeenReceiver"
+            android:exported="false" />
+
+        <!-- Exported because Android sends it. With it, the notification of a missed call is of this app, and not of Android. -->
+        <receiver
+            android:name=".call.MissedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.telecom.action.SHOW_MISSED_CALLS_NOTIFICATION" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

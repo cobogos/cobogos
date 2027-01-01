@@ -19,6 +19,7 @@ import org.cobogos.phone.phone
 /** What Phone says outside its own screens. The system draws it: a band when a call arrives, and the label at the top while it goes on. */
 internal object Notices {
     const val CALL = 1
+    const val MISSED_CHANNEL = "missed"
     private const val INCOMING_CHANNEL = "incoming"
     private const val ONGOING_CHANNEL = "ongoing"
 
@@ -29,7 +30,8 @@ internal object Notices {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
         val ongoing = NotificationChannel(ONGOING_CHANNEL, context.getString(R.string.calls_under_way), NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null) }
-        context.getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(incoming, ongoing))
+        val missed = NotificationChannel(MISSED_CHANNEL, context.getString(R.string.missed_channel), NotificationManager.IMPORTANCE_DEFAULT)
+        context.getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(incoming, ongoing, missed))
     }
 
     fun call(context: Context, call: Call): Notification {
@@ -56,6 +58,8 @@ internal object Notices {
             .apply {
                 if (arriving) setFullScreenIntent(open, true)
                 if (call.stage == Stage.Active && call.since != null) setWhen(call.since.toEpochMilli()).setShowWhen(true).setUsesChronometer(true)
+                // Without this the label in the status bar counts from when the call arrived.
+                else setWhen(0)
             }
             .build()
     }

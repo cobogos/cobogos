@@ -69,7 +69,7 @@ The code is Apache 2.0, on top of [LineageOS](https://lineageos.org). The design
 |---|---|
 | [Home](./home/README.md): tiles, list of apps, search, multitasking, Personalization | Written. Also runs as an ordinary app on Android 12 or later |
 | [Clock](./clock/README.md): alarms, cities, timer, stopwatch | Written |
-| [Phone](./phone/README.md): recent calls, keypad, people, and the screen of a call | Written, and not in the image yet |
+| [Phone](./phone/README.md): recent calls, keypad, people, and the screen of a call | Written |
 | Action Center, status bar, Settings, keyboard, first-run setup | In Brise in the image, with details left to fix |
 | Settings and Camera, rewritten in Brise | Designed, and next to be written |
 | [The system image](./docs/building.md) | Starts in the emulator. Not tried on a phone yet |

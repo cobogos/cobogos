@@ -56,4 +56,10 @@
     <string name="speak_with">Falar com %1$s</string>
     <string name="incoming_calls">Ligações recebidas</string>
     <string name="calls_under_way">Ligações em andamento</string>
+    <string name="missed_channel">Ligações perdidas</string>
+    <plurals name="missed_calls">
+        <item quantity="one">Ligação perdida, %2$s</item>
+        <item quantity="many">%1$d ligações perdidas, %2$s</item>
+        <item quantity="other">%1$d ligações perdidas, %2$s</item>
+    </plurals>
 </resources>
