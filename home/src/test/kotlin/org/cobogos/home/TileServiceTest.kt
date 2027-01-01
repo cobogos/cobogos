@@ -88,6 +88,22 @@ class TileServiceTest {
     }
 
     @Test
+    fun `what nobody sees is neither kept nor written, and its app is told`() {
+        val told = mutableListOf<Pair<TileKey, Boolean>>()
+        store = TileStore(folder.root, PublishLimit { 0 }, { key, seen -> told += key to seen }) { _, _ -> }
+        store.watch(setOf(key))
+        store.publish(key, TileContent.Count(1))
+        store.watch(emptySet())
+        assertEquals(TileResult.Unseen, store.publish(key, TileContent.Count(2)))
+        store.flush()
+        assertEquals(emptyMap<TileKey, TileContent>(), store.published.value)
+        assertEquals(0, folder.root.listFiles().orEmpty().count { it.extension == "tile" })
+        store.watch(setOf(key))
+        assertNull("nothing old comes back", store.published.value[key])
+        assertEquals(listOf(key to false, key to true), told)
+    }
+
+    @Test
     fun `clearing drops what was waiting too`() {
         repeat(3) { store.publish(key, TileContent.Count(it)) }
         store.clear(key)

@@ -149,5 +149,6 @@ After a Tile is held, the Tile Grid stays in arrangement mode until the user lea
 
 - Its Tile Size.
 - Its color and its icon (see [Color](./color.md) and [Icons](./icons.md)).
-- Any Tile can be locked to static, which turns it into a plain shortcut.
+- Any Tile can be locked to static, which turns it into a plain shortcut. Nothing is done for it any more: Home refuses what its app publishes before opening it, and [tells the app](../../tiles/README.md), so that the app can stop too. The same goes for an app with no Tile on the Tile Grid.
+- With Home out of sight, no Tile turns over and no time is counted.
 - A Tile showing derived notification text has a control to hide that content, and respects notifications marked sensitive.

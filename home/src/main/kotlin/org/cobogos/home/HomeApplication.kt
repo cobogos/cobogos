@@ -2,6 +2,7 @@ package org.cobogos.home
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Handler
@@ -26,15 +27,20 @@ import org.cobogos.home.system.takeTheme
 import org.cobogos.home.system.whenUnlocked
 import org.cobogos.home.tiles.ListenerSources
 import org.cobogos.home.tiles.PublishLimit
+import org.cobogos.home.tiles.TileKey
 import org.cobogos.home.tiles.TileStore
+import org.cobogos.tiles.TileContract
 
 /** Holds what outlives the screen: Home and the tile service are one process. */
 class HomeApplication : Application() {
     // The tile service may be called before onCreate, so everything is made when it is first needed.
     val tiles by lazy {
         val handler = Handler(Looper.getMainLooper())
-        TileStore(File(filesDir, "tiles"), PublishLimit(now = SystemClock::elapsedRealtime)) { delay, action -> handler.postDelayed(action, delay) }
+        TileStore(File(filesDir, "tiles"), PublishLimit(now = SystemClock::elapsedRealtime), ::tellSeen) { delay, action -> handler.postDelayed(action, delay) }
     }
+    private fun tellSeen(key: TileKey, seen: Boolean) =
+        sendBroadcast(Intent(TileContract.ACTION_SEEN).setPackage(key.packageName).putExtra(TileContract.KEY_TILE, key.tile).putExtra(TileContract.KEY_SEEN, seen))
+
     private val saved by lazy { getSharedPreferences("home", Context.MODE_PRIVATE) }
     private val scope = MainScope()
     val preferences: PreferenceStore by lazy { LocalPreferences(saved) }

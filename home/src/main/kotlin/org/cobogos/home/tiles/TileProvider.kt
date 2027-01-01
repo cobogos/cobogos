@@ -24,7 +24,10 @@ class TileProvider : ContentProvider() {
         val key = TileKey(caller, arg?.take(MOST_NAME))
         return when (method) {
             TileContract.METHOD_VERSION -> Bundle().apply { putInt(TileContract.KEY_VERSION, TileContract.VERSION) }
+            TileContract.METHOD_SEEN -> Bundle().apply { putBoolean(TileContract.KEY_SEEN, store.isSeen(key)) }
             TileContract.METHOD_PUBLISH -> {
+                // Answered before the content is opened: what nobody sees costs nothing.
+                if (!store.isSeen(key)) return answer(store.unseen(key))
                 val content = tileContentFrom(extras?.getBundle(TileContract.KEY_CONTENT))
                 answer(if (content == null) TileResult.Refused else store.publish(key, content))
             }

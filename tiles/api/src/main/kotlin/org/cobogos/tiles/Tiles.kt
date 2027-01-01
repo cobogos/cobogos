@@ -14,11 +14,17 @@ object TileContract {
     const val METHOD_PUBLISH = "publish"
     const val METHOD_CLEAR = "clear"
     const val METHOD_OFFER = "offer"
+    const val METHOD_SEEN = "seen"
     const val KEY_VERSION = "version"
     const val KEY_CONTENT = "content"
     const val KEY_RESULT = "result"
     const val KEY_NAME = "name"
     const val KEY_INTENT = "intent"
+    const val KEY_SEEN = "seen"
+    const val KEY_TILE = "tile"
+
+    /** Sent to an app when the user starts or stops seeing what it publishes. [TileReceiver] takes it. */
+    const val ACTION_SEEN = "org.cobogos.tiles.SEEN"
 
     /** In an app's manifest, as meta-data of the application: the system then derives no Tile content from it. */
     const val META_NO_DERIVED = "org.cobogos.tiles.NO_DERIVED"
@@ -38,6 +44,9 @@ enum class TileResult {
 
     /** The content could not be understood, or there is no such Tile. */
     Refused,
+
+    /** The user has no such Tile on the Tile Grid, or made it static. Nothing was kept: an app can stop its work for the Tile. */
+    Unseen,
 }
 
 /**
@@ -51,6 +60,12 @@ class Tiles(context: Context) {
     val version: Int get() = call(TileContract.METHOD_VERSION)?.getInt(TileContract.KEY_VERSION) ?: 0
 
     fun supports(template: TileTemplate): Boolean = version >= template.since
+
+    /**
+     * Whether what the app publishes is seen: the user has the Tile on the Tile Grid, and has not made it
+     * static. While it is not, work done only for the Tile is work for nobody. [TileReceiver] hears of the change.
+     */
+    fun isSeen(tile: String? = null): Boolean = call(TileContract.METHOD_SEEN, tile)?.getBoolean(TileContract.KEY_SEEN) ?: false
 
     /** Shows [content] on the app's own Tile, or on the Secondary Tile named by [tile]. */
     fun publish(content: TileContent, tile: String? = null): TileResult =

@@ -34,6 +34,8 @@ data class Offer(val key: TileKey, val name: String, val open: Intent)
 class TileStore(
     private val folder: File,
     private val limit: PublishLimit,
+    /** Tells an app that one of its Tiles began or stopped being seen. */
+    private val tell: (TileKey, seen: Boolean) -> Unit = { _, _ -> },
     private val later: (delay: Long, action: () -> Unit) -> Unit,
 ) {
     private val writer = Executors.newSingleThreadExecutor { Thread(it, "tile-store").apply { isDaemon = true } }
@@ -44,9 +46,30 @@ class TileStore(
     val published: StateFlow<Map<TileKey, TileContent>> = contents.asStateFlow()
     val offers: StateFlow<Map<TileKey, Offer>> = offered.asStateFlow()
 
+    /** The Tiles that show what their app publishes. Until Home has read its arrangement, any might. */
+    @Volatile
+    private var seen: Set<TileKey>? = null
+
+    fun isSeen(key: TileKey) = seen?.contains(key) ?: true
+
+    /** The answer for a Tile that is not seen, or that does not exist. */
+    fun unseen(key: TileKey) = if (key.tile != null && key !in offered.value) TileResult.Refused else TileResult.Unseen
+
+    /** The user pinned, unpinned, or made static a Tile. What is no longer seen is dropped, so that it does not come back later as if it were new. */
+    @Synchronized
+    fun watch(now: Set<TileKey>) {
+        val before = seen
+        seen = now
+        (contents.value.keys + waiting.keys).filterNot(now::contains).forEach(::clear)
+        if (before == null) return
+        (before - now).forEach { tell(it, false) }
+        (now - before).forEach { tell(it, true) }
+    }
+
     @Synchronized
     fun publish(key: TileKey, content: TileContent): TileResult {
         if (key.tile != null && key !in offered.value && key !in contents.value) return TileResult.Refused
+        if (!isSeen(key)) return TileResult.Unseen
         if (key in waiting) {
             waiting[key] = content
             return TileResult.Delayed

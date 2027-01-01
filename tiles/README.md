@@ -39,8 +39,19 @@ On a phone without CobogOS every call returns `Unsupported` and does nothing, so
 | `Delayed` | The app published too often. The newest content appears when the wait is over: an app may publish 10 times at once, and once every 5 seconds after that. |
 | `Unsupported` | This is not CobogOS, or it is older than the template |
 | `Refused` | The content could not be understood, or there is no such Tile |
+| `Unseen` | The user has no such Tile on the Tile Grid, or made it static. Nothing was kept. |
 
 **A Tile for a place inside the app.** `tiles.offer("work", "Work mail", intent)` offers a Secondary Tile. The user decides whether to pin it, and `publish(content, tile = "work")` fills it. The intent has to lead into the same app.
+
+**Work only while it is seen.** `tiles.isSeen()` says whether what the app publishes is seen. An app that does something only for its Tile, such as asking a server every hour, does it only then, and stops otherwise: that is the user's battery. To hear of the change, extend `TileReceiver` and declare it:
+
+```xml
+<receiver android:name=".MyTileReceiver" android:exported="true">
+    <intent-filter><action android:name="org.cobogos.tiles.SEEN" /></intent-filter>
+</receiver>
+```
+
+It is called when the user pins or unpins a Tile, or makes it static or live. A Tile that has just begun to be seen shows nothing of the app until the app publishes.
 
 **No Derived Tile.** An app that does not want its notifications on its Tile adds this to `<application>` in its manifest:
 
