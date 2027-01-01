@@ -112,7 +112,7 @@
       line: `to ${VERSION}`,
       content: [],
       actions: [["Start", next], [language, () => { choosingLanguage = true; draw(); }, true]],
-      quiet: "Emergency call",
+      quiet: ["Emergency call", "Accessibility"],
     }),
     () => ({
       title: "internet",
@@ -178,7 +178,11 @@
       return button;
     }));
     if (actions.length) foot.append(bar);
-    if (quiet) { const call = el('<button class="text-button" type="button"></button>'); call.textContent = quiet; foot.append(call); }
+    if (quiet) {
+      const row = el('<div class="setup__quiet"></div>');
+      row.append(...quiet.map((label) => { const button = el('<button class="text-button" type="button"></button>'); button.textContent = label; return button; }));
+      foot.append(row);
+    }
     surface.replaceChildren(page, foot);
     window.brisePivot.fit(page.querySelector("h1"));
   }

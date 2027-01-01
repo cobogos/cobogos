@@ -299,7 +299,11 @@
         "settingslib_expressive_radius_small": "radius.inner",
         "settingslib_preference_corner_radius": "radius.surface",
         "settingslib_switch_bar_radius": "radius.control",
-        "setup_design_items_group_corner_radius": "radius.surface"
+        "setup_design_items_group_corner_radius": "radius.surface",
+        "sud_footer_bar_button_radius_material_you": "radius.control",
+        "sud_glif_button_corner_radius": "radius.control",
+        "sud_glif_expressive_footer_button_radius": "radius.control",
+        "sud_glif_v3_button_corner_radius": "radius.control"
       }
     },
     "permissions": {

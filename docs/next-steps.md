@@ -13,6 +13,7 @@ Five repositories exist, in the `cobogos` organization on GitHub:
 | `vendor_cobogos` | What goes into the image | Private until the Android code is on `main`: its pages link there |
 | `manifest` | Which repositories make up the system | Private, for the same reason |
 | `android_frameworks_base` | The fork with the Action Center, on the branch `cobogos-0.6` | Public since 2026-12-31: a fork of a public repository cannot be private |
+| `android_packages_apps_SetupWizard` | The fork with first-run setup, on the branch `cobogos-0.6` | Public since 2026-12-31, for the same reason |
 
 The three steps that come before the first version number are done at working level (see [roadmap.md](./roadmap.md)): the brand identity, the Brise prototype, which the maintainer closed on 2026-12-30, and the website. Home, the tile API, and the build configuration of the image are written. The first image for the emulator started on 2026-12-31, and the Action Center and Settings have the look of Brise in it since the same day.
 

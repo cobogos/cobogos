@@ -20,7 +20,7 @@ They are on screen all day, so they are where CobogOS is recognized at a glance.
 | `signal0` to `signal4` | Four blocks, one more solid at each level |
 | `wifi0` to `wifi3` | A quarter disc and two bands around it. Android has four levels, and its two strongest are both whole |
 | `signal0error` to `signal3error`, `wifi0error` to `wifi3error` | Connected, with no internet: an exclamation mark takes the place of the last block, or of the right half of the bands |
-| `battery`, `charging` | One block, solid as far as the charge goes, with a bolt cut out while charging |
+| `battery`, `charging` | One block, solid as far as the charge goes, with a whole bolt beside it while charging. A bolt cut out of the block read as "47" at its real size. |
 | `vibrate`, `silent` | The phone between its own shaking; a speaker cut by a line |
 | `airplane`, `alarm`, `dnd` | A plane, a clock with two bells, a disc with a bar |
 | `bluetooth`, `hotspot`, `cast`, `display`, `headset`, `headsetmic` | What the phone is connected to |

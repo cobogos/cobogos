@@ -311,6 +311,8 @@
 .setup__toggle { display: flex; }
 .setup__preview { width: 100%; pointer-events: none; }
 .setup__foot { flex: none; display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); }
+.setup__quiet { display: flex; }
+.setup__quiet .text-button { flex: 1; }
 .setup__steps { display: flex; gap: var(--space-1); }
 .setup__steps span, .lesson__marks span { flex: 1; height: var(--size-slider); border-radius: var(--radius-inner); background: var(--color-surface-raised); }
 .setup__steps span[data-on], .lesson__marks span[data-on] { background: var(--color-accent-fill); }

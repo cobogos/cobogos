@@ -2,13 +2,13 @@
 
 The first thing anyone sees of CobogOS. It asks one thing per page, in a few words, and the phone changes as the choices are made.
 
-Designed and built in the prototype, on 2026-12-31. The image still runs the wizard of LineageOS in the colors of Brise: its state is in the [Surface Inventory](../../surfaces/README.md).
+Designed and built in the prototype, on 2026-12-31. The image runs the wizard of LineageOS, from our fork `android_packages_apps_SetupWizard`: the welcome page, the buttons, and the page of navigation are the ones of Brise, and the other pages keep their order and content. Its state is in the [Surface Inventory](../../surfaces/README.md).
 
 ## Pages
 
 | Page | Asks | Can be skipped |
 |---|---|---|
-| welcome | Nothing. The mark, "welcome to CobogOS" and the name of the version, Start, the language, and the emergency call | |
+| welcome | Nothing. The mark, "welcome to CobogOS" and the name of the version, Start, the language, and, in quiet words below, the emergency call and accessibility | |
 | internet | A Wi-Fi network | Yes |
 | color | The Accent and the theme | A choice is already made |
 | shape | The Corner Style | A choice is already made |
@@ -33,4 +33,4 @@ Designed and built in the prototype, on 2026-12-31. The image still runs the wiz
 
 - Restoring a backup, and the SIM card, have no page in the prototype. The wizard of the image has a page to restore.
 - The password of a Wi-Fi network, setting the PIN itself, and the fingerprint.
-- The emergency call is drawn and does nothing in the prototype.
+- The emergency call and accessibility are drawn and do nothing in the prototype.
