@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <provider android:authorities="org.cobogos.tiles" />
+    </queries>
+
+    <application
+        android:label="${name}"
+        android:theme="@android:style/Theme.NoDisplay">
+        <meta-data android:name="template" android:value="${template}" />
+        <activity
+            android:name=".DemoActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

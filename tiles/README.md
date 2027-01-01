@@ -8,6 +8,7 @@ An app does not need this to have a live Tile. Without it, the system makes one 
 |---|---|
 | `api/` | The library an app adds. It works from Android 8 on and depends on nothing. |
 | `sample/` | An app that publishes every Tile Template: `./gradlew :tiles:sample:installDebug` |
+| `demo/` | One small app for each Tile Template, with made-up content, for the pictures of the website: `./gradlew :tiles:demo:assembleDebug` makes the eight. The song and its band do not exist, and the two pictures are cut from [our wallpapers](../brand/wallpapers/README.md). |
 
 The library is not published to a package repository yet, so for now an app has to include the module from source.
 
