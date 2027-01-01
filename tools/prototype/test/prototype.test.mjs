@@ -134,7 +134,7 @@ test("first-run setup skips what is not chosen, applies what is, and ends on the
   await page.open();
   await page.evaluate(`briseSetup.start()`);
   await page.until(shown("#setup"));
-  assert.equal(await page.evaluate(`document.querySelector("#setup header").innerText.replace(/\\s+/g, " ").trim()`), "welcome to CobogOS Olinda");
+  assert.equal(await page.evaluate(`document.querySelector("#setup header").innerText.replace(/\\s+/g, " ").trim()`), "welcome Let's get your phone ready. CobogOS Olinda");
   const button = `document.querySelector("#setup .dialog__actions .button").textContent`;
   await page.evaluate(`briseSetup.go(1)`);
   assert.equal(await page.evaluate(button), "Skip");
@@ -282,6 +282,26 @@ test("the user's own picture takes the place of the wallpaper, and a wallpaper o
   await page.evaluate(`document.querySelector('.panel input[name="wallpaper"][value="wave"]').click()`);
   assert.match(await shown(), /wave\.jpg/);
   await page.evaluate(`document.querySelector('.panel input[name="wallpaper"][value="mural"]').click()`);
+});
+
+test("the wallpaper inside the Tiles stays still while they scroll, and has a transparency of its own", async () => {
+  await page.open();
+  const place = (name) => page.evaluate(`document.querySelector('.panel input[name="place"][value="${name}"]').click()`);
+  const transparency = () => page.evaluate(`document.querySelector("#opacity").value`);
+  const behind = await transparency();
+  await place("inside");
+  assert.equal(await transparency(), "50");
+  assert.equal(await page.evaluate(`getComputedStyle(document.querySelector(".home")).backgroundImage`), "none");
+  // Where the picture starts, seen from Home, for every Tile: the same place.
+  const starts = () => page.evaluate(`(() => { const home = document.querySelector(".home").getBoundingClientRect(); return [...document.querySelectorAll(".home .tile-grid .tile")].map((tile) => {
+    const at = tile.getBoundingClientRect(); return Math.round(at.y - home.y + parseFloat(tile.style.getPropertyValue("--window-y"))) + Math.round(at.x - home.x + parseFloat(tile.style.getPropertyValue("--window-x"))); }); })()`);
+  await page.evaluate(`document.querySelector(".home__page--tiles .home__scroll").scrollTop = 150`);
+  await until(`document.querySelector(".device__screen").hasAttribute("data-under")`);
+  const all = await starts();
+  assert.ok(all.length > 3 && all.every((start) => Math.abs(start) <= 1), String(all));
+  await place("behind");
+  assert.equal(await transparency(), behind);
+  assert.match(await page.evaluate(`getComputedStyle(document.querySelector(".home")).backgroundImage`), /jpg/);
 });
 
 test("the status bar is read over whatever is behind it", async () => {

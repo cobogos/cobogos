@@ -2,7 +2,7 @@
 // closed sets are a data attribute on <html>, and the generated token file does the
 // rest. Tile Transparency is a slider, so it sets the token's value directly.
 
-const PREFERENCES = ["corner", "theme", "accent", "density", "motion", "navigation", "lock", "biometric", "wallpaper"];
+const PREFERENCES = ["corner", "theme", "accent", "density", "motion", "navigation", "lock", "biometric", "wallpaper", "place"];
 const KEY = "cobogos.prototype.preferences";
 const root = document.documentElement;
 
@@ -73,12 +73,15 @@ showAccentName();
 
 // Tile Transparency: a slider, as it was in Windows 10 Mobile. The token, and what is
 // saved, hold how opaque a Tile is, which is the rest of it. Without a saved value
-// the factory value from the token file applies.
+// the factory value from the token file applies. The wallpaper behind the Tiles and the
+// wallpaper inside them each have a value of their own.
 const opacity = document.querySelector("#opacity");
 const opacityValue = document.querySelector("#opacity-value");
 // Below the factory opacity the wallpaper behind the Tiles is darkened, so that their
 // text stays legible whatever the picture (docs/brise/tile-grid.md).
 const factoryOpacity = parseFloat(getComputedStyle(root).getPropertyValue("--tile-opacity"));
+const factoryInside = parseFloat(getComputedStyle(root).getPropertyValue("--tile-opacity-inside"));
+const inside = () => root.dataset.place === "inside";
 function wallpaperScrim(value) {
   const number = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
   const share = (factoryOpacity - value) / (factoryOpacity - number("--tile-scrim-full-at"));
@@ -87,15 +90,41 @@ function wallpaperScrim(value) {
 function showOpacity(percent, store) {
   const scrim = wallpaperScrim(percent / 100);
   root.style.setProperty("--wallpaper-scrim", String(scrim));
-  root.toggleAttribute("data-dimmed", scrim > 0);
+  root.toggleAttribute("data-dimmed", scrim > 0 && !inside());
   root.style.setProperty("--tile-opacity", String(percent / 100));
   opacityValue.textContent = `${100 - percent}%`;
-  if (store) apply("opacity", String(percent));
+  if (store) apply(inside() ? "opacityInside" : "opacity", String(percent));
 }
 if (opacity) {
-  const savedOpacity = Number(stored().opacity);
-  const factory = Math.round(factoryOpacity * 100);
-  opacity.value = 100 - (Number.isFinite(savedOpacity) && stored().opacity !== undefined ? savedOpacity : factory);
-  showOpacity(100 - opacity.value, false);
+  const load = () => {
+    const saved = stored()[inside() ? "opacityInside" : "opacity"];
+    const factory = Math.round((inside() ? factoryInside : factoryOpacity) * 100);
+    opacity.value = 100 - (saved !== undefined && Number.isFinite(Number(saved)) ? Number(saved) : factory);
+    showOpacity(100 - opacity.value, false);
+  };
+  load();
+  document.querySelectorAll('input[name="place"]').forEach((input) => input.addEventListener("change", load));
   opacity.addEventListener("input", () => showOpacity(100 - opacity.value, true));
 }
+
+// The wallpaper inside the Tiles: the picture stays still and each Tile is a window onto it, so
+// a Tile has to know where it is on Home. Android does it by cutting the Tiles out of the
+// background, which a page cannot.
+const homePage = document.querySelector(".home");
+const windows = homePage.querySelector(".tile-grid");
+function placeWindows() {
+  if (!inside()) return;
+  const home = homePage.getBoundingClientRect();
+  homePage.style.setProperty("--home-width", `${homePage.clientWidth}px`);
+  homePage.style.setProperty("--home-height", `${homePage.clientHeight}px`);
+  for (const tile of windows.querySelectorAll(".tile")) {
+    const at = tile.getBoundingClientRect();
+    tile.style.setProperty("--window-x", `${home.x - at.x}px`);
+    tile.style.setProperty("--window-y", `${home.y - at.y}px`);
+  }
+}
+windows.closest(".home__scroll").addEventListener("scroll", placeWindows, { passive: true });
+new ResizeObserver(placeWindows).observe(windows);
+new MutationObserver(() => requestAnimationFrame(placeWindows)).observe(windows, { childList: true });
+new MutationObserver(placeWindows).observe(root, { attributes: true, attributeFilter: ["data-place", "data-density"] });
+placeWindows();

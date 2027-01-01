@@ -109,6 +109,7 @@
   --tile-receded: 0.4;
   --tile-lift: 1.03;
   --tile-opacity: 0.85;
+  --tile-opacity-inside: 0.5;
   --tile-scrim: 0.55;
   --tile-scrim-full-at: 0.7;
   --motion-duration-tilt: 120ms;

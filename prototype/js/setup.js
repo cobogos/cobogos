@@ -10,6 +10,7 @@
 
   const ACCENTS = [...document.querySelectorAll('.panel input[name="accent"]')].map((input) => [input.value, input.dataset.label]);
   // The name of the version, as About gives it. A 0.x version has a number in place of the codename.
+  // The name of the version, or its number while it has no name.
   const VERSION = "CobogOS Olinda";
   const LANGUAGES = ["English", "Português (Brasil)", "Español"];
   const NETWORKS = ["Olinda", "Café da Praça", "Marina's phone"];
@@ -109,7 +110,8 @@
     } : {
       welcome: true,
       title: "welcome",
-      line: `to ${VERSION}`,
+      line: "Let's get your phone ready.",
+      version: VERSION,
       content: [],
       actions: [["Start", next], [language, () => { choosingLanguage = true; draw(); }, true]],
       quiet: ["Emergency call", "Accessibility"],
@@ -155,12 +157,13 @@
   // ---- drawing and moving
 
   function draw() {
-    const { title, line, content, actions, welcome, quiet } = PAGES[step]();
+    const { title, line, version, content, actions, welcome, quiet } = PAGES[step]();
     const page = el('<div class="setup__page"><header><h1 class="type-display"></h1></header><div class="setup__content"></div></div>');
     page.toggleAttribute("data-welcome", Boolean(welcome));
     page.querySelector("h1").textContent = title;
     if (welcome) page.querySelector("header").prepend(el('<svg class="setup__mark" aria-hidden="true" viewBox="0 0 96 96" fill="currentColor"><path d="M0 0h96v44H0zM0 52h44v44H0zM52 52h44a44 44 0 0 1-44 44z"/></svg>'));
     if (line) { const text = el('<p class="type-title text-secondary"></p>'); text.textContent = line; page.querySelector("header").append(text); }
+    if (version) { const text = el('<p class="type-caption text-secondary"></p>'); text.textContent = version; page.querySelector("header").append(text); }
     page.querySelector(".setup__content").append(...content);
 
     const foot = el('<div class="setup__foot"></div>');

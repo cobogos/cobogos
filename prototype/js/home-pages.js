@@ -172,7 +172,7 @@
     renderList();
   });
 
-  // ---- Shelf: one search over apps, people, and settings
+  // ---- Shelf: one search over apps, people, and settings, and the web after them
 
   function renderResults() {
     const query = search.value.trim().toLowerCase();
@@ -183,22 +183,15 @@
           ["Apps", APPS.filter((app) => matches(app.name)).map((app) => row(app))],
           ["People", PEOPLE.filter(matches).map((name) => row({ name, icon: "contact" }, { plain: true, detail: "Contact" }))],
           ["Settings", SETTINGS.filter(matches).map((name) => row({ name, icon: "gear" }, { plain: true, detail: "Setting" }))],
+          ["Web", [row({ name: search.value.trim(), icon: "browser" }, { plain: true, detail: "Search Google" })]],
         ]
       : [["Recent", ["messages", "music", "notes"].map((id) => row(APPS.find((app) => app.id === id)))]];
-    let any = false;
     for (const [title, rows] of groups) {
       if (!rows.length) continue;
-      any = true;
       const heading = document.createElement("p");
       heading.className = "shelf__group type-overline";
       heading.textContent = title;
       results.append(heading, ...rows);
-    }
-    if (!any) {
-      const none = document.createElement("p");
-      none.className = "type-body text-secondary";
-      none.textContent = "Nothing found";
-      results.append(none);
     }
   }
 

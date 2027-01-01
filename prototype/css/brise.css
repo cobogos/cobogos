@@ -185,13 +185,28 @@
 /* What sits straight on the picture is dark or light by the picture, not by the theme (docs/brise/tile-grid.md). */
 :root { --marks: var(--color-text-on-accent); }
 /* A picture of the user's says by itself if it is light, in data-picture. */
-:is([data-wallpaper="mural"], [data-wallpaper="wave"], [data-picture="light"]):not([data-dimmed], [data-picture="dark"]) { --marks: var(--color-neutral-black); }
+:is([data-wallpaper="mural"], [data-wallpaper="wave"], [data-picture="light"]):not([data-dimmed], [data-picture="dark"], [data-place="inside"]) { --marks: var(--color-neutral-black); }
 .device__screen:not([data-locked], [data-cover], [data-over], [data-under], [data-aside]):has(> .home:not([hidden])):not(:has(> .action-center:not([hidden]))) .status-bar { color: var(--marks); }
 .device__screen[data-under]:not([data-locked], [data-cover], [data-over], [data-aside]):has(> .home:not([hidden])):not(:has(> .action-center:not([hidden]))) .status-bar { color: var(--color-text-on-accent); }
 /* The five of the system are dark at the bottom, where the buttons are. */
 .home .home__pager .icon-button { color: var(--color-text-on-accent); }
-[data-picture-bottom="light"]:not([data-dimmed]) .home .home__pager .icon-button { color: var(--color-neutral-black); }
+[data-picture-bottom="light"]:not([data-dimmed], [data-place="inside"]) .home .home__pager .icon-button { color: var(--color-neutral-black); }
+/* With the wallpaper inside the Tiles, both sit on the background of the theme. */
+[data-place="inside"] { --marks: var(--color-text-primary); }
+[data-place="inside"] .home .home__pager .icon-button.icon-button { color: var(--color-text-secondary); }
 /* Behind words, a picture is darkened from the edge they are at, and they are always light. */
+/* The wallpaper inside the Tiles: Home is the background of the theme, and each Tile is a window onto the picture. */
+[data-place="inside"] .home.wallpaper { background-image: none; }
+[data-place="inside"] .home__page--tiles { background: transparent; }
+[data-place="inside"] :is(.shelf, .app-list) { background: var(--color-background); }
+[data-place="inside"] .home .tile-grid .tile { background: transparent; isolation: isolate; overflow: hidden; }
+[data-place="inside"] .home .tile-grid .tile::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: var(--window-x, 0); top: var(--window-y, 0); width: var(--home-width, 100%); height: var(--home-height, 100%);
+  --tint: color-mix(in srgb, var(--tile-fill) calc(var(--tile-opacity) * 100%), transparent);
+  --dark: color-mix(in srgb, var(--color-neutral-black) calc(var(--wallpaper-scrim, 0) * 100%), transparent);
+  background: linear-gradient(var(--tint) 0 0), linear-gradient(var(--dark) 0 0), var(--wallpaper) center / cover;
+}
 .lock.wallpaper { background-image: linear-gradient(color-mix(in srgb, var(--color-neutral-black) 45%, transparent), transparent 18%, transparent 42%, color-mix(in srgb, var(--color-neutral-black) 72%, transparent)), var(--wallpaper); color: var(--color-text-on-accent); }
 .unlock.wallpaper { background-image: linear-gradient(color-mix(in srgb, var(--color-neutral-black) 72%, transparent) 0 100%), var(--wallpaper); color: var(--color-text-on-accent); }
 .device__screen[data-locked] .status-bar { color: var(--color-text-on-accent); }

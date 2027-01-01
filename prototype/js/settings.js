@@ -154,7 +154,7 @@
         button.addEventListener("click", () => { window.brisePicture(null); setPreference("wallpaper", value); });
         return button;
       }), ownPicture());
-      return [wallpaper, choiceGroup("Grid density", "density", [["four", "Four"], ["six", "Six"]]), opacity, reset];
+      return [wallpaper, choiceGroup("Where the wallpaper is", "place", [["behind", "Behind the Tiles"], ["inside", "Inside the Tiles"]]), choiceGroup("Grid density", "density", [["four", "Four"], ["six", "Six"]]), opacity, reset];
     }],
     // The sound of each app is sample content: it makes this section long enough to scroll.
     ["sound", "Sounds", () => [
