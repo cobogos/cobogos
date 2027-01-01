@@ -11,7 +11,7 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class CardsTest {
-    private val cards = Cards()
+    private val cards = Cards().apply { want(1); want(2) }
     private val notes = RecentTask(1, Samples.app("Notes"))
     private val maps = RecentTask(2, Samples.app("Maps"))
 
@@ -48,6 +48,19 @@ class CardsTest {
         assertSame(last, pictureOf(notes))
         cards.found(notes.id, next)
         assertSame(next, pictureOf(notes))
+    }
+
+    @Test
+    fun `only a card near the screen has its picture, and nothing is kept at the end`() {
+        cards.show(listOf(maps, notes))
+        cards.found(notes.id, picture())
+        cards.letGo(notes.id)
+        assertEquals(null, pictureOf(notes))
+        cards.taken(notes.id, picture())
+        cards.found(notes.id, picture())
+        assertEquals("one that comes late is not kept", null, pictureOf(notes))
+        cards.end()
+        assertEquals(emptyList<RecentTask>(), cards.tasks.value)
     }
 
     @Test

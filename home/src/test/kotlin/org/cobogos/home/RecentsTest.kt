@@ -31,10 +31,11 @@ class RecentsTest {
     @get:Rule val compose = createComposeRule()
     private var tasks by mutableStateOf(listOf("Notes", "Music", "Messages").mapIndexed { index, name -> RecentTask(index, Samples.app(name)) })
     private val log = mutableListOf<String>()
+    private val near = mutableSetOf<Int>()
 
     private fun show(fromApp: Boolean, motion: MotionLevel = MotionLevel.Reduced) = compose.setContent {
         BriseTheme(BrisePreferences(motion = motion)) {
-            RecentsScreen(tasks, fromApp, true, { log += "open ${it.app.name}" }, { log += "close ${it.app.name}"; tasks = tasks - it }, { log += "close all"; tasks = emptyList() }, { log += "info ${it.app.name}" }, { first, second -> log += "split ${first.app.name} and ${second.app.name}" }, { log += "leave" })
+            RecentsScreen(tasks, fromApp, true, { log += "open ${it.app.name}" }, { log += "close ${it.app.name}"; tasks = tasks - it }, { log += "close all"; tasks = emptyList() }, { log += "info ${it.app.name}" }, { first, second -> log += "split ${first.app.name} and ${second.app.name}" }, { log += "leave" }, onNear = { task, isNear -> if (isNear) near += task.id else near -= task.id })
         }
     }
 
@@ -53,6 +54,16 @@ class RecentsTest {
         show(fromApp = false)
         card("Messages").assertIsDisplayed().performClick()
         assertEquals(listOf("open Messages"), log)
+    }
+
+    @Test
+    fun `it rests on the newest also when the tasks come after the screen`() {
+        val all = List(12) { RecentTask(it, Samples.app("App $it")) }
+        tasks = emptyList()
+        show(fromApp = false)
+        compose.runOnIdle { tasks = all }
+        card("App 11").assertIsDisplayed()
+        assertEquals("only those near the screen are asked for a picture", true, near.size < 6 && 11 in near)
     }
 
     @Test

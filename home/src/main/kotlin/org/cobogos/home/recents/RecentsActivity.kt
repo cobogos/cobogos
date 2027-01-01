@@ -33,6 +33,7 @@ class RecentsActivity : ComponentActivity() {
                     onInfo = { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", it.app.id.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
                     onSplit = { first, second -> recents.split(first, second); finish() },
                     onLeave = ::goHome,
+                    onNear = { task, near -> if (near) recents.want(task.id) else recents.letGo(task.id) },
                 )
             }
         }
@@ -46,7 +47,10 @@ class RecentsActivity : ComponentActivity() {
     /** Left for anything else, it is over: the next time it opens as new, on the right card. */
     override fun onStop() {
         super.onStop()
-        if (onScreen == this) onScreen = null
+        if (onScreen == this) {
+            onScreen = null
+            recents.end()
+        }
         finish()
     }
 

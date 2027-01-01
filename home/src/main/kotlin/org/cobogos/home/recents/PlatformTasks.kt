@@ -34,8 +34,13 @@ class PlatformTasks(private val context: Context, private val model: HomeModel, 
         override fun onTaskSnapshotReleased(taskId: Int) = Unit
     }
 
-    init {
-        scope.launch(io) { ask { it.taskSnapshotManager.registerTaskSnapshotListener(listener) } }
+    // It is only listened to while multitasking is on screen, or every app left would send its picture here.
+    private var listening = false
+
+    private fun listen(on: Boolean) {
+        if (listening == on) return
+        listening = on
+        scope.launch(io) { ask { it.taskSnapshotManager.run { if (on) registerTaskSnapshotListener(listener) else unregisterTaskSnapshotListener(listener) } } }
     }
 
     /** The door to split screen. SystemUI hands it over when it connects. */
@@ -43,14 +48,25 @@ class PlatformTasks(private val context: Context, private val model: HomeModel, 
     var splitter: ISplitScreen? = null
     override val canSplit get() = splitter != null
 
+    override fun want(task: Int) {
+        cards.want(task)
+        scope.launch(io) { snapshotOf(task)?.let { cards.found(task, it) } }
+    }
+
+    override fun letGo(task: Int) = cards.letGo(task)
+
+    override fun end() {
+        listen(false)
+        cards.end()
+    }
+
     override fun refresh() {
+        listen(true)
         scope.launch(io) {
             val apps = model.state.value.letters.flatMap { it.apps }.groupBy { it.id.packageName }
             @Suppress("DEPRECATION") // It gives an ordinary app only its own tasks, and the launcher all of them.
             val found = context.getSystemService(ActivityManager::class.java).getRecentTasks(MOST_TASKS, ActivityManager.RECENT_IGNORE_UNAVAILABLE)
-            // The cards come at once, and each picture as soon as it is read.
             cards.show(found.asReversed().mapNotNull { info -> appOf(info, apps)?.let { RecentTask(info.taskId, it) } })
-            for (info in found) snapshotOf(info.taskId)?.let { cards.found(info.taskId, it) }
         }
     }
 
@@ -67,6 +83,7 @@ class PlatformTasks(private val context: Context, private val model: HomeModel, 
         packageName
     }
 
+    /** In full size, which the system has at hand for the newest apps. The half size would be read from disk, and is smaller than the card. */
     private fun snapshotOf(task: Int): Bitmap? = ask { it.taskSnapshotManager.getTaskSnapshot(task, NEVER, RESOLUTION_ANY)?.wrapToBitmap() }
 
     /** The system may refuse, and a task may be gone by the time it is asked for. Neither brings Home down. */

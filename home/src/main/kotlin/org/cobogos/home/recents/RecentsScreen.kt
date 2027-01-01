@@ -26,10 +26,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -92,14 +93,15 @@ fun RecentsScreen(
     onSplit: (first: RecentTask, second: RecentTask) -> Unit,
     onLeave: () -> Unit,
     modifier: Modifier = Modifier,
+    onNear: (RecentTask, Boolean) -> Unit = { _, _ -> },
 ) {
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
     var held by remember { mutableStateOf<Int?>(null) }
     // The first of two apps to share the screen, while the second is being chosen.
     var splitting by remember { mutableStateOf<RecentTask?>(null) }
-    val center = remember(tasks.isEmpty()) { (tasks.size - if (fromApp) 2 else 1).coerceAtLeast(0) }
-    val row = rememberLazyListState(center)
+    // The tasks come a moment after the screen, so the row is placed when they are there.
+    val row = remember(tasks.isEmpty()) { LazyListState((tasks.size - if (fromApp) 2 else 1).coerceAtLeast(0)) }
     val clock = remember { Animatable(0f) }
     var stage by remember { mutableStateOf(if (tokens.motion == MotionLevel.Reduced) Stage.Still else Stage.Arriving) }
     var chosen by remember { mutableStateOf<Int?>(null) }
@@ -139,6 +141,10 @@ fun RecentsScreen(
                     flingBehavior = rememberSnapFlingBehavior(row),
                 ) {
                     itemsIndexed(tasks, key = { _, task -> task.id }) { index, task ->
+                        DisposableEffect(task.id) {
+                            onNear(task, true)
+                            onDispose { onNear(task, false) }
+                        }
                         val isHeld = held == task.id
                         val presence by animateFloatAsState(if (held != null && !isHeld || splitting == task) tokens.tileReceded else 1f, tween(tokens.motionDurationTilt, easing = tokens.motionEasingStandard), label = "recede")
                         TaskCard(
