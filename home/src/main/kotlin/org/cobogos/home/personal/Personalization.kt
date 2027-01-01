@@ -42,11 +42,12 @@ import org.cobogos.brise.Slider
 import org.cobogos.brise.Swatches
 import org.cobogos.brise.Text
 import org.cobogos.brise.Theme
+import org.cobogos.brise.WallpaperPlace
+import org.cobogos.brise.pageTop
 import org.cobogos.home.HomeApplication
 import org.cobogos.home.R
 import org.cobogos.home.ui.HomeTheme
 import org.cobogos.home.ui.fill
-import org.cobogos.home.ui.pageTop
 import org.cobogos.home.ui.properName
 
 /** The first category of Settings. It is Home's own, so upstream Settings carries no patch for it. */
@@ -141,7 +142,12 @@ fun PersonalizationScreen(
                 Setting(stringResource(R.string.grid_density)) {
                     Choice(listOf(GridDensity.Four to stringResource(R.string.four), GridDensity.Six to stringResource(R.string.six)), preferences.density, { choice -> onChange { it.copy(density = choice) } })
                 }
-                Transparency(stringResource(R.string.tile_transparency), 1 - tokens.tileOpacity) { share -> onChange { it.copy(tileOpacity = 1 - share) } }
+                Transparency(stringResource(R.string.tile_transparency), 1 - tokens.tileOpacity) { share ->
+                    onChange { if (it.wallpaperPlace == WallpaperPlace.Inside) it.copy(tileOpacityInside = 1 - share) else it.copy(tileOpacity = 1 - share) }
+                }
+                Setting(stringResource(R.string.wallpaper_place)) {
+                    Choice(listOf(WallpaperPlace.Behind to stringResource(R.string.behind_tiles), WallpaperPlace.Inside to stringResource(R.string.inside_tiles)), preferences.wallpaperPlace, { choice -> onChange { it.copy(wallpaperPlace = choice) } })
+                }
                 ListItem(stringResource(R.string.wallpaper), detail = stringResource(R.string.wallpaper_detail), onClick = onWallpaper)
                 ListItem(stringResource(R.string.reset_grid), detail = stringResource(R.string.reset_grid_detail)) { asking = true }
             },

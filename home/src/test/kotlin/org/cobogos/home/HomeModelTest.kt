@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.Accent
 import org.cobogos.brise.Theme
+import org.cobogos.brise.WallpaperPlace
 import org.cobogos.home.apps.App
 import org.cobogos.home.apps.AppRepository
 import org.cobogos.home.apps.Directory
@@ -158,7 +159,7 @@ class HomeModelTest {
 
     @Test
     fun `preferences are kept`() {
-        val chosen = BrisePreferences(theme = Theme.Light, accent = Accent.entries.last(), tileOpacity = 0.4f, actionCenterOpacity = 0.9f)
+        val chosen = BrisePreferences(theme = Theme.Light, accent = Accent.entries.last(), tileOpacity = 0.4f, actionCenterOpacity = 0.9f, wallpaperPlace = WallpaperPlace.Inside, tileOpacityInside = 0.2f)
         LocalPreferences(saved).change { chosen }
         assertEquals(chosen, LocalPreferences(saved).preferences.value)
         LocalPreferences(saved).change { it.copy(tileOpacity = null) }

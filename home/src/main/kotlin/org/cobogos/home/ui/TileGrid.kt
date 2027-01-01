@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -195,6 +196,7 @@ fun TileGrid(
                 }
             },
     ) {
+        val cutOut = LocalTileWindow.current != null
         tiles.forEachIndexed { index, model ->
             val id = model.pinned.id
             key(id) {
@@ -220,6 +222,8 @@ fun TileGrid(
                         .graphicsLayer {
                             val turned = motion.turned(id, tokens)
                             alpha = presence * (1 - turned)
+                            // In a layer of its own a Tile could not cut through to the wallpaper. Without one it is also cheaper.
+                            if (cutOut) compositingStrategy = CompositingStrategy.ModulateAlpha
                             if (tokens.motion == MotionLevel.Full && turned > 0f) {
                                 transformOrigin = TransformOrigin(0f, 0.5f)
                                 cameraDistance = tokens.motionTurnstilePerspective.value / CAMERA_UNIT

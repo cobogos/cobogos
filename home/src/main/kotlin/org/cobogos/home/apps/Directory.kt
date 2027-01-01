@@ -3,9 +3,13 @@ package org.cobogos.home.apps
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.provider.ContactsContract.Contacts
 import android.provider.Settings
 import org.cobogos.home.R
+
+/** The page of Google with the results for a text. Opening it is the only time that what was typed leaves the phone. */
+fun webSearch(text: String): Uri = Uri.Builder().scheme("https").authority("www.google.com").path("search").appendQueryParameter("q", text.trim()).build()
 
 /** What the Shelf searches besides apps. */
 interface Directory {

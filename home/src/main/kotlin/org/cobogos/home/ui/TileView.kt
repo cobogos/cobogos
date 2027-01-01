@@ -37,9 +37,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -105,6 +109,30 @@ private const val FLIP_EVERY = 5_000L
 /** While the grid is being arranged the Tiles hold still, and their actions do nothing. */
 val LocalTilesLive = compositionLocalOf { true }
 
+/** Set when the wallpaper is inside the Tiles: how dark it is there. Null when it is behind them. */
+val LocalTileWindow = compositionLocalOf<Float?> { null }
+
+/** A [tint] over a black of this strength, as the one color that looks the same, so that it takes one draw and not two. */
+internal fun over(scrim: Float, tint: Color): Color {
+    val alpha = 1 - (1 - tint.alpha) * (1 - scrim)
+    val share = if (alpha == 0f) 0f else tint.alpha / alpha
+    return Color(tint.red * share, tint.green * share, tint.blue * share, alpha)
+}
+
+/**
+ * Cuts the Tile out of what Home drew behind it, so that the wallpaper, which is under the window of Home, is
+ * seen there, and colors it. The picture is never read, copied, or moved. Why it is done like this, and not in
+ * the other ways there are, is in docs/brise/tile-grid.md.
+ */
+private fun Modifier.window(shape: Shape, scrim: Float, tint: Color) = drawWithCache {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    val color = over(scrim, tint)
+    onDrawBehind {
+        drawOutline(outline, Color.Black, blendMode = BlendMode.DstOut) // rule: only its alpha counts, it is never seen
+        drawOutline(outline, color)
+    }
+}
+
 /** One Tile, filling the place it is given. Arranging is the grid's business, not the Tile's. */
 @Composable
 fun TileView(model: TileModel, modifier: Modifier = Modifier) {
@@ -114,7 +142,9 @@ fun TileView(model: TileModel, modifier: Modifier = Modifier) {
     val template = drawnTemplate(tile, model.content, tokens.density)
     val fill = (tile.color?.fill() ?: tokens.colorAccentFill).copy(alpha = tokens.tileOpacity)
     CompositionLocalProvider(LocalContentColor provides tokens.colorTextOnAccent) {
-        Box(modifier.fillMaxSize().clip(tokens.shapeSurface).background(fill)) {
+        val window = LocalTileWindow.current
+        val surface = if (window == null) Modifier.clip(tokens.shapeSurface).background(fill) else Modifier.window(tokens.shapeSurface, window, fill).clip(tokens.shapeSurface)
+        Box(modifier.fillMaxSize().then(surface)) {
             val inset = Modifier.fillMaxSize().padding(if (tile.size == TileSize.Small) tokens.space2 else tokens.tilePadding)
             when (val content = if (template == TileTemplate.Icon) TileContent.Icon else model.content) {
                 TileContent.Icon -> IconTile(model, inset)

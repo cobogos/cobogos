@@ -1,12 +1,17 @@
 package org.cobogos.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.cobogos.brise.Brise
 import org.cobogos.brise.BrisePreferences
@@ -15,6 +20,7 @@ import org.cobogos.brise.CornerStyle
 import org.cobogos.brise.GridDensity
 import org.cobogos.brise.MotionLevel
 import org.cobogos.brise.Theme
+import org.cobogos.brise.WallpaperPlace
 import org.cobogos.home.apps.Person
 import org.cobogos.home.apps.SearchResults
 import org.cobogos.home.apps.SettingEntry
@@ -58,6 +64,18 @@ class HomeScreenshotTest(private val theme: Theme, private val corner: CornerSty
     }
 
     @Test fun grid() = capture("grid")
+
+    /** The picture is drawn apart from Home, as Android draws it: a Tile that cut through more than Home would show here. */
+    @Test fun gridWithTheWallpaperInside() = captureRoboImage("src/test/screenshots/grid_inside_${theme}_$corner.png".lowercase()) {
+        BriseTheme(preferences.copy(wallpaperPlace = WallpaperPlace.Inside)) {
+            val tokens = Brise.tokens
+            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(tokens.colorPaletteMareFill, tokens.colorNeutralOffWhite, tokens.colorPaletteCobogoFill)))) {
+                Box(Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                    HomeScreen(Samples.state, RecordingActions(), remember { HomeUi(PagerState(TILE_GRID) { 3 }) }, inside = true)
+                }
+            }
+        }
+    }
 
     @Test fun gridAtSix() = capture("grid_six", with = preferences.copy(density = GridDensity.Six))
 

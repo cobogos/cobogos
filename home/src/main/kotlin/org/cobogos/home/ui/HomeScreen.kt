@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -62,6 +63,8 @@ import org.cobogos.brise.Icon
 import org.cobogos.brise.IconButton
 import org.cobogos.brise.MotionLevel
 import org.cobogos.brise.Theme
+import org.cobogos.brise.pageBottom
+import org.cobogos.brise.pageTop
 import org.cobogos.brise.pressable
 import org.cobogos.brise.shapeControl
 import org.cobogos.home.R
@@ -84,6 +87,7 @@ interface HomeActions {
     fun open(id: TileId, from: Rect? = null)
     fun openPerson(person: Person)
     fun openSetting(setting: SettingEntry)
+    fun searchWeb(text: String)
     fun openWallpaper()
     fun pin(id: TileId)
     fun unpin(id: TileId)
@@ -161,9 +165,9 @@ fun darkOnWallpaper(tokens: BriseTokens, scrim: Float, darkMarks: Boolean?): Boo
     else -> darkMarks && scrim == 0f
 }
 
-/** The three pages of Home, over the wallpaper. */
+/** The three pages of Home, over the wallpaper. With the wallpaper [inside] the Tiles, each Tile is a window onto it and nothing else shows it. */
 @Composable
-fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHomeUi(), modifier: Modifier = Modifier, factoryOpacity: Float = 0.85f, darkMarks: Boolean? = null) {
+fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHomeUi(), modifier: Modifier = Modifier, factoryOpacity: Float = 0.85f, darkMarks: Boolean? = null, inside: Boolean = false) {
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
@@ -186,9 +190,9 @@ fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHome
     Column(modifier.fillMaxSize()) {
         HorizontalPager(ui.pages, Modifier.weight(1f), beyondViewportPageCount = 1, userScrollEnabled = ui.arrangement.dragged == null) { page ->
             when (page) {
-                SHELF -> Shelf(ui.query, state.results, state.recent, { actions.open(it.id) }, actions::openPerson, actions::openSetting, focus = ui.searchFocus)
-                TILE_GRID -> GridPage(state, actions, ui, wallpaperScrim(tokens, factoryOpacity), darkMarks, { scope.launch { ui.goTo(SHELF, tokens); ui.searchFocus.requestFocus() } }, ::goTo)
-                APP_LIST -> AppList(state.letters, ui.heldApp, { actions.open(it.id) }, { ui.heldApp = it?.id }, bottom = if (ui.isHolding) 0.dp else pageBottom())
+                SHELF -> Shelf(ui.query, state.results, state.recent, { actions.open(it.id) }, actions::openPerson, actions::openSetting, actions::searchWeb, Modifier.pageSurface(tokens, inside), focus = ui.searchFocus)
+                TILE_GRID -> GridPage(state, actions, ui, wallpaperScrim(tokens, factoryOpacity), darkMarks, inside, { scope.launch { ui.goTo(SHELF, tokens); ui.searchFocus.requestFocus() } }, ::goTo)
+                APP_LIST -> AppList(state.letters, ui.heldApp, { actions.open(it.id) }, { ui.heldApp = it?.id }, Modifier.pageSurface(tokens, inside), bottom = if (ui.isHolding) 0.dp else pageBottom())
             }
         }
         // The bar is the last thing on the screen, so its surface goes on behind the navigation bar.
@@ -199,15 +203,18 @@ fun HomeScreen(state: HomeState, actions: HomeActions, ui: HomeUi = rememberHome
     }
 }
 
+/** What the pages beside the Tile Grid are drawn on. The wallpaper is seen through it, unless only the Tiles show it. */
+private fun Modifier.pageSurface(tokens: BriseTokens, inside: Boolean) = background(tokens.colorBackground.copy(alpha = if (inside) 1f else tokens.surfaceScrim))
+
 @Composable
-private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: Float, darkMarks: Boolean?, onSearch: () -> Unit, goTo: (Int) -> Unit) {
+private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: Float, darkMarks: Boolean?, inside: Boolean, onSearch: () -> Unit, goTo: (Int) -> Unit) {
     val tokens = Brise.tokens
     val scope = rememberCoroutineScope()
     val scroll = rememberScrollState()
     var page by remember { mutableStateOf(IntSize.Zero) }
     var places by remember { mutableStateOf(emptyMap<TileId, Cell>()) }
     LaunchedEffect(ui, scroll) { snapshotFlow { scroll.value > 0 }.collect { ui.tilesUnderStatusBar = it } }
-    BoxWithConstraints(Modifier.fillMaxSize().onSizeChanged { page = it }.background(tokens.colorNeutralBlack.copy(alpha = scrim))) {
+    BoxWithConstraints(Modifier.fillMaxSize().onSizeChanged { page = it }.background(if (inside) tokens.colorBackground else tokens.colorNeutralBlack.copy(alpha = scrim))) {
         val viewport = constraints.maxHeight
         Column(
             Modifier
@@ -216,27 +223,30 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
                 .pointerInput(ui) { detectTapGestures { ui.letGo() } }
                 .padding(start = tokens.space3, top = pageTop(), end = tokens.space3),
         ) {
-            TileGrid(
-                state.tiles,
-                ui.arrangement,
-                ui.motion,
-                scroll,
-                onOpen = { id, rect ->
-                    scope.launch {
-                        ui.motion.leave(visible(places, scroll.value, page.height, page.width), id, tokens)
-                        actions.open(id, rect)
-                    }
-                },
-                onMove = actions::move,
-                onUnpin = { actions.unpin(it); ui.letGo() },
-                onResize = actions::resize,
-                viewport = viewport,
-                onPlaced = { places = it },
-            )
+            CompositionLocalProvider(LocalTileWindow provides scrim.takeIf { inside }) {
+                TileGrid(
+                    state.tiles,
+                    ui.arrangement,
+                    ui.motion,
+                    scroll,
+                    onOpen = { id, rect ->
+                        scope.launch {
+                            ui.motion.leave(visible(places, scroll.value, page.height, page.width), id, tokens)
+                            actions.open(id, rect)
+                        }
+                    },
+                    onMove = actions::move,
+                    onUnpin = { actions.unpin(it); ui.letGo() },
+                    onResize = actions::resize,
+                    viewport = viewport,
+                    onPlaced = { places = it },
+                )
+            }
             Spacer(Modifier.weight(1f))
             // They come after the last Tile, and rest at the bottom when the Tiles do not fill the page.
             if (!ui.isHolding) {
                 val color = when {
+                    inside -> tokens.colorTextSecondary
                     darkMarks != null -> if (darkOnWallpaper(tokens, scrim, darkMarks)) tokens.colorNeutralInk else tokens.colorNeutralOffWhite
                     scrim > 0f -> tokens.colorTextPrimary
                     else -> tokens.colorTextSecondary

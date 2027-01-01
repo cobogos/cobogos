@@ -1,16 +1,12 @@
 package org.cobogos.home.ui
 
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,6 +22,10 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -43,6 +43,8 @@ import org.cobogos.brise.Brise
 import org.cobogos.brise.ICON_WEIGHT
 import org.cobogos.brise.MotionLevel
 import org.cobogos.brise.Text
+import org.cobogos.brise.pageBottom
+import org.cobogos.brise.pageTop
 import org.cobogos.brise.pressable
 import org.cobogos.brise.shapeControl
 import org.cobogos.home.R
@@ -95,7 +97,7 @@ fun AppList(letters: List<Letter>, held: TileId?, onOpen: (App) -> Unit, onHold:
         if (hidden <= 0) return@LaunchedEffect
         if (tokens.motion == MotionLevel.Reduced) list.scrollBy(hidden.toFloat()) else list.animateScrollBy(hidden.toFloat())
     }
-    Row(modifier.fillMaxSize().background(tokens.colorBackground.copy(alpha = tokens.surfaceScrim))) {
+    Row(modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.weight(1f).fillMaxHeight(),
             list,

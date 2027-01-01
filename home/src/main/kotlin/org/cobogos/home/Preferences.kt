@@ -11,6 +11,7 @@ import org.cobogos.brise.CornerStyle
 import org.cobogos.brise.GridDensity
 import org.cobogos.brise.MotionLevel
 import org.cobogos.brise.Theme
+import org.cobogos.brise.WallpaperPlace
 import org.cobogos.home.grid.TileGridState
 
 /** Where the choices of the user are kept. As an ordinary app they are Home's own; in the image they are the system's. */
@@ -41,6 +42,8 @@ class LocalPreferences(private val saved: SharedPreferences) : PreferenceStore {
             saved.choice<MotionLevel>("motion", factory.motion),
             saved.number("tileOpacity"),
             saved.number("actionCenterOpacity"),
+            saved.choice<WallpaperPlace>("wallpaperPlace", factory.wallpaperPlace),
+            saved.number("tileOpacityInside"),
         )
     }
 
@@ -55,6 +58,8 @@ class LocalPreferences(private val saved: SharedPreferences) : PreferenceStore {
             putString("motion", next.motion.name)
             putNumber("tileOpacity", next.tileOpacity)
             putNumber("actionCenterOpacity", next.actionCenterOpacity)
+            putString("wallpaperPlace", next.wallpaperPlace.name)
+            putNumber("tileOpacityInside", next.tileOpacityInside)
         }
         current.value = next
     }

@@ -17,9 +17,11 @@ import androidx.compose.ui.geometry.Rect
 import androidx.core.view.WindowCompat
 import org.cobogos.brise.Brise
 import org.cobogos.brise.Theme
+import org.cobogos.brise.WallpaperPlace
 import org.cobogos.brise.resolve
 import org.cobogos.home.apps.Person
 import org.cobogos.home.apps.SettingEntry
+import org.cobogos.home.apps.webSearch
 import org.cobogos.home.grid.PinnedTile
 import org.cobogos.home.grid.TileId
 import org.cobogos.home.system.darkMarksOnWallpaper
@@ -46,13 +48,14 @@ class HomeActivity : ComponentActivity(), HomeActions {
             HomeTheme {
                 val ui = rememberHomeUi().also { ui = it }
                 LaunchedEffect(ui) { snapshotFlow { ui.query.text.toString() }.collect(model::search) }
-                val factoryOpacity = preferences.copy(tileOpacity = null).resolve().tileOpacity
+                val factoryOpacity = preferences.copy(tileOpacity = null, wallpaperPlace = WallpaperPlace.Behind).resolve().tileOpacity
                 val tokens = Brise.tokens
+                val inside = preferences.wallpaperPlace == WallpaperPlace.Inside
                 val darkMarks by remember { darkMarksOnWallpaper() }.collectAsState(null)
                 // Only the Tile Grid shows the wallpaper as it is; the other pages have a surface of the theme.
-                val dark = if (ui.pages.targetPage == TILE_GRID) !ui.tilesUnderStatusBar && darkOnWallpaper(tokens, wallpaperScrim(tokens, factoryOpacity), darkMarks?.top) else tokens.theme == Theme.Light
+                val dark = if (ui.pages.targetPage == TILE_GRID) !ui.tilesUnderStatusBar && darkOnWallpaper(tokens, wallpaperScrim(tokens, factoryOpacity), darkMarks?.top.takeUnless { inside }) else tokens.theme == Theme.Light
                 LaunchedEffect(dark, tokens.theme) { WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = dark }
-                HomeScreen(state, this@HomeActivity, ui, factoryOpacity = factoryOpacity, darkMarks = darkMarks?.bottom)
+                HomeScreen(state, this@HomeActivity, ui, factoryOpacity = factoryOpacity, darkMarks = darkMarks?.bottom, inside = inside)
             }
         }
     }
@@ -85,6 +88,7 @@ class HomeActivity : ComponentActivity(), HomeActions {
 
     override fun openPerson(person: Person) { start(Intent(Intent.ACTION_VIEW, Uri.parse(person.uri))) }
     override fun openSetting(setting: SettingEntry) { start(Intent(setting.action)) }
+    override fun searchWeb(text: String) { start(Intent(Intent.ACTION_VIEW, webSearch(text))) }
     override fun openWallpaper() { start(Intent(Intent.ACTION_SET_WALLPAPER)) }
 
     private fun start(intent: Intent, options: Bundle? = null): Boolean = try {

@@ -61,11 +61,11 @@ import org.cobogos.brise.Command
 import org.cobogos.brise.CommandBar
 import org.cobogos.brise.MotionLevel
 import org.cobogos.brise.Text
+import org.cobogos.brise.pageBottom
 import org.cobogos.brise.pressable
 import org.cobogos.brise.shapeSurface
 import org.cobogos.home.R
 import org.cobogos.home.ui.AppSymbolView
-import org.cobogos.home.ui.pageBottom
 
 /** How far up a card is dragged, as a share of its height, before letting go closes the app. */
 private const val CLOSE_AT = 0.25f

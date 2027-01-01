@@ -24,6 +24,7 @@ import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.BriseTheme
 import org.cobogos.brise.MotionLevel
 import org.cobogos.home.apps.SearchResults
+import org.cobogos.home.apps.webSearch
 import org.cobogos.home.apps.byLetter
 import org.cobogos.home.grid.TileGridState
 import org.cobogos.home.grid.TileId
@@ -207,10 +208,23 @@ class HomeScreenTest {
         state = state.copy(results = SearchResults(listOf(Samples.app("Calculator"))))
         show()
         compose.onRoot().performTouchInput { swipeRight() }
-        val field = compose.onNodeWithContentDescription("Apps, people, settings")
+        val field = compose.onNodeWithContentDescription("Apps, people, settings, web")
         field.performTextInput("ca")
         field.performImeAction()
         assertEquals(listOf("open sample.calculator"), recorded.log)
         assertNotEquals("", ui.query.text.toString())
+    }
+
+    @Test
+    fun `what the phone does not have is searched on the web`() {
+        show()
+        compose.onRoot().performTouchInput { swipeRight() }
+        val field = compose.onNodeWithContentDescription("Apps, people, settings, web")
+        field.performTextInput("bolo de rolo")
+        assertEquals("nothing leaves the phone while typing", emptyList<String>(), recorded.log)
+        field.performImeAction()
+        compose.onNodeWithText("Search Google").performClick()
+        assertEquals(listOf("web bolo de rolo", "web bolo de rolo"), recorded.log)
+        assertEquals("https://www.google.com/search?q=p%C3%A3o%20%26%20caf%C3%A9", webSearch(" pão & café ").toString())
     }
 }

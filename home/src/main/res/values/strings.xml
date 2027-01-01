@@ -13,7 +13,7 @@
     <string name="command_hide">Hide</string>
     <string name="command_show">Show</string>
     <string name="search">Search</string>
-    <string name="search_hint">Apps, people, settings</string>
+    <string name="search_hint">Apps, people, settings, web</string>
     <string name="all_apps">All apps</string>
     <string name="apps_title">apps</string>
     <string name="apps">Apps</string>
@@ -22,7 +22,8 @@
     <string name="recent">Recent</string>
     <string name="contact">Contact</string>
     <string name="setting">Setting</string>
-    <string name="nothing_found">Nothing found</string>
+    <string name="web">Web</string>
+    <string name="search_google">Search Google</string>
     <string name="pin">Pin to Tile Grid</string>
     <string name="unpin_from_grid">Unpin from Tile Grid</string>
     <string name="uninstall">Uninstall</string>
@@ -77,8 +78,11 @@
     <string name="tile_transparency">Tile transparency</string>
     <string name="action_center_transparency">Action center transparency</string>
     <string name="percent">%1$d%%</string>
+    <string name="wallpaper_place">Where the wallpaper is</string>
+    <string name="behind_tiles">Behind the Tiles</string>
+    <string name="inside_tiles">Inside the Tiles</string>
     <string name="wallpaper">Wallpaper</string>
-    <string name="wallpaper_detail">Seen behind and through the Tiles</string>
+    <string name="wallpaper_detail">Choose another picture</string>
     <string name="reset_grid">Reset the Tile Grid</string>
     <string name="reset_grid_detail">Back to the factory arrangement</string>
     <string name="reset_grid_ask">Reset the Tile Grid?</string>

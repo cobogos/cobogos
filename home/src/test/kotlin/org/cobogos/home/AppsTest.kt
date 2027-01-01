@@ -1,6 +1,7 @@
 package org.cobogos.home
 
 import android.content.pm.ApplicationInfo
+import androidx.compose.ui.graphics.Color
 import org.cobogos.brise.BrisePreferences
 import org.cobogos.brise.MotionLevel
 import org.cobogos.brise.Theme
@@ -15,6 +16,7 @@ import org.cobogos.home.ui.darkOnWallpaper
 import org.cobogos.home.ui.delaysOf
 import org.cobogos.home.ui.headingPositions
 import org.cobogos.home.ui.mediaActions
+import org.cobogos.home.ui.over
 import org.cobogos.home.ui.visible
 import org.cobogos.home.ui.wallpaperScrim
 import org.cobogos.tiles.TileAction
@@ -62,6 +64,17 @@ class AppsTest {
     fun `only the tiles on screen take part`() {
         val places = mapOf(Samples.id("a") to Cell(0, 0, 4, 2), Samples.id("b") to Cell(0, 2, 4, 2), Samples.id("c") to Cell(0, 9, 4, 2))
         assertEquals(setOf(Samples.id("b")), visible(places, scrolled = 200, viewport = 300, width = 400).keys)
+    }
+
+    @Test
+    fun `one color stands for a tint over a darkened picture`() {
+        val tint = Color(0.8f, 0.4f, 0.2f, 0.5f)
+        val one = over(0.4f, tint)
+        // Over a white picture: darkened and then tinted, or both at once.
+        listOf(tint.red to one.red, tint.green to one.green, tint.blue to one.blue).forEach { (color, both) ->
+            assertEquals(color * 0.5f + (1 - 0.4f) * 0.5f, both * one.alpha + (1 - one.alpha), 0.01f)
+        }
+        assertEquals(0f, over(0f, tint.copy(alpha = 0f)).alpha, 0f)
     }
 
     @Test

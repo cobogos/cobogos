@@ -1,6 +1,5 @@
 package org.cobogos.home.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,14 +22,15 @@ import org.cobogos.brise.BriseIcons
 import org.cobogos.brise.Field
 import org.cobogos.brise.ListItem
 import org.cobogos.brise.Overline
-import org.cobogos.brise.Text
+import org.cobogos.brise.pageBottom
+import org.cobogos.brise.pageTop
 import org.cobogos.home.R
 import org.cobogos.home.apps.App
 import org.cobogos.home.apps.Person
 import org.cobogos.home.apps.SearchResults
 import org.cobogos.home.apps.SettingEntry
 
-/** One search over apps, people, and settings. Before anything is typed it shows the recent apps. */
+/** One search over apps, people, and settings, and the web after them. Before anything is typed it shows the recent apps. */
 @Composable
 fun Shelf(
     query: TextFieldState,
@@ -39,6 +39,7 @@ fun Shelf(
     onOpenApp: (App) -> Unit,
     onOpenPerson: (Person) -> Unit,
     onOpenSetting: (SettingEntry) -> Unit,
+    onSearchWeb: (String) -> Unit,
     modifier: Modifier = Modifier,
     focus: FocusRequester = FocusRequester(),
 ) {
@@ -53,7 +54,6 @@ fun Shelf(
     Column(
         modifier
             .fillMaxSize()
-            .background(tokens.colorBackground.copy(alpha = tokens.surfaceScrim))
             .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(start = tokens.space5, top = pageTop(), end = tokens.space5, bottom = tokens.space6 + pageBottom()),
@@ -61,7 +61,7 @@ fun Shelf(
     ) {
         Overline(stringResource(R.string.search))
         Field(query, stringResource(R.string.search_hint), Modifier.focusRequester(focus), KeyboardOptions(imeAction = ImeAction.Go)) {
-            // Enter opens the first result.
+            // Enter opens the first result. The web is the last one, and is always there.
             val app = results.apps.firstOrNull()
             val person = results.people.firstOrNull()
             val setting = results.settings.firstOrNull()
@@ -69,12 +69,11 @@ fun Shelf(
                 app != null -> onOpenApp(app)
                 person != null -> onOpenPerson(person)
                 setting != null -> onOpenSetting(setting)
+                query.text.isNotBlank() -> onSearchWeb(query.text.toString())
             }
         }
         if (query.text.isBlank()) {
             Group(R.string.recent, recent.isNotEmpty()) { recent.forEach { AppRow(it, { onOpenApp(it) }) } }
-        } else if (results.isEmpty) {
-            Text(stringResource(R.string.nothing_found), color = tokens.colorTextSecondary)
         } else {
             Group(R.string.apps, results.apps.isNotEmpty()) { results.apps.forEach { AppRow(it, { onOpenApp(it) }) } }
             Group(R.string.people, results.people.isNotEmpty()) {
@@ -83,6 +82,7 @@ fun Shelf(
             Group(R.string.settings, results.settings.isNotEmpty()) {
                 results.settings.forEach { ListItem(it.name, detail = stringResource(R.string.setting), icon = BriseIcons.Gear) { onOpenSetting(it) } }
             }
+            Group(R.string.web, true) { ListItem(query.text.toString().trim(), detail = stringResource(R.string.search_google), icon = BriseIcons.Browser) { onSearchWeb(query.text.toString()) } }
         }
     }
 }

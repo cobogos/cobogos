@@ -63,6 +63,7 @@ class RecordingActions : HomeActions {
     override fun open(id: TileId, from: Rect?) { log += "open ${id.packageName}" }
     override fun openPerson(person: Person) { log += "person ${person.name}" }
     override fun openSetting(setting: SettingEntry) { log += "setting ${setting.name}" }
+    override fun searchWeb(text: String) { log += "web $text" }
     override fun openWallpaper() { log += "wallpaper" }
     override fun pin(id: TileId) { log += "pin ${id.packageName}" }
     override fun unpin(id: TileId) { log += "unpin ${id.packageName}" }
