@@ -4,36 +4,76 @@
 
 *Leia em [português](./README.pt-BR.md).*
 
-CobogOS is an open Android distribution in which the whole system, not just the home screen, follows one design language: **Brise**. Lock screen, notifications, Settings, system dialogs, and the bundled apps all belong to the same system. It is not a launcher.
+**What if Windows Phone were launched today?**
 
-Brise descends from Windows Phone 8.1 and Windows 10 Mobile and is modernized: large, light typography, flat color, a grid of live tiles, and motion with a rhythm of its own.
+CobogOS is an open Android system, made in Brazil, in which everything follows one design language, **Brise**: the home screen, and also the notifications, Settings, the keyboard, the dialogs, and the apps that come with it. It is not a launcher, and it is not a theme.
 
-## Status
+<img src="./brand/screens/system.webp" alt="Four screens of CobogOS: Home with its tiles, the list of apps, the Action Center, and Settings" width="100%">
 
-CobogOS is in development, and there is no version to install yet.
+<sub>Photographed on CobogOS running in the emulator, on January 1, 2027.</sub>
 
-- **[Home](./home/README.md)** is written: the Tile Grid, the App List, the Shelf, multitasking, and Personalization. It runs as an ordinary app on Android 12 or later, built from this repository.
-- **[Clock](./clock/README.md)** is written: alarms, other cities, a timer, and a stopwatch. It is the first of the four apps rewritten in Brise.
-- **[The tile API](./tiles/README.md)** lets any app publish to its Tile.
-- **The system image** is being put together for the emulator.
-- Everything can be seen in the [Brise prototype](./prototype/README.md): open `prototype/index.html` in a browser and use the system's surfaces, with every value coming from the real [Brise Tokens](./brise/tokens/README.md).
-
-See the [roadmap](./docs/roadmap.md) for what comes first.
-
-## The idea
-
-- **Full Immersion.** You never see a different system underneath. A system screen outside Brise is treated as a bug.
-- **Light and fast.** Windows Phone ran smoothly on modest phones, and that was part of what it was. Every feature is built the way that costs the phone least, and is measured when it is finished.
-- **Live tiles for every app.** The system draws every tile. Apps can publish to their tile through a public API; for those that do not, the system builds the tile from what Android already exposes: notifications, what is playing, and live progress.
-- **Yours to shape, within a designed range.** Corner style, accent color, theme, grid density, and motion are choices with a few validated values each, so none of them can make the system ugly or illegible. Tile transparency is a slider, as it was in Windows 10 Mobile. The corner style called Classic has no rounding at all, for those who want it exactly as it used to be.
-- **Three buttons at the bottom.** Back, home, and multitasking are there by default, as they were. Gestures are an option.
-- **Open.** Apache 2.0, built on LineageOS, made to run on many phones rather than one.
+> [!NOTE]
+> CobogOS is being built, and there is no version to install yet. [Where it stands](#where-it-stands) says what is ready.
 
 ## The name
 
-A cobogó is a hollow building block that lets light and air through a wall. It was patented in Recife, Brazil, in 1929, and its name joins the first syllables of its three creators' surnames: Coimbra, Boeckmann, and Góis. The plural, *cobogós*, already ends in "OS".
+A **cobogó** is a hollow building block. A wall made of it gives shade and privacy, and still lets the light and the wind through. It was patented in Recife, in the northeast of Brazil, in 1929, and its name joins the first syllables of the surnames of its three creators: **Co**imbra, **Bo**eckmann, and **Gó**is.
 
-Brise comes from the brise-soleil, the sun-breaker of modernist architecture. Version 1.0 is codenamed "Olinda": the Caixa d'Água de Olinda is cited as one of the first works built with cobogó.
+The plural is *cobogós*. The "OS" was already there.
+
+It suits a system made of tiles: simple blocks, one beside the other, that make a wall, and something alive behind them. The mark is three of those blocks. The color it starts with is that of fired clay, and the wallpapers are walls of cobogó.
+
+**Brise** comes from the *brise-soleil*, the sun-breaker of modernist architecture. Each version has the name of something Brazilian, and 1.0 is **Olinda**: the city's water tower, the Caixa d'Água de Olinda, is cited as one of the first works built with cobogó.
+
+## Where it comes from
+
+Windows Phone did something rare: it did not imitate. It had large, light type where others had glossy buttons, flat color before that was common, and a home screen that told you things without your opening anything. And it ran smoothly on modest phones.
+
+CobogOS starts from that, in Windows Phone 8.1 and Windows 10 Mobile, and asks what it would be now. What made it special stays. What did not age well, or confused people, is drawn again. Nothing was copied: every icon, sound, and picture is original or freely licensed.
+
+## What sets it apart
+
+### One system, all the way down
+
+Most systems change the home screen and leave the rest. Here, a system screen that looks like another system is [a bug](./docs/brise/directives.md), and is fixed as one. Each surface is checked in dark and light and in the three corner styles before it counts as done.
+
+### Tiles that are alive
+
+A tile shows what matters without being opened, and every app has one. An app can publish to its tile through a [public API](./tiles/README.md). For those that do not, the system makes the tile from what Android already knows: notifications, what is playing, and progress.
+
+Put each one where you want it, in the size you want. The others make room, and nobody is sent far away.
+
+### Yours, and always beautiful
+
+<img src="./brand/screens/yours.webp" alt="The same system in another look: Home in blue with square corners, the twelve accent colors, and the Action Center and Clock in the light theme" width="100%">
+
+<sub>The same system in blue, with no rounding, and in the light theme.</sub>
+
+Twelve accent colors with Brazilian names, dark or light, three corner styles, two grid densities, your own wallpaper behind the tiles or inside them, and the transparency you like. Every combination was designed to be legible. The corner style called Classic has no rounding at all, for those who want it as it used to be.
+
+### Light and fast, and measured
+
+Of the ways to build something, CobogOS takes the one that costs the phone least. When a feature works, [its cost is measured](./docs/testing.md#the-performance-check) before the next one starts, and the numbers are [written down](./docs/next-steps.md), including the bad ones.
+
+### Few words, within reach
+
+What you touch is at the bottom, near the thumb. Labels have one or two words. Back, home, and multitasking are three buttons, as they were; gestures are an option.
+
+### Open, in everything
+
+The code is Apache 2.0, on top of [LineageOS](https://lineageos.org). The design, [the decisions and what was rejected](./docs/adr/), and even the rules of the repositories are public. No usage data is collected.
+
+## Where it stands
+
+| Part | State |
+|---|---|
+| [Home](./home/README.md): tiles, list of apps, search, multitasking, Personalization | Written. Also runs as an ordinary app on Android 12 or later |
+| [Clock](./clock/README.md): alarms, cities, timer, stopwatch | Written |
+| Action Center, status bar, Settings, keyboard, first-run setup | In Brise in the image, with details left to fix |
+| Phone, Settings, and Camera, rewritten in Brise | Designed, and next to be written |
+| [The system image](./docs/building.md) | Starts in the emulator. Not tried on a phone yet |
+
+The [roadmap](./docs/roadmap.md) goes up to 1.0. Until then, try the [prototype](https://cobogos.org/prototype/) in your browser: it has the surfaces of the system, with the same [Brise Tokens](./brise/tokens/README.md).
 
 ## Known limitations
 

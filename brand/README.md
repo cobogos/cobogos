@@ -20,6 +20,7 @@ The files of the CobogOS mark. The rules for using them are in [docs/brand.md](.
 | `loading.svg` | The modules turning over in a cascade, looping | Loading states |
 | `intro.svg` | The boot sequence followed by the wordmark arriving | The website |
 | `wallpapers/` | The pictures that come with the system | The image, and [its own page](./wallpapers/README.md) |
+| `screens/` | Screens of CobogOS, joined side by side | The README, and the page of the organization |
 | `preview.html` | A page showing every file here, with the animations | Open it in a browser to look at the brand |
 | `cover-readme.svg` | The intro sequence centered on black, 1280 × 360 | The top of the README |
 | `cover-github.svg`, `cover-github.png` | The lockup centered on black, 1280 × 640 | The repository's social preview on GitHub |
@@ -30,6 +31,7 @@ The files of the CobogOS mark. The rules for using them are in [docs/brand.md](.
 - The mark is original work of the CobogOS project, drawn geometrically on a 96 × 96 grid.
 - The wordmark is set in [Source Sans 3](https://github.com/adobe-fonts/source-sans) by Adobe, licensed under the SIL Open Font License 1.1: "cobog" in Light and "OS" in Semibold, converted to outlines so the files need no font installed.
 - The PNG and ICO files are rendered from the SVG files beside them.
+- The pictures in `screens/` are our own photographs of CobogOS running in the emulator on 2027-01-01, with the wallpaper in `wallpapers/` and made-up notifications. They are licensed as the documentation is. The icons of the apps of LineageOS in them come from [Lawnicons](../home/LAWNICONS.md).
 - The animated files are plain SVG with CSS animation and no script, so they play when used as an image.
 
 ## Known weakness

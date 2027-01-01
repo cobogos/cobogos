@@ -4,36 +4,76 @@
 
 *Read this in [English](./README.md).*
 
-O CobogOS é uma distribuição Android aberta em que o sistema inteiro, e não só a tela inicial, segue uma única linguagem visual: o **Brise**. Tela de bloqueio, notificações, Configurações, diálogos do sistema e os apps que vêm instalados fazem parte do mesmo sistema. Não é um launcher.
+**E se o Windows Phone fosse lançado hoje?**
 
-O Brise descende do Windows Phone 8.1 e do Windows 10 Mobile, modernizado: tipografia grande e leve, cor chapada, uma grade de tiles vivos e um movimento com ritmo próprio.
+O CobogOS é um sistema Android aberto, feito no Brasil, em que tudo segue uma única linguagem visual, o **Brise**: a tela inicial, e também as notificações, as Configurações, o teclado, os diálogos e os apps que vêm com ele. Não é um launcher, e não é um tema.
 
-## Estado
+<img src="./brand/screens/system.webp" alt="Quatro telas do CobogOS: a Home com os tiles, a lista de apps, o Action Center e as Configurações" width="100%">
 
-O CobogOS está em desenvolvimento, e ainda não há versão para instalar.
+<sub>Fotografado no CobogOS rodando no emulador, em 1º de janeiro de 2027.</sub>
 
-- **[A Home](./home/README.md)** está escrita: a grade de tiles, a lista de apps, a Shelf, a multitarefa e a Personalização. Ela roda como um app comum no Android 12 ou mais novo, compilada deste repositório.
-- **[O Relógio](./clock/README.md)** está escrito: alarmes, outras cidades, timer e cronômetro. É o primeiro dos quatro apps reescritos no Brise.
-- **[A API de tiles](./tiles/README.md)** permite que qualquer app publique no próprio tile.
-- **A imagem do sistema** está sendo montada para o emulador.
-- Dá para ver tudo no [protótipo do Brise](./prototype/README.md): abra `prototype/index.html` no navegador e use as superfícies do sistema, com todos os valores vindo dos [Brise Tokens](./brise/tokens/README.md) de verdade.
-
-Veja no [roadmap](./docs/roadmap.md) o que vem primeiro.
-
-## A ideia
-
-- **Imersão Completa.** Você nunca vê outro sistema por baixo. Uma tela do sistema fora do Brise é tratada como bug.
-- **Leve e rápido.** O Windows Phone rodava liso em celulares modestos, e isso era parte do que ele era. Cada função é feita do jeito que menos custa ao celular, e é medida quando fica pronta.
-- **Tiles vivos para todo app.** O sistema desenha todos os tiles. Um app pode publicar no próprio tile por uma API pública; para os que não publicam, o sistema monta o tile com o que o Android já expõe: notificações, o que está tocando e progresso ao vivo.
-- **Do seu jeito, dentro de um intervalo desenhado.** Estilo de canto, cor de destaque, tema, densidade da grade e movimento são escolhas com poucos valores validados cada uma, de modo que nenhuma delas deixa o sistema feio ou ilegível. A transparência dos tiles é um controle deslizante, como era no Windows 10 Mobile. O estilo de canto chamado Classic não tem arredondamento nenhum, para quem quer exatamente como era.
-- **Três botões embaixo.** Voltar, início e multitarefa vêm de fábrica, como era. Gestos são uma opção.
-- **Aberto.** Apache 2.0, construído sobre o LineageOS, feito para rodar em muitos aparelhos e não em um só.
+> [!NOTE]
+> O CobogOS está sendo construído, e ainda não há versão para instalar. [Em que pé está](#em-que-pé-está) diz o que já ficou pronto.
 
 ## O nome
 
-Cobogó é um bloco vazado de construção que deixa a luz e o ar atravessarem a parede. Foi patenteado no Recife em 1929, e o nome junta as primeiras sílabas dos sobrenomes dos três criadores: Coimbra, Boeckmann e Góis. O plural, *cobogós*, já termina em "OS".
+**Cobogó** é um bloco vazado de construção. Uma parede feita dele dá sombra e privacidade, e ainda deixa passar a luz e o vento. Foi patenteado no Recife em 1929, e o nome junta as primeiras sílabas dos sobrenomes dos três criadores: **Co**imbra, **Bo**eckmann e **Gó**is.
 
-Brise vem do brise-soleil, o quebra-sol da arquitetura modernista. A versão 1.0 tem o codinome "Olinda": a Caixa d'Água de Olinda é citada como uma das primeiras obras feitas com cobogó.
+O plural é *cobogós*. O "OS" já estava lá.
+
+Combina com um sistema feito de tiles: blocos simples, um ao lado do outro, que formam uma parede, e algo vivo por trás deles. A marca são três desses blocos. A cor de fábrica é a do barro queimado, e os papéis de parede são paredes de cobogó.
+
+**Brise** vem do *brise-soleil*, o quebra-sol da arquitetura modernista. Cada versão leva o nome de algo brasileiro, e a 1.0 é **Olinda**: a Caixa d'Água de Olinda é citada como uma das primeiras obras feitas com cobogó.
+
+## De onde vem
+
+O Windows Phone fez uma coisa rara: não imitou ninguém. Tinha letras grandes e leves onde os outros tinham botões brilhantes, cor chapada antes de isso ser comum, e uma tela inicial que contava as coisas sem você abrir nada. E rodava liso em celulares modestos.
+
+O CobogOS parte daí, do Windows Phone 8.1 e do Windows 10 Mobile, e pergunta o que ele seria agora. O que o tornava especial fica. O que envelheceu mal, ou confundia, é desenhado de novo. Nada foi copiado: todo ícone, som e imagem é original ou tem licença livre.
+
+## O que ele tem de diferente
+
+### Um sistema só, até o fundo
+
+Quase todos mudam a tela inicial e deixam o resto. Aqui, uma tela do sistema que pareça de outro sistema é [um bug](./docs/brise/directives.md), e é corrigida como bug. Cada superfície é conferida no escuro e no claro, e nos três estilos de canto, antes de contar como pronta.
+
+### Tiles vivos
+
+Um tile mostra o que importa sem precisar abrir, e todo app tem o seu. Um app pode publicar no próprio tile por uma [API pública](./tiles/README.md). Para os que não publicam, o sistema monta o tile com o que o Android já sabe: notificações, o que está tocando e progresso.
+
+Ponha cada um onde quiser, no tamanho que quiser. Os outros abrem espaço, e ninguém vai parar longe.
+
+### Do seu jeito, e sempre bonito
+
+<img src="./brand/screens/yours.webp" alt="O mesmo sistema com outra aparência: a Home em azul com cantos retos, as doze cores de destaque, e o Action Center e o Relógio no tema claro" width="100%">
+
+<sub>O mesmo sistema em azul, sem arredondamento, e no tema claro.</sub>
+
+Doze cores de destaque com nomes brasileiros, escuro ou claro, três estilos de canto, duas densidades de grade, o seu papel de parede atrás dos tiles ou dentro deles, e a transparência que você preferir. Toda combinação foi desenhada para ser legível. O estilo de canto chamado Classic não tem arredondamento nenhum, para quem quer como era.
+
+### Leve e rápido, e medido
+
+Entre os jeitos de construir algo, o CobogOS fica com o que menos custa ao celular. Quando uma função fica pronta, [o custo dela é medido](./docs/testing.md#the-performance-check) antes de começar a próxima, e os números ficam [escritos](./docs/next-steps.md), inclusive os ruins.
+
+### Poucas palavras, ao alcance do polegar
+
+O que se toca fica embaixo, perto do polegar. Os rótulos têm uma ou duas palavras. Voltar, início e multitarefa são três botões, como eram; gestos são uma opção.
+
+### Aberto em tudo
+
+O código é Apache 2.0, sobre o [LineageOS](https://lineageos.org). O design, [as decisões e o que foi rejeitado](./docs/adr/) e até as regras dos repositórios são públicos. Nenhum dado de uso é coletado.
+
+## Em que pé está
+
+| Parte | Estado |
+|---|---|
+| [Home](./home/README.md): tiles, lista de apps, busca, multitarefa, Personalização | Escrita. Também roda como um app comum no Android 12 ou mais novo |
+| [Relógio](./clock/README.md): alarmes, cidades, timer, cronômetro | Escrito |
+| Action Center, barra de status, Configurações, teclado, primeira configuração | No Brise na imagem, com detalhes a corrigir |
+| Telefone, Configurações e Câmera, reescritos no Brise | Desenhados, e os próximos a escrever |
+| [A imagem do sistema](./docs/building.md) | Inicia no emulador. Ainda não foi testada em um celular |
+
+O [roadmap](./docs/roadmap.md) vai até a 1.0. Até lá, experimente o [protótipo](https://cobogos.org/prototype/) no navegador: ele tem as superfícies do sistema, com os mesmos [Brise Tokens](./brise/tokens/README.md).
 
 ## Limitações conhecidas
 
