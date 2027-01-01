@@ -278,6 +278,8 @@ private fun ValueTile(model: TileModel, content: TileContent.Value, modifier: Mo
         }
         return@Box
     }
+    val wide = model.pinned.size == TileSize.Wide
+    val limit = actionLimit(TileTemplate.Value, model.pinned.size, tokens.density)
     Column(verticalArrangement = Arrangement.spacedBy(tokens.space2)) {
         if (!model.pinned.hidesContent) {
             Column {
@@ -285,8 +287,10 @@ private fun ValueTile(model: TileModel, content: TileContent.Value, modifier: Mo
                 Text(content.label, style = tokens.typeCaption, maxLines = 1)
             }
         }
-        Actions(content.actions, actionLimit(TileTemplate.Value, model.pinned.size, tokens.density))
+        if (!wide) Actions(content.actions, limit)
     }
+    // Under the value a Wide Tile has no room for a target of the right size. Beside it there is.
+    if (wide) Actions(content.actions, limit, Modifier.align(Alignment.CenterEnd))
     // At six units across there is room for the label or the name, and the label says more.
     if (tokens.density == GridDensity.Four || content.label.isEmpty()) Footer(model)
 }
@@ -299,12 +303,16 @@ private fun countdown(endsAt: Long?): String? {
     WhileLive(endsAt) {
         now = System.currentTimeMillis()
         while (now < endsAt) {
-            delay(DateUtils.SECOND_IN_MILLIS - now % DateUtils.SECOND_IN_MILLIS)
+            delay((endsAt - now - 1) % DateUtils.SECOND_IN_MILLIS + 1)
             now = System.currentTimeMillis()
         }
     }
-    return DateUtils.formatElapsedTime(((endsAt - now) / DateUtils.SECOND_IN_MILLIS).coerceAtLeast(0))
+    return spellLeft(endsAt - now)
 }
+
+/** Time left as Clock writes it: "4:32", and not "04:32". What has just started shows all of its length. */
+internal fun spellLeft(left: Long): String =
+    DateUtils.formatElapsedTime((left.coerceAtLeast(0) + DateUtils.SECOND_IN_MILLIS - 1) / DateUtils.SECOND_IN_MILLIS).removePrefix("0")
 
 @Composable
 private fun ImageTile(model: TileModel, content: TileContent.Image, modifier: Modifier) = Box(Modifier.fillMaxSize()) {
