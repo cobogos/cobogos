@@ -17,7 +17,7 @@ The gaps are only in the drawing. A key answers to the space around it too, so c
 
 ## How it is built
 
-Only resources, put in when the image is built, by `vendor_cobogos` (`overlay/static/packages/inputmethods/LatinIME/`). No code of the keyboard is changed, and there is no fork of it, so it costs nothing more than before in processor, memory, or battery.
+Only resources, put in when the image is built, by `vendor_cobogos` (`overlay/static/packages/inputmethods/LatinIME/`). The corners are overlays applied on the phone, which Home turns on with the Corner Style, as it does for Settings; their radii are in `brise/platform/roles.json`. The keyboard is built apart from the platform, so its colors are the ones Android makes public, and not the private names other surfaces use. No code of the keyboard is changed, and there is no fork of it, so it costs nothing more than before in processor, memory, or battery.
 
 ## Open
 

@@ -34,7 +34,7 @@ interface Platform {
 private data class Look(val dark: Boolean, val overlays: Set<String>)
 
 /** The parts of Android whose corners follow the Corner Style. Their colors come from the framework. */
-private val cornerApps = listOf("framework", "systemui", "settings", "permissions", "setup")
+private val cornerApps = listOf("framework", "systemui", "settings", "keyboard", "permissions", "setup")
 
 private fun overlaysOf(accent: Accent, corner: CornerStyle): Set<String> = buildSet {
     val factory = BrisePreferences()

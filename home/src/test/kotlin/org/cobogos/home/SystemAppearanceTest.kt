@@ -67,7 +67,7 @@ class SystemAppearanceTest {
         preferences.value = BrisePreferences(theme = Theme.Light, accent = Accent.Mata, corner = CornerStyle.Classic)
         preferences.value = preferences.value.copy(accent = Accent.Jade)
         assertEquals(false, platform.dark)
-        assertEquals(setOf("org.cobogos.overlay.framework.accent_jade") + listOf("framework", "systemui", "settings", "permissions", "setup").map { "org.cobogos.overlay.$it.corner_classic" }, platform.on)
+        assertEquals(setOf("org.cobogos.overlay.framework.accent_jade") + listOf("framework", "systemui", "settings", "keyboard", "permissions", "setup").map { "org.cobogos.overlay.$it.corner_classic" }, platform.on)
     }
 
     @Test
@@ -88,7 +88,7 @@ class SystemAppearanceTest {
     fun anOverlayAndroidRefusesDoesNotStopTheOthers() = follow { preferences, platform ->
         platform.refused = "org.cobogos.overlay.permissions.corner_classic"
         preferences.value = BrisePreferences(corner = CornerStyle.Classic)
-        assertEquals(listOf("framework", "systemui", "settings", "setup").map { "org.cobogos.overlay.$it.corner_classic" }.toSet(), platform.on)
+        assertEquals(listOf("framework", "systemui", "settings", "keyboard", "setup").map { "org.cobogos.overlay.$it.corner_classic" }.toSet(), platform.on)
         preferences.value = BrisePreferences(accent = Accent.Jade)
         assertEquals(setOf("org.cobogos.overlay.framework.accent_jade"), platform.on)
     }

@@ -307,6 +307,14 @@
         "sud_glif_v3_button_corner_radius": "radius.control"
       }
     },
+    "keyboard": {
+      "package": "com.android.inputmethod.latin",
+      "resources": {
+        "config_gesture_floating_preview_round_radius_you": "radius.control",
+        "keyboard_key_action_corner_radius_you": "radius.control",
+        "keyboard_key_corner_radius_you": "radius.control"
+      }
+    },
     "permissions": {
       "package": "com.android.permissioncontroller",
       "overlayable": "SafetyCenterStyles",
