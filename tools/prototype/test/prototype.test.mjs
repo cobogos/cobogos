@@ -39,6 +39,22 @@ for (const corner of ["classic", "soft", "modern"]) {
   }
 }
 
+test("the phone starts with the dark wallpaper, and the theme chosen in the setup changes it, but not later", async () => {
+  await page.open();
+  const wallpaper = () => page.evaluate(`document.documentElement.dataset.wallpaper`);
+  const choose = (label) => page.evaluate(`[...document.querySelectorAll("#setup button")].find((button) => button.textContent.trim() === "${label}").click()`);
+  assert.equal(await wallpaper(), "mural_dark");
+  await page.evaluate(`briseSetup.start(); briseSetup.go(2)`);
+  await choose("Light");
+  assert.equal(await wallpaper(), "mural");
+  await choose("Dark");
+  assert.equal(await wallpaper(), "mural_dark");
+  await page.evaluate(`briseSetup.go(7); document.querySelector("#setup .button").click()`);
+  await page.evaluate(`document.querySelector('.panel input[name="theme"][value="light"]').click()`);
+  assert.equal(await wallpaper(), "mural_dark", "after the setup the theme leaves it alone");
+  await page.evaluate(`document.querySelector('.panel input[name="theme"][value="dark"]').click()`);
+});
+
 test("a Tile dropped on another takes its place, and a tap outside the held one lets it go", async () => {
   await page.open();
   const ids = () => page.evaluate(`[...document.querySelectorAll(".home .tile-grid .tile")].map((tile) => tile.dataset.id)`);

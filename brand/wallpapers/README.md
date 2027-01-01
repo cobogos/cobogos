@@ -1,11 +1,11 @@
 # Wallpapers
 
-The pictures that come with the system. The image carries the ones in this directory, and starts with `mural`. The user can always choose a picture of their own instead ([the wallpaper](../../docs/brise/tile-grid.md#the-wallpaper)).
+The pictures that come with the system. The image carries the ones in this directory, and starts with `mural_dark`, or with `mural` if the light theme is chosen in the first-run setup. The user can always choose a picture of their own instead ([the wallpaper](../../docs/brise/tile-grid.md#the-wallpaper)).
 
 | File | What it is |
 |---|---|
-| `mural.jpeg` | The default: a wall of cobogós, sun, and sea, in the colors of Brise |
-| `mural_dark.jpeg` | The same wall at night |
+| `mural.jpeg` | A wall of cobogós, sun, and sea, in the colors of Brise. The default with the light theme |
+| `mural_dark.jpeg` | The same wall at night. The default with the dark theme |
 | `wave.jpeg`, `wave_dark.jpeg` | A sun and a wave through the wall, by day and at night |
 | `courtyard.jpeg` | Light through a wall of cobogós. The scene is imagined, not a photograph |
 | `with-logo/` | The same four drawings, and `building.jpeg`, with the mark and the name of the version: for the website and for publicity, not for the system. `building` has no version without them |

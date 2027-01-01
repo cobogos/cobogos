@@ -42,7 +42,12 @@
 
   // The preferences are the real ones: the panel beside the phone holds them.
   const preference = (name, options, extra) => choices(options, () => root.dataset[name],
-    (value) => document.querySelector(`.panel input[name="${name}"][value="${value}"]`).click(), extra);
+    (value) => {
+      const set = (preference, to) => document.querySelector(`.panel input[name="${preference}"][value="${to}"]`).click();
+      set(name, value);
+      // The theme chosen here also chooses the wallpaper to start with. Later, only the user changes it.
+      if (name === "theme") set("wallpaper", value === "light" ? "mural" : "mural_dark");
+    }, extra);
 
   function rows(items, chosen, choose) {
     const list = el('<div class="setup__rows"></div>');

@@ -26,6 +26,7 @@ Designed and built in the prototype, on 2026-12-31. The image runs the wizard of
 - One button moves on. It says Skip, outlined, while the page has nothing chosen, and Next, filled, once it has.
 - A line of segments over the button says how many pages there are and how many are behind.
 - Going back is the system's back. Home and multitasking are not offered until the end.
+- The theme chosen here also chooses the wallpaper the phone starts with, by day or at night ([the wallpaper](./tile-grid.md#the-wallpaper)).
 - Pages change with the Turnstile.
 - Nothing about the user is asked for CobogOS itself: there is no account and no usage data.
 
