@@ -43,12 +43,20 @@ class BootAnimation(unittest.TestCase):
     def test_each_stage_lasts_what_the_tokens_say(self):
         tokens = boot.durations()
         self.assertEqual(len(self.frames(0)), round(tokens["loading"] * boot.FPS / 1000))
+        self.assertEqual(len(self.frames(1)), round(tokens["bootAway"] * boot.FPS / 1000))
         self.assertEqual(len(self.frames(2)), round(tokens["bootName"] * boot.FPS / 1000))
+
+    def test_the_user_waits_no_more_than_two_seconds_for_the_end(self):
+        """The phone is ready when the loop ends, and everything after it is waited for."""
+        tokens = boot.durations()
+        self.assertLessEqual(tokens["bootAway"] + tokens["bootName"] + tokens["bootRest"], 2000)
 
     def test_one_stage_ends_where_the_next_begins(self):
         loading, away, complete = self.frames(0), self.frames(1), self.frames(2)
         self.assertAlike(loading[-1], loading[0])   # The loop closes.
-        self.assertAlike(loading[0], away[0])       # The whole mark, about to turn away.
+        # The whole mark, which one frame into turning away has moved by a pixel at most.
+        for before, after in zip(loading[0].getbbox(), away[0].getbbox()):
+            self.assertLessEqual(abs(before - after), 1)
         self.assertIsNone(away[-1].getbbox())       # Nothing left, and the sequence starts from nothing.
         self.assertAlike(complete[-1], self.frames(3)[0])
 

@@ -38,10 +38,11 @@ def durations():
 
 # The same turn as brand/loading.svg, one module after another. In boot.svg the wide module leads.
 TURN = "cubic-bezier(.4, 0, .2, 1)"
-TURNED = 0.27  # The part of the loop at which a module is turned over.
+# The modules turn away one after another: each takes this share of the whole, and waits the other for the one before.
+AWAY, AWAY_STEP = 0.6, 0.2
 STAGES = {
     "loading": "@keyframes load { 0%, 55%, 100% { transform: none; } 27% { transform: scaleY(0); } } .m { animation: load var(--loading) " + TURN + " infinite !important; }",
-    "away": "@keyframes away { to { transform: scaleY(0); } } .m { animation: away calc(var(--loading) * " + str(TURNED) + ") " + TURN + " both !important; }",
+    "away": "@keyframes away { to { transform: scaleY(0); } } .m { animation: away calc(var(--away) * " + str(AWAY) + ") " + TURN + " both !important; }",
 }
 CASCADE = ".sq { --turn: 1; } .arc { --turn: 2; } .temp, .word { opacity: 0 !important; animation: none !important; }"
 
@@ -51,18 +52,19 @@ def times(stage, tokens):
     if stage == "loading":  # A full loop once every module has joined it. The last frame would repeat the first.
         count = round(tokens["loading"] * FPS / 1000)
         return [tokens["loading"] * (1 + index / count) for index in range(count)]
-    length = tokens["loading"] * TURNED + 2 * tokens["loadingStep"] if stage == "away" else tokens["bootName"]
+    length = tokens["bootAway"] if stage == "away" else tokens["bootName"]
     count = round(length * FPS / 1000)
     return [length * index / count for index in range(1, count + 1)]
 
 
 def page(svg, stage, tokens):
     style = STAGES.get(stage, "") + (CASCADE if stage in STAGES else "")
+    step = tokens["bootAway"] * AWAY_STEP if stage == "away" else tokens["loadingStep"]
     cells = "".join(f'<div style="--t:{time:.3f}ms">{svg}</div>' for time in times(stage, tokens))
     return f"""<!doctype html><style>
 body {{ margin: 0; background: {BACKGROUND}; display: grid; grid-template-columns: repeat({COLUMNS}, {WIDTH}px); grid-auto-rows: {HEIGHT}px; }}
 div {{ overflow: hidden; }} svg {{ width: {WIDTH - 2 * MARGIN}px; height: {HEIGHT - 2 * MARGIN}px; margin: {MARGIN}px; display: block; overflow: visible; }}
-:root {{ --loading: {tokens["loading"]}ms; --step: {tokens["loadingStep"]}ms; }} {style}
+:root {{ --loading: {tokens["loading"]}ms; --away: {tokens["bootAway"]}ms; --step: {step}ms; }} {style}
 .m, .word {{ animation-delay: calc(var(--turn, 0) * var(--step) - var(--t)) !important; animation-play-state: paused !important; }}
 </style>{cells}"""
 

@@ -83,6 +83,8 @@ These are the values in the prototype. The maintainer watched them there and acc
 
 The loading mark turns for as long as the system takes to start. When the system is ready, the mark turns away, assembles itself, and the name rises below it; the finished mark rests, and the lock screen follows. The name appears only then, so it closes the start. `tools/brand/boot_animation.py` renders this as Android's boot animation.
 
+Once the system is ready, all that is left is waited for, so it takes 2 s: 0.4 s to turn away, 1.2 s for the mark and the name, and 0.4 s of rest. It was 4.1 s until the maintainer chose the shorter one on 2027-01-01. Android also lets the loading mark finish its turn first, which takes up to 1.8 s.
+
 ## Curves
 
 The prototype uses easing curves. Spring physics, which the rhythm of Brise calls for, comes with the Compose implementation.

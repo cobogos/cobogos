@@ -121,9 +121,10 @@ class BriseTokens(
     val motionDurationNotification: Int = 5000
     val motionDurationLoading: Int = 1800
     val motionDurationLoadingStep: Int = 180
-    val motionDurationBootMark: Int = 1800
-    val motionDurationBootName: Int = 2500
-    val motionDurationBootRest: Int = 700
+    val motionDurationBootAway: Int = 400
+    val motionDurationBootMark: Int = 900
+    val motionDurationBootName: Int = 1200
+    val motionDurationBootRest: Int = 400
     val motionEasingStandard: CubicBezierEasing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
     val motionEasingSettle: CubicBezierEasing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
     val motionEasingTurn: CubicBezierEasing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)

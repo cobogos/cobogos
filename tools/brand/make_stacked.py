@@ -1,4 +1,4 @@
-import sys, os, re
+import json, sys, os, re
 out = sys.argv[1]
 COBOGO, OFF, INK, BLACK = '#B4491F', '#EAE6DF', '#0B0B0D', '#000000'
 boot = open(os.path.join(out, 'boot.svg')).read()
@@ -55,7 +55,10 @@ w('lockup-stacked-on-light.svg', stacked_static(COBOGO, INK))
 # boot: the mark assembles, then the name appears just below it
 body = (f'  <g transform="translate({mx:.2f} 0)">\n{SHAPES}\n  </g>\n'
         f'  <g transform="translate({wxs:.2f} {base:.2f}) scale({K})"><path class="word" d="{word}"/></g>')
-w('boot.svg', doc(W, Hs, css + rise, body))
+# It plays while the user waits, so it is shorter than the intro: its lengths are Brise Tokens.
+tokens = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../brise/tokens/base.tokens.json')))['motion']['duration']
+seconds = lambda name: '%gs' % (tokens[name]['$value']['value'] / 1000)
+w('boot.svg', doc(W, Hs, (css + rise).replace('1.8s', seconds('bootMark')).replace('2.5s', seconds('bootName')), body))
 
 # README cover: the intro sequence centred on black
 CW, CH = 1280, 360

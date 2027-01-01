@@ -476,7 +476,7 @@
 .boot__square { --turn: 1; }
 .boot__arc { --turn: 2; }
 .boot[data-stage="loading"] .boot__module { animation: boot-loading var(--motion-duration-loading) var(--motion-easing-turn) calc(var(--turn, 0) * var(--motion-duration-loading-step)) infinite; }
-.boot[data-stage="turning-away"] .boot__module { animation: boot-turn-away calc(var(--motion-duration-loading) * 0.27) var(--motion-easing-turn) calc(var(--turn, 0) * var(--motion-duration-loading-step)) both; }
+.boot[data-stage="turning-away"] .boot__module { animation: boot-turn-away calc(var(--motion-duration-boot-away) * 0.6) var(--motion-easing-turn) calc(var(--turn, 0) * var(--motion-duration-boot-away) * 0.2) both; }
 .boot[data-stage="complete"] .boot__wide { transform-origin: left center; animation: boot-wide var(--motion-duration-boot-mark) var(--motion-easing-standard) both; }
 .boot[data-stage="complete"] .boot__temp { animation: boot-temp var(--motion-duration-boot-mark) var(--motion-easing-standard) both; }
 .boot[data-stage="complete"] .boot__square { animation: boot-square var(--motion-duration-boot-mark) var(--motion-easing-standard) both; }

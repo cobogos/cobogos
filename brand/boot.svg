@@ -5,11 +5,11 @@
   .temp { opacity: 0; }
   .word { fill: #EAE6DF; }
   @media (prefers-reduced-motion: no-preference) {
-    .wide { animation: wide 1.8s cubic-bezier(.2,.8,.2,1) both; }
-    .temp { animation: temp 1.8s cubic-bezier(.2,.8,.2,1) both; }
-    .sq   { animation: sq 1.8s cubic-bezier(.2,.8,.2,1) both; }
-    .arc  { animation: arc 1.8s cubic-bezier(.2,.8,.2,1) both; }
-    .word { animation: word 2.5s cubic-bezier(.2,.8,.2,1) both; }
+    .wide { animation: wide 0.9s cubic-bezier(.2,.8,.2,1) both; }
+    .temp { animation: temp 0.9s cubic-bezier(.2,.8,.2,1) both; }
+    .sq   { animation: sq 0.9s cubic-bezier(.2,.8,.2,1) both; }
+    .arc  { animation: arc 0.9s cubic-bezier(.2,.8,.2,1) both; }
+    .word { animation: word 1.2s cubic-bezier(.2,.8,.2,1) both; }
   }
   @keyframes wide {
     0%   { transform: scale(.4583, 0); }
@@ -42,7 +42,7 @@
 
   .word { animation: none; }
   @media (prefers-reduced-motion: no-preference) {
-    .word { animation: rise 2.5s cubic-bezier(.2,.8,.2,1) both; }
+    .word { animation: rise 1.2s cubic-bezier(.2,.8,.2,1) both; }
   }
   @keyframes rise {
     0%, 70% { opacity: 0; transform: translateY(22px); }

@@ -122,9 +122,10 @@
   --motion-duration-notification: 5000ms;
   --motion-duration-loading: 1800ms;
   --motion-duration-loading-step: 180ms;
-  --motion-duration-boot-mark: 1800ms;
-  --motion-duration-boot-name: 2500ms;
-  --motion-duration-boot-rest: 700ms;
+  --motion-duration-boot-away: 400ms;
+  --motion-duration-boot-mark: 900ms;
+  --motion-duration-boot-name: 1200ms;
+  --motion-duration-boot-rest: 400ms;
   --motion-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --motion-easing-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
   --motion-easing-turn: cubic-bezier(0.4, 0, 0.2, 1);

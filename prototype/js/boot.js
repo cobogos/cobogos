@@ -26,7 +26,7 @@
       await wait(duration("--motion-duration-loading") * LOADING_LOOPS);
       await home;
       boot.dataset.stage = "turning-away";
-      await wait(duration("--motion-duration-loading") * 0.27 + duration("--motion-duration-loading-step") * 2);
+      await wait(duration("--motion-duration-boot-away"));
       boot.dataset.stage = "complete";
       await wait(duration("--motion-duration-boot-name"));
     } else {

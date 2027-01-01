@@ -104,13 +104,15 @@ The modules of the mark assemble themselves into the mark, using the Flip of the
 
 ### Boot sequence
 
-| Step | What happens | From | To |
+It plays at two paces. At boot it takes 1.2 s, because the user waits for it. In `intro.svg`, on the website and in the README, it takes 2.5 s.
+
+| Step | What happens | At boot | In the intro |
 |---|---|---|---|
-| 1 | A small tile turns into view at the top left | 0 ms | 250 ms |
-| 2 | A second small tile turns in beside it, then a third below | 150 ms | 550 ms |
-| 3 | The top row turns over and comes back as one wide module | 750 ms | 1350 ms |
-| 4 | The arc turns into view, slightly past its size, and settles | 1200 ms | 1600 ms |
-| 5 | The name appears: rising into place just below the mark at boot, or arriving from the left beside it on the website and the README | 1700 ms | 2500 ms |
+| 1 | A small tile turns into view at the top left | 0 to 125 ms | 0 to 250 ms |
+| 2 | A second small tile turns in beside it, then a third below | 75 to 275 ms | 150 to 550 ms |
+| 3 | The top row turns over and comes back as one wide module | 375 to 675 ms | 750 to 1350 ms |
+| 4 | The arc turns into view, slightly past its size, and settles | 600 to 800 ms | 1200 to 1600 ms |
+| 5 | The name appears: rising into place just below the mark at boot, or arriving from the left beside it on the website and the README | 840 to 1200 ms | 1700 to 2500 ms |
 
 The sequence reads as the Tile Grid forming: three Small tiles, two of which become a Wide one.
 

@@ -872,24 +872,31 @@
           "unit": "ms"
         }
       },
+      "bootAway": {
+        "$description": "The loading mark turning away when the system has started, one module after another.",
+        "$value": {
+          "value": 400,
+          "unit": "ms"
+        }
+      },
       "bootMark": {
         "$description": "The mark assembling itself when the system has started.",
         "$value": {
-          "value": 1800,
+          "value": 900,
           "unit": "ms"
         }
       },
       "bootName": {
         "$description": "From the start of the boot sequence until the name is in place.",
         "$value": {
-          "value": 2500,
+          "value": 1200,
           "unit": "ms"
         }
       },
       "bootRest": {
         "$description": "How long the finished mark and name stay before the lock screen.",
         "$value": {
-          "value": 700,
+          "value": 400,
           "unit": "ms"
         }
       }
