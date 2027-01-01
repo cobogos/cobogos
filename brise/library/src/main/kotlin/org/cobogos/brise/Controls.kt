@@ -48,6 +48,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -106,6 +108,29 @@ fun <T> Choice(options: List<Pair<T, String>>, chosen: T, onChoose: (T) -> Unit,
     }
 }
 
+/** Any number of values out of a few, in one row that they share evenly. Each has a letter or two, and its whole name for a screen reader. */
+@Composable
+fun <T> Several(options: List<Triple<T, String, String>>, chosen: Set<T>, onChange: (Set<T>) -> Unit, modifier: Modifier = Modifier) {
+    val tokens = Brise.tokens
+    Row(modifier.fillMaxWidth(), Arrangement.spacedBy(tokens.space2)) {
+        options.forEach { (value, short, name) ->
+            val isChosen = value in chosen
+            Box(
+                Modifier
+                    .weight(1f)
+                    .semantics { toggleableState = ToggleableState(isChosen); contentDescription = name }
+                    .pressable({ onChange(if (isChosen) chosen - value else chosen + value) }, role = Role.Checkbox)
+                    .background(if (isChosen) tokens.colorAccentFill else Color.Transparent, tokens.shapeControl)
+                    .border(tokens.borderWidth, if (isChosen) tokens.colorAccentFill else tokens.colorBorder, tokens.shapeControl)
+                    .heightIn(min = tokens.sizeTouchTarget),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(short, color = if (isChosen) tokens.colorTextOnAccent else tokens.colorTextPrimary, maxLines = 1)
+            }
+        }
+    }
+}
+
 /** A choice among colors. The name of each is what a screen reader says. */
 @Composable
 fun <T> Swatches(options: List<Triple<T, Color, String>>, chosen: T?, onChoose: (T) -> Unit, modifier: Modifier = Modifier) {
@@ -130,11 +155,6 @@ fun <T> Swatches(options: List<Triple<T, Color, String>>, chosen: T?, onChoose: 
 fun Toggle(text: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val tokens = Brise.tokens
     val interactions = remember { MutableInteractionSource() }
-    val focused by interactions.collectIsFocusedAsState()
-    val track by animateColorAsState(if (on) tokens.colorAccentFill else tokens.colorBorder, tween(tokens.motionDurationTilt, easing = tokens.motionEasingStandard), label = "track")
-    val inset = (tokens.sizeToggleTrackHeight - tokens.sizeToggleThumb) / 2
-    val travel = tokens.sizeToggleTrackWidth - tokens.sizeToggleThumb - inset * 2
-    val thumb by animateDpAsState(if (on) travel else 0.dp, tween(tokens.motionDurationFlip, easing = tokens.motionEasingSettle), label = "thumb")
     Row(
         modifier
             .toggleable(on, interactions, indication = null, role = Role.Switch, onValueChange = onChange)
@@ -142,11 +162,36 @@ fun Toggle(text: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Mod
         Arrangement.spacedBy(tokens.space3),
         Alignment.CenterVertically,
     ) {
-        val outline = if (focused) Modifier.border(tokens.borderWidth, tokens.colorTextPrimary, tokens.shapeControl) else Modifier
-        Box(outline.background(track, tokens.shapeControl).size(tokens.sizeToggleTrackWidth, tokens.sizeToggleTrackHeight).padding(inset)) {
-            Box(Modifier.offset(x = thumb).background(tokens.colorTextOnAccent, tokens.shapeInner).size(tokens.sizeToggleThumb))
-        }
+        Track(on, interactions)
         Text(text)
+    }
+}
+
+/** A switch alone, where touching its name does something else. The [label] is what a screen reader says. */
+@Composable
+fun Switch(label: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val tokens = Brise.tokens
+    val interactions = remember { MutableInteractionSource() }
+    Box(
+        modifier
+            .semantics { contentDescription = label }
+            .toggleable(on, interactions, indication = null, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = tokens.sizeTouchTarget),
+        contentAlignment = Alignment.Center,
+    ) { Track(on, interactions) }
+}
+
+@Composable
+private fun Track(on: Boolean, interactions: MutableInteractionSource) {
+    val tokens = Brise.tokens
+    val focused by interactions.collectIsFocusedAsState()
+    val track by animateColorAsState(if (on) tokens.colorAccentFill else tokens.colorBorder, tween(tokens.motionDurationTilt, easing = tokens.motionEasingStandard), label = "track")
+    val inset = (tokens.sizeToggleTrackHeight - tokens.sizeToggleThumb) / 2
+    val travel = tokens.sizeToggleTrackWidth - tokens.sizeToggleThumb - inset * 2
+    val thumb by animateDpAsState(if (on) travel else 0.dp, tween(tokens.motionDurationFlip, easing = tokens.motionEasingSettle), label = "thumb")
+    val outline = if (focused) Modifier.border(tokens.borderWidth, tokens.colorTextPrimary, tokens.shapeControl) else Modifier
+    Box(outline.background(track, tokens.shapeControl).size(tokens.sizeToggleTrackWidth, tokens.sizeToggleTrackHeight).padding(inset)) {
+        Box(Modifier.offset(x = thumb).background(tokens.colorTextOnAccent, tokens.shapeInner).size(tokens.sizeToggleThumb))
     }
 }
 

@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
@@ -51,6 +53,19 @@ class ComponentsScreenshotTest(private val slug: String) {
             Dialog("Reset the Tile Grid?", "Your arrangement, sizes, and colors will be lost.", "Reset", {}, "Cancel", {})
             CommandBar(listOf(Command(BriseIcons.Close, "Clear all") {}))
             CommandBar(listOf(Command(BriseIcons.Personal, "Color") {}, Command(BriseIcons.Icon, "Icon") {}, Command(BriseIcons.Bolt, "Static") {}, Command(BriseIcons.Eyeoff, "Hide") {}))
+        }
+    }
+
+    @Test
+    fun blocks() = capture("blocks") {
+        val tokens = Brise.tokens
+        Column(Modifier.fillMaxSize().background(tokens.colorBackground)) {
+            Column(Modifier.padding(tokens.space5), Arrangement.spacedBy(tokens.space4)) {
+                Several(listOf("M", "T", "W", "T", "F", "S", "S").mapIndexed { index, day -> Triple(index, day, "Day $index") }, setOf(0, 2, 4), {})
+                Row { Wheel(List(24) { "$it" }, 6, {}, "Hour"); Wheel(List(60) { "%02d".format(it) }, 30, {}, "Minute") }
+                EmptyingBlock({ 0.6f }, Modifier.fillMaxWidth().height(tokens.sizeTouchTarget * 2)) { Text("3:20", style = tokens.typeDisplay.tabular) }
+            }
+            TakeOver("Alarm", "6:30", Modifier.weight(1f), top = tokens.space4, bottom = tokens.space4) { Answer("Stop", {}); Answer("Snooze", {}, plain = true) }
         }
     }
 

@@ -108,6 +108,7 @@ class BriseTokens(
     val tilePadding: Dp = 12f.dp
     val tileReceded: Float = 0.4f
     val tileLift: Float = 1.03f
+    val tileOpacityInside: Float = 0.5f
     val tileScrim: Float = 0.55f
     val tileScrimFullAt: Float = 0.7f
     val motionDurationTilt: Int = 120

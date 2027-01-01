@@ -46,6 +46,9 @@ class ComponentsTest {
         assertEquals(0.4f, tokens.tileOpacity)
         assertEquals(6, tokens.gridUnits.toInt())
         assertEquals(0.85f, BrisePreferences().resolve().tileOpacity)
+        val inside = BrisePreferences(wallpaperPlace = WallpaperPlace.Inside, tileOpacity = 0.4f)
+        assertEquals("each place has an opacity of its own", 0.5f, inside.resolve().tileOpacity)
+        assertEquals(0.1f, inside.copy(tileOpacityInside = 0.1f).resolve().tileOpacity)
     }
 
     @Test

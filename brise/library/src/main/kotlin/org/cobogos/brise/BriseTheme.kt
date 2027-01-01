@@ -16,7 +16,10 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 
-/** The seven choices of the user that apply to the whole system. The defaults are the factory's. */
+/** Where the wallpaper is seen on the Tile Grid: behind the Tiles and around them, or only through them. */
+enum class WallpaperPlace { Behind, Inside }
+
+/** The choices of the user that apply to the whole system. The defaults are the factory's. */
 @Immutable
 data class BrisePreferences(
     val theme: Theme = Theme.Dark,
@@ -28,6 +31,9 @@ data class BrisePreferences(
     val tileOpacity: Float? = null,
     /** Null means the factory value. Android draws the Action Center, so no token follows it. */
     val actionCenterOpacity: Float? = null,
+    val wallpaperPlace: WallpaperPlace = WallpaperPlace.Behind,
+    /** [tileOpacity] while the wallpaper is inside the Tiles. Null means the factory value. */
+    val tileOpacityInside: Float? = null,
 )
 
 /** Source Sans 3, in the three weights Brise uses. */
@@ -39,7 +45,7 @@ val BriseFontFamily: FontFamily = FontFamily(
 
 fun BrisePreferences.resolve(fontFamily: FontFamily = BriseFontFamily): BriseTokens {
     val factory = BriseTokens(fontFamily, accent = accent, theme = theme, corner = corner, density = density, motion = motion)
-    val opacity = tileOpacity ?: return factory
+    val opacity = if (wallpaperPlace == WallpaperPlace.Inside) tileOpacityInside ?: factory.tileOpacityInside else tileOpacity ?: return factory
     return BriseTokens(fontFamily, opacity.coerceIn(0f, 1f), accent, theme, corner, density, motion)
 }
 

@@ -790,6 +790,11 @@
       "$description": "How opaque a Tile's fill is over the wallpaper at the factory. The user sets the rest, Tile Transparency, with a slider at runtime.",
       "$value": 0.85
     },
+    "opacityInside": {
+      "$type": "number",
+      "$description": "The same, while the wallpaper is inside the Tiles and not behind them: less, or the picture would hardly be seen.",
+      "$value": 0.5
+    },
     "scrim": {
       "$type": "number",
       "$description": "How dark the wallpaper behind the Tile Grid gets, at most, so that text on a see-through Tile stays as legible as at the factory opacity.",

@@ -9,13 +9,16 @@ BriseTheme(preferences) {
 }
 ```
 
-`BriseTheme` takes the seven choices of the user, and `Brise.tokens` gives every [Brise Token](../tokens/README.md) resolved for them. A component never asks which theme or Corner Style is on: it uses the token, and the token already knows.
+`BriseTheme` takes the choices of the user, and `Brise.tokens` gives every [Brise Token](../tokens/README.md) resolved for them. A component never asks which theme or Corner Style is on: it uses the token, and the token already knows.
 
 | File | Holds |
 |---|---|
 | `BriseTheme.kt` | `BrisePreferences`, `BriseTheme`, and `Brise.tokens` |
 | `Basics.kt` | `Text`, `Overline`, `Icon`, and `Modifier.pressable`, the answer to a touch |
-| `Controls.kt` | `Button`, `IconButton`, `Choice`, `Swatches`, `Toggle`, `Slider`, `Field`, `ListItem`, `CommandBar`, `Dialog`, `Scrim` |
+| `Controls.kt` | `Button`, `IconButton`, `Choice`, `Swatches`, `Several`, `Toggle`, `Switch`, `Slider`, `Field`, `ListItem`, `CommandBar`, `Dialog`, `Scrim` |
+| `Blocks.kt` | `Wheel`, `EmptyingBlock`, and `TakeOver` with its `Answer`s, the page of what takes over the phone |
+| `Insets.kt` | `pageTop` and `pageBottom`: where a page starts and ends, clear of the bars of the system |
+| `PhoneTheme.kt` | `PhoneTheme`, which is `BriseTheme` with the preferences the whole phone has. Every app but Home uses it. |
 | `Pivot.kt` | `Pivot`, the page with sections side by side |
 | `BriseTokens.kt`, `BriseIcons.kt` | Generated, from [the tokens](../tokens/README.md) and [the icons](../icons/README.md) |
 
