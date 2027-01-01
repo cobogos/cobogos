@@ -78,7 +78,7 @@ Measured on the emulator on 2027-01-01, as the time the main thread worked in ea
 
 Opening the Action Center, the heaviest frame has 6 ms of work. With nothing happening, SystemUI worked 3 ms in 15 s. From nothing, Home opens in about 150 ms, Settings in 294 ms, its inner pages in 212 to 334 ms, and Clock in 184 ms.
 
-Starting, the emulator was ready 10.3 s after it was turned on and showed the lock screen at 16.8 s: the 6.5 s between are the boot animation, which finishes its turn (up to 1.8 s) and then closed in 4.1 s. The closing was made 2 s on that day, and is not measured yet. With nothing opened, 1.2 GB of memory was in use, of which SystemUI had 167 MB, Clock 30 MB, and Home 26 MB. An alarm sounded after a restart with the phone still locked by a PIN.
+Starting, the emulator was ready 10.3 s after it was turned on and showed the lock screen at 16.8 s: the 6.5 s between are the boot animation, which finishes its turn (up to 1.8 s) and then closed in 4.1 s. The closing was made 2 s on that day. On 2027-01-01 it took 3.3 s: the part with the name has 73 frames and took 2.5 s, about 29 a second where 60 are asked. Android reads each picture from the archive as it draws it. Whether a phone keeps up is not known; if it does not, the closing needs fewer or smaller pictures. With nothing opened, 1.2 GB of memory was in use, of which SystemUI had 167 MB, Clock 30 MB, and Home 26 MB. An alarm sounded after a restart with the phone still locked by a PIN.
 
 Seen and not yet right: the inner pages of Settings have their title in another weight and with a capital, and the volume icons of Android; in setup, "Internet" and "Set a PIN" have a capital and the other titles do not.
 
