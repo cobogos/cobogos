@@ -70,6 +70,8 @@ Measured on the emulator on 2027-01-01, as the time the main thread worked in ea
 | Home, a Tile dragged over the others, which make room and go back, in 9 s | 280 | 0.6 ms | 4.2 ms | 0 |
 | Home, scrolling the App List | 153 | 1.3 ms | 5.1 ms | 0 |
 | Action Center, scrolling 12 notifications | 226 | 0.9 ms | 3.1 ms | 0 |
+| A call and then a message arriving, as the band | 160 | 1.3 ms | 11 ms | 5 |
+| The same, as the card of Android it replaced | 153 | 2.0 ms | 21 ms | 6 |
 | Settings, scrolling the first page | 211 | 0.4 ms | 1.5 ms | 0 |
 | Settings, scrolling Display, Internet, Sound, and All apps | 90 to 120 each | 0.4 to 1.0 ms | 3.2 ms | 0 |
 | Clock, swiping between its pages | 156 | 1.8 ms | 7.5 ms | 0 |
@@ -99,6 +101,7 @@ It is [designed](./brise/status-and-actions.md#a-notification-arriving) and in t
 - The actions of a message always show. In the design they show when the band is pulled down. To decide with the maintainer.
 - When another arrives, the words fade in. In the design they turn over.
 - Over something in full screen it is not one thin line.
+- A card that made a sound has the bell of Android beside its title.
 - The messaging app of LineageOS shows its old unread messages again each time one arrives.
 
 ### 5. Checks in every repository
