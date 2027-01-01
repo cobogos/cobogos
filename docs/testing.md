@@ -47,6 +47,27 @@ Smoothness is an acceptance criterion (see [Brise motion](./brise/motion.md)). T
 
 A threshold exists and is mandatory. Its value is fixed at the first milestone that has something to measure, against the reference device's verified refresh rate.
 
+### The performance check
+
+Decided by the maintainer on 2027-01-01: every feature and every screen is checked when it is finished, and the next step of the [roadmap](./roadmap.md) starts after the check passes.
+
+**Before writing it**, ask which way costs the phone least ([ADR-0013](./adr/0013-light-and-fast.md)). The question is asked of everything; how long it takes depends on how often the thing runs. For a plain screen of text and buttons it is a moment's thought. For what runs at each frame, in the background, or all the time: list the ways, read how Android does each, and write down which was chosen and why, in the page that owns the feature. [Wallpaper Place](./brise/tile-grid.md#how-it-is-drawn-and-why) is an example.
+
+**When it is finished**, measure it against the same thing before the change, or against the nearest screen that exists:
+
+| What | Ask | Measure with |
+|---|---|---|
+| Processor | Does anything run again that did not change? Does it run on the main thread and could it not? | `dumpsys gfxinfo <package> framestats`; `dumpsys cpuinfo` |
+| GPU | How many times is a pixel drawn? Does anything see-through get a buffer of its own? | Debug GPU overdraw, in the developer options; `dumpsys gfxinfo <package>` |
+| Memory | Is a picture kept larger than it is shown, or kept after it left the screen? | `dumpsys meminfo <package>`, before, during, and after |
+| Battery | What goes on with the screen off? Does it ask again and again for what Android could announce? | `dumpsys batterystats`, `dumpsys alarm`, `dumpsys jobscheduler` |
+
+**It passes** when it is no worse than what it is compared with, or when the cost is known and the maintainer accepts it. A cost the user can avoid, by choosing another option, is said in one line under that option.
+
+Write the numbers, the device they came from, and what was not measured in the pull request. Numbers from the emulator only compare one version with another; how long a battery lasts counts only on a phone. Until there is a phone, say that it was not measured.
+
+**Battery is thought of from the start, without waiting for a phone.** What spends it can be counted anywhere: how often the phone is woken, how long the processor works with the screen off, what stays running, and how often something is drawn while nothing changes. Each feature says what it does of these, and the answer to aim for is nothing at all.
+
 ## What stays manual
 
 - Real-device testing before each release, following a checklist: calls, camera, sensors, battery.

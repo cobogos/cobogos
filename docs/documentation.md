@@ -48,6 +48,7 @@ Each fact is written in one place, and every other page links to it. Two copies 
 | Change a command, a file name, or a step | Every page that gives it. Search for the old one. |
 | Choose between real alternatives | A new ADR. If it contradicts one, it supersedes it. |
 | Postpone something | [deferred.md](./deferred.md), with what brings it back |
+| Finish a feature or a screen | What it was measured at, as [the performance check](./testing.md#the-performance-check) says |
 | Finish a step | [next-steps.md](./next-steps.md) |
 
 ## How to write

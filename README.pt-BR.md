@@ -13,6 +13,7 @@ O Brise descende do Windows Phone 8.1 e do Windows 10 Mobile, modernizado: tipog
 O CobogOS está em desenvolvimento, e ainda não há versão para instalar.
 
 - **[A Home](./home/README.md)** está escrita: a grade de tiles, a lista de apps, a Shelf, a multitarefa e a Personalização. Ela roda como um app comum no Android 12 ou mais novo, compilada deste repositório.
+- **[O Relógio](./clock/README.md)** está escrito: alarmes, outras cidades, timer e cronômetro. É o primeiro dos quatro apps reescritos no Brise.
 - **[A API de tiles](./tiles/README.md)** permite que qualquer app publique no próprio tile.
 - **A imagem do sistema** está sendo montada para o emulador.
 - Dá para ver tudo no [protótipo do Brise](./prototype/README.md): abra `prototype/index.html` no navegador e use as superfícies do sistema, com todos os valores vindo dos [Brise Tokens](./brise/tokens/README.md) de verdade.
@@ -22,6 +23,7 @@ Veja no [roadmap](./docs/roadmap.md) o que vem primeiro.
 ## A ideia
 
 - **Imersão Completa.** Você nunca vê outro sistema por baixo. Uma tela do sistema fora do Brise é tratada como bug.
+- **Leve e rápido.** O Windows Phone rodava liso em celulares modestos, e isso era parte do que ele era. Cada função é feita do jeito que menos custa ao celular, e é medida quando fica pronta.
 - **Tiles vivos para todo app.** O sistema desenha todos os tiles. Um app pode publicar no próprio tile por uma API pública; para os que não publicam, o sistema monta o tile com o que o Android já expõe: notificações, o que está tocando e progresso ao vivo.
 - **Do seu jeito, dentro de um intervalo desenhado.** Estilo de canto, cor de destaque, tema, densidade da grade e movimento são escolhas com poucos valores validados cada uma, de modo que nenhuma delas deixa o sistema feio ou ilegível. A transparência dos tiles é um controle deslizante, como era no Windows 10 Mobile. O estilo de canto chamado Classic não tem arredondamento nenhum, para quem quer exatamente como era.
 - **Três botões embaixo.** Voltar, início e multitarefa vêm de fábrica, como era. Gestos são uma opção.

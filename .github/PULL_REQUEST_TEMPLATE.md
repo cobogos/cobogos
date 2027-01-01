@@ -25,6 +25,10 @@ Not sure about something? Open the pull request as a draft and ask in it.
 - [ ] The Surface Inventory entry is up to date
 - [ ] Base-set icons on this surface were replaced by Brise-drawn ones, or a follow-up is open: <!-- link -->
 
+## If it adds or finishes a feature or a screen
+
+- The [performance check](https://github.com/cobogos/cobogos/blob/main/docs/testing.md#the-performance-check): <!-- what was measured, on which device, before and after, and what was not measured -->
+
 ## If it adds an asset or a dependency
 
 - Origin and license: <!-- It must be original or free to redistribute, and recorded beside the asset. -->

@@ -14,6 +14,10 @@ Every screen follows the [directives of the interface](./docs/brise/directives.m
 
 A change to a System Surface is done when that surface is Native or Adapted in all three Corner Styles and both themes, and its entry in the Surface Inventory says so.
 
+## Light and fast
+
+CobogOS is light and fast, as Windows Phone was on modest phones ([ADR-0013](./docs/adr/0013-light-and-fast.md)). Of the ways to build something, take the one that costs the phone least in processor, GPU, memory, and battery, and not the one that is easiest to write. Measure it: harder code has to show the number that pays for it.
+
 ## Vocabulary
 
 Name things with the terms in [CONTEXT.md](./CONTEXT.md), spelled exactly as they are there, in code, commits, and prose. Each term lists the words to avoid. A concept with no term there is a question for the maintainer.
@@ -53,6 +57,10 @@ Everything is documented: what it is for, how it works, and how to change it. Re
 
 After changing a System Surface, look at it: render it and read the screenshot. For the prototype, `tools/prototype/drive.sh` drives it in a headless browser and writes one. An assertion about its contents can pass while it is drawn in the wrong place. Say plainly what was looked at, what was only measured, and what was not checked. Motion cannot be verified from a screenshot; report it as untested by eye.
 
+## The performance check
+
+When a feature or a screen works, stop and check what it costs before starting the next one: processor, GPU, memory, and battery. The step is not done until [the check](./docs/testing.md#the-performance-check) passes and its result is written down. Before writing, ask what each way to build it costs.
+
 ## Brise Tokens
 
 Every color, radius, type size, spacing, and duration comes from a Brise Token. The source is `brise/tokens/`; change a value there, then run `python3 tools/tokens/brise_tokens.py build` and `python3 -m unittest discover tools/tokens`. Generated files are regenerated, never edited.
@@ -81,7 +89,7 @@ When a change touches a System Surface, replace that surface's base-set icons wi
 | Writing documentation, or adding a directory, package, or script | [docs/documentation.md](./docs/documentation.md) |
 | Changing how any System Surface looks, moves, or sounds, or drawing an app | The [directives of the interface](./docs/brise/directives.md), the matching chapter under [docs/brise/](./docs/brise/), and how it is built in [prototype/](./prototype/README.md) |
 | Proposing an approach to architecture, the base, tiles, core apps, Google services, or upstream tracking | [docs/adr/](./docs/adr/): the approach may already be decided, with its rejected alternatives |
-| Writing or changing tests, or adding a System Surface | [docs/testing.md](./docs/testing.md) |
+| Writing or changing tests, adding a System Surface, or finishing a feature or a screen | [docs/testing.md](./docs/testing.md) |
 | Proposing a feature | [docs/deferred.md](./docs/deferred.md): it may be deferred with a trigger, or out of scope |
 | Picking up an undecided topic | [docs/decisions.md](./docs/decisions.md) |
 | Building, or placing code in a repository | [docs/architecture.md](./docs/architecture.md) |

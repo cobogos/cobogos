@@ -13,6 +13,7 @@ Brise descends from Windows Phone 8.1 and Windows 10 Mobile and is modernized: l
 CobogOS is in development, and there is no version to install yet.
 
 - **[Home](./home/README.md)** is written: the Tile Grid, the App List, the Shelf, multitasking, and Personalization. It runs as an ordinary app on Android 12 or later, built from this repository.
+- **[Clock](./clock/README.md)** is written: alarms, other cities, a timer, and a stopwatch. It is the first of the four apps rewritten in Brise.
 - **[The tile API](./tiles/README.md)** lets any app publish to its Tile.
 - **The system image** is being put together for the emulator.
 - Everything can be seen in the [Brise prototype](./prototype/README.md): open `prototype/index.html` in a browser and use the system's surfaces, with every value coming from the real [Brise Tokens](./brise/tokens/README.md).
@@ -22,6 +23,7 @@ See the [roadmap](./docs/roadmap.md) for what comes first.
 ## The idea
 
 - **Full Immersion.** You never see a different system underneath. A system screen outside Brise is treated as a bug.
+- **Light and fast.** Windows Phone ran smoothly on modest phones, and that was part of what it was. Every feature is built the way that costs the phone least, and is measured when it is finished.
 - **Live tiles for every app.** The system draws every tile. Apps can publish to their tile through a public API; for those that do not, the system builds the tile from what Android already exposes: notifications, what is playing, and live progress.
 - **Yours to shape, within a designed range.** Corner style, accent color, theme, grid density, and motion are choices with a few validated values each, so none of them can make the system ugly or illegible. Tile transparency is a slider, as it was in Windows 10 Mobile. The corner style called Classic has no rounding at all, for those who want it exactly as it used to be.
 - **Three buttons at the bottom.** Back, home, and multitasking are there by default, as they were. Gestures are an option.
