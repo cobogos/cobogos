@@ -28,7 +28,7 @@ class PlacementTest {
     private fun tile(name: String, size: TileSize, column: Int, row: Int) = PinnedTile(id(name), size, spots = mapOf(4 to Spot(column, row)))
     private fun grid(vararg tiles: PinnedTile) = TileGridState(tiles.toList())
     private fun TileGridState.drop(name: String, column: Int, row: Int) =
-        place(layoutOf(tiles, 4).dropped(id(name), Spot(column, row)).withoutEmptyRows().mapValues { it.value.spot }, 4)
+        place(layoutOf(tiles, 4).dropped(id(name), Spot(column, row), 4).withoutEmptyRows().mapValues { it.value.spot }, 4)
     private fun TileGridState.at(units: Int = 4) = layoutOf(tiles, units).entries.associate { it.key.packageName to (it.value.column to it.value.row) }
 
     @Test
@@ -80,10 +80,31 @@ class PlacementTest {
     }
 
     @Test
+    fun `tiles under the one dropped go to the nearest room, on the other side too, before going down`() {
+        // The one at the left moves over two small ones and half a row: they take the room it left.
+        val grid = grid(tile("big", Medium, 0, 0), tile("x", Small, 2, 1), tile("y", Small, 3, 1), tile("w", Wide, 0, 2))
+        assertEquals(mapOf("big" to (2 to 0), "x" to (0 to 1), "y" to (1 to 1), "w" to (0 to 2)), grid.drop("big", 2, 0).at())
+        // One row down, over its own place: what was under it goes above.
+        val column = grid(tile("big", Medium, 0, 0), tile("m", Medium, 2, 0), tile("x", Small, 0, 2), tile("y", Small, 1, 2), tile("n", Medium, 2, 2))
+        assertEquals(mapOf("x" to (0 to 0), "y" to (1 to 0), "m" to (2 to 0), "big" to (0 to 1), "n" to (2 to 2)), column.drop("big", 0, 1).at())
+    }
+
+    @Test
+    fun `two medium tiles go to the other side of a large one that takes their place, and come back`() {
+        // From a video of the maintainer, six wide: the large one moves over both, and over part of where it was.
+        fun at(name: String, size: TileSize, column: Int, row: Int) = PinnedTile(id(name), size, spots = mapOf(6 to Spot(column, row)))
+        val start = TileGridState(listOf(at("top", Wide, 0, 0), at("one", Medium, 0, 2), at("two", Medium, 0, 4), at("large", Large, 2, 2)))
+        fun TileGridState.take(column: Int) = place(layoutOf(tiles, 6).dropped(id("large"), Spot(column, 2), 6).withoutEmptyRows().mapValues { it.value.spot }, 6)
+        val there = start.take(0)
+        assertEquals(mapOf("top" to (0 to 0), "large" to (0 to 2), "one" to (4 to 2), "two" to (4 to 4)), there.at(6))
+        assertEquals(start.at(6), there.take(2).at(6))
+    }
+
+    @Test
     fun `a tile from far away sends nobody to where it came from`() {
         val grid = grid(tile("a", Small, 0, 0), tile("b", Wide, 0, 1), tile("c", Small, 0, 3), tile("d", Small, 1, 3))
         assertEquals(mapOf("a" to (1 to 0), "b" to (0 to 1), "c" to (0 to 3), "d" to (1 to 3)), grid.drop("a", 1, 0).at())
-        assertEquals(mapOf("b" to (0 to 0), "a" to (0 to 2), "d" to (1 to 2), "c" to (0 to 3)), grid.drop("a", 0, 3).at())
+        assertEquals(mapOf("b" to (0 to 0), "a" to (0 to 2), "d" to (1 to 2), "c" to (2 to 2)), grid.drop("a", 0, 3).at())
     }
 
     @Test
@@ -128,9 +149,9 @@ class PlacementTest {
             repeat(6) {
                 val layout = layoutOf(tiles, units)
                 val id = tiles.random(random).id
-                assertEquals(layout, layout.dropped(id, layout.getValue(id).spot).withoutEmptyRows())
+                assertEquals(layout, layout.dropped(id, layout.getValue(id).spot, units).withoutEmptyRows())
                 val spot = layout.nearest(id, random.nextFloat() * units, random.nextFloat() * (layout.rows + 3), units)
-                val during = layout.dropped(id, spot)
+                val during = layout.dropped(id, spot, units)
                 assertEquals("it lands where it was aimed", spot, during.getValue(id).spot)
                 val after = during.withoutEmptyRows()
                 check(after, units, tiles.size)

@@ -82,22 +82,46 @@ fun Layout.nearest(id: TileId, across: Float, down: Float, units: Int, current: 
     val near = (row - 1..row + 2).flatMap { listOf(Spot(column, it), Spot(column + step, it)) }
     return near.filter { it.column <= lastColumn && it.row in 0..lastRow }.minBy { spot ->
         val to = from.copy(column = spot.column, row = spot.row)
-        val under = others.values.filter(to::overlaps)
-        val pushes = under.isNotEmpty() && !trades(from, to, under)
+        val under = others.filterValues(to::overlaps)
+        // To land across the edge of another Tile disturbs it as much as to push it down.
+        val pushes = !trades(from, to, under.values) && (!under.values.all(to::holds) || others.roomFor(under, from, to, units).size < under.size)
         hypot(spot.column - x, spot.row - y) + (if (pushes) PUSHING else 0f) - (if (spot == current) STAYING else 0f)
     }
 }
 
-/** Whether the Tiles [under] a dropped one fit in the place it left, and that place is beside it or right above or below: none is sent far away. */
+private fun Cell.holds(other: Cell) = other.column >= column && other.right <= right && other.row >= row && other.bottom <= bottom
+
+/** Whether the Tiles [under] a dropped one fit, as they are, in the place it left, and that place is beside it or right above or below. */
 private fun trades(from: Cell, to: Cell, under: Collection<Cell>) =
-    !from.overlaps(to) && to.row <= from.bottom && to.bottom >= from.row &&
-        under.all { it.column >= to.column && it.right <= to.right && it.row >= to.row && it.bottom <= to.bottom }
+    !from.overlaps(to) && to.row <= from.bottom && to.bottom >= from.row && under.all(to::holds)
 
 /**
- * What the grid becomes with a Tile dropped at [spot]. Nobody moves but the Tiles under it. They take
- * the place it left if it is near and they fit there as they are, and otherwise go down, only as far as they must.
+ * Where the Tiles [under] one dropped from [from] to [to] go, the largest first: into the place it left, if they fit
+ * in what is free of it, or else to the nearest free place. That is no more rows away than the dropped Tile is tall,
+ * or two, and does not make the grid taller. A Tile that finds none is not in the answer.
  */
-fun Layout.dropped(id: TileId, spot: Spot): Layout {
+private fun Layout.roomFor(under: Layout, from: Cell, to: Cell, units: Int): Layout {
+    val taken = ((this - under.keys).values + to).toMutableList()
+    val (lowest, reach) = maxOf(rows, from.bottom) to maxOf(to.down, 2)
+    val found = LinkedHashMap<TileId, Cell>()
+    for ((id, cell) in under.entries.sortedByDescending { it.value.across * it.value.down }) {
+        val step = if (cell.across > 1) 2 else 1
+        val free = (maxOf(0, cell.row - reach)..minOf(lowest - cell.down, cell.row + reach))
+            .flatMap { row -> (0..units - cell.across step step).map { cell.copy(column = it, row = row) } }
+            .filter { place -> taken.none(place::overlaps) }
+        val nearest = free.minWithOrNull(compareBy({ !from.holds(it) }, { hypot((it.column - cell.column).toFloat(), (it.row - cell.row).toFloat()) })) ?: continue
+        found[id] = nearest
+        taken += nearest
+    }
+    return found
+}
+
+/**
+ * What the grid becomes with a Tile dropped at [spot]. Nobody moves but the Tiles under it. They take the place it
+ * left if it is near and they fit there as they are. Otherwise each goes into what is free of that place, or to the
+ * nearest free one, and only those that find none go down, as far as they must.
+ */
+fun Layout.dropped(id: TileId, spot: Spot, units: Int): Layout {
     val from = this[id] ?: return this
     val to = from.copy(column = spot.column, row = spot.row)
     val others = this - id
@@ -106,7 +130,7 @@ fun Layout.dropped(id: TileId, spot: Spot): Layout {
         val traded = under.mapValues { (_, cell) -> cell.copy(column = cell.column - to.column + from.column, row = cell.row - to.row + from.row) }
         return (others + traded + (id to to)).inReadingOrder()
     }
-    return (mapOf(id to to) + others.inReadingOrder()).settled().inReadingOrder()
+    return (mapOf(id to to) + (others + others.roomFor(under, from, to, units)).inReadingOrder()).settled().inReadingOrder()
 }
 
 /** What the grid becomes with a Tile of another size in the same place. It never leaves the grid, and the others go down if they must. */

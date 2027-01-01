@@ -158,7 +158,7 @@ fun TileGrid(
     var landed by remember { mutableStateOf<Pair<Layout, Layout>?>(null) }
     fun drop(id: TileId) {
         if (id !in currentLayout) return
-        val after = currentLayout.dropped(id, aim(id)).withoutEmptyRows()
+        val after = currentLayout.dropped(id, aim(id), units).withoutEmptyRows()
         if (after == currentLayout) return
         landed = currentLayout to after
         place(after.mapValues { it.value.spot })
@@ -166,7 +166,7 @@ fun TileGrid(
     val dragged = arrangement.dragged?.takeIf { it in layout }
     val aimed = target
     val shown = remember(layout, landed, dragged, aimed) {
-        if (dragged != null && aimed != null) layout.dropped(dragged, aimed) else landed?.takeIf { it.first === layout }?.second ?: layout
+        if (dragged != null && aimed != null) layout.dropped(dragged, aimed, units) else landed?.takeIf { it.first === layout }?.second ?: layout
     }
     // Below the last Tile there is room for the one being dragged.
     val rows = if (dragged == null) shown.rows else maxOf(shown.rows, layout.rows) + layout.getValue(dragged).down

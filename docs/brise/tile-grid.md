@@ -141,7 +141,7 @@ The two actions used most sit on the Tile, where the finger already is, and the 
 
 Where a Tile goes, decided by the maintainer on 2027-01-01 after using the first version on a phone, in which the grid closed every gap by itself and a Tile often ended where nobody had put it:
 
-- **It lands where it is dropped, and nobody moves but the Tiles under it.** If they fit in the place it left, and that place is beside the new one or right above or below it, they trade with it. Otherwise they go down, only as far as they must. Nobody is sent far away.
+- **It lands where it is dropped, and nobody moves but the Tiles under it.** If they fit in the place it left, and that place is beside the new one or right above or below it, they trade with it. Otherwise each goes into what is free of the place it left, on the other side too, or else to the nearest free place, no more than about the height of the Tile away. Only a Tile that finds none goes down, as far as it must. Nobody is sent far away.
 - **It aims for the place that disturbs least.** Between places about as near, one that is free or trades comes before one that pushes the others down. To go between two Tiles, it is taken right between them. Halfway between two places, it keeps the one it already had.
 - **A Tile wider than a Small one starts at every other column.** Anywhere else it would leave a strip on each side that only Small tiles fit in.
 - **The lowest place is the row right below the last Tile.**
