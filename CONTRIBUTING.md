@@ -68,7 +68,7 @@ A change comes with its documentation, in the same pull request. What belongs wh
 
 ## Pull requests
 
-- Everything lands by pull request. The main branch is protected: it takes only commits that passed the automated checks, and its history is never rewritten.
+- Everything lands by pull request. The main branch is protected: it takes only commits that passed the automated checks and that someone else approved, and its history is never rewritten ([the rules](./docs/repositories.md#settings-on-github)).
 - A maintainer reviews and lands every pull request. Its commits enter the main branch as they are, by fast-forward, so their signatures stay valid: rebase onto the main branch if it has moved on.
 - A pull request that contradicts a recorded decision brings a new decision record that supersedes the old one.
 - When something is postponed, it is added to [docs/deferred.md](./docs/deferred.md) with the reason and what brings it back.

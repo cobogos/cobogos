@@ -10,8 +10,8 @@ Five repositories exist, in the `cobogos` organization on GitHub:
 |---|---|---|
 | `cobogos` | The specification, Brise, Home, the tile API, and the prototype. The Android code is on the branch `feat/v1`, not yet on `main`. | Public since 2026-12-30 |
 | `website` | The single-page site for `cobogos.org` | Private |
-| `vendor_cobogos` | What goes into the image | Private until the Android code is on `main`: its pages link there |
-| `manifest` | Which repositories make up the system | Private, for the same reason |
+| `vendor_cobogos` | What goes into the image | Public since 2027-01-01. Its links to the Android code of `cobogos` open once `feat/v1` is on `main` |
+| `manifest` | Which repositories make up the system | Public since 2027-01-01 |
 | `android_frameworks_base` | The fork with the Action Center, on the branch `cobogos-0.6` | Public since 2026-12-31: a fork of a public repository cannot be private |
 | `android_packages_apps_SetupWizard` | The fork with first-run setup, on the branch `cobogos-0.6` | Public since 2026-12-31, for the same reason |
 
@@ -92,7 +92,20 @@ Asked for by the maintainer. On the emulator the two [Wallpaper Places](./brise/
 
 It is [designed](./brise/status-and-actions.md#a-notification-arriving) and in the prototype. Build it in the fork of SystemUI.
 
-### 5. Images other than the emulator's
+### 5. Checks in every repository
+
+Asked for by the maintainer: as many automatic checks as each repository can use, for security, safety, tests, integrity, lint, pull requests, and commit messages. `cobogos` has [most of them](./testing.md). The others lack:
+
+| Repository | Has | Lacks |
+|---|---|---|
+| `cobogos` | Commit format, links, tokens, icons, rules, Android tests and screenshots, prototype, secrets, CodeQL for Python, JavaScript, and the workflows | CodeQL for Kotlin, Android Lint, a review of new dependencies, the format of a pull request's title, lint of Python, shell, and workflows |
+| `vendor_cobogos`, `manifest` | Unit tests | Commit format, secrets, lint, valid XML, the revisions of the manifest exist, CodeQL |
+| The two forks | Nothing of ours | Commit format, sign-off, and secrets in our patches only, and the patch count |
+| `website` | Nothing | Links, valid HTML, accessibility, secrets, commit format, and that the prototype is the one of `cobogos` |
+
+Each check added is then required in [`tools/github/repositories.json`](./repositories.md#settings-on-github). Every repository also gets what a contributor looks for: README, license, how to contribute, conduct, security, and the templates of issues and pull requests.
+
+### 6. Images other than the emulator's
 
 [building.md](./building.md) and [installing/](./installing/README.md) say what was tried and what was not. A phone, a Generic System Image, and a build from an empty machine come next.
 

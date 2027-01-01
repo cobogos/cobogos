@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Write to contato@cobogos.org. Please do not open a public issue, so that the problem can be fixed before it is widely known.
+Use **Report a vulnerability**, in the Security tab of the repository, or write to contato@cobogos.org. Please do not open a public issue, so that the problem can be fixed before it is widely known.
 
 Say what someone could do with it, how to reproduce it, and the version or commit. If you would like to be named when it is fixed, say how.
 

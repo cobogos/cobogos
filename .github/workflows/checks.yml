@@ -40,6 +40,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover tools/ci
+      - run: python3 -m unittest discover tools/github
       - run: python3 tools/ci/check_links.py
       - run: python3 tools/ci/check_docs.py
 

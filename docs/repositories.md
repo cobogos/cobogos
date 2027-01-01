@@ -41,6 +41,29 @@ flowchart LR
 
 The source tree is put together by [`repo`](https://gerrit.googlesource.com/git-repo/), the tool Android itself uses. The `manifest` repository does for it what submodules would do in a single repository, so no repository here has submodules.
 
+## Settings on GitHub
+
+Every repository follows the same rules, written in [`tools/github/`](../tools/README.md) and not by hand on the site:
+
+| Rule | Why |
+|---|---|
+| A change enters a protected branch by pull request, with one approval given after its last commit, every conversation settled, and every check passed on top of the newest code | Nobody lands something nobody else read |
+| Only the maintainer may go past these rules | There is one maintainer, and nobody can approve their own pull request |
+| A protected branch is not deleted nor rewritten, and its history is a line | A commit someone has keeps existing |
+| The branch of a pull request is deleted when GitHub merges it | Only work in progress stays in the list |
+| A secret is refused when it is pushed, and a vulnerable dependency opens a pull request | |
+| A vulnerability can be reported in private, on the site | [SECURITY.md](../SECURITY.md) |
+| Workflows only read the repository, use actions pinned to a commit, and wait for a yes when a pull request comes from outside | A pull request cannot run what it likes with our permissions |
+
+The protected branches are `main`, and in a fork also those named `cobogos-*`. In a fork, dependencies are left to its upstream. While `website` is private, the free plan gives it only the last rule's permissions and pinning, the deleted branches, and the dependencies.
+
+```sh
+python3 tools/github/settings.py            # says what differs, and changes nothing
+python3 tools/github/settings.py --apply    # makes GitHub follow the file
+```
+
+**A new repository** gets a line in `repositories.json`, with the names of its checks, and then `--apply`. Until it has one, the command says it is missing. Who can see a repository is never changed by it.
+
 ## Inside `cobogos`
 
 ```mermaid
