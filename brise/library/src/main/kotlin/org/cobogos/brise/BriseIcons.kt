@@ -5,10 +5,15 @@
 package org.cobogos.brise
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.PathParser
 
 /** An icon as path data in a 24 by 24 box, drawn as a stroke by [Icon]. */
 @Immutable
-class BriseIcon(val name: String, val pathData: String)
+class BriseIcon(val name: String, val pathData: String) {
+    /** Read once for the whole app: the same icon is on many lines of a list. */
+    internal val path: Path by lazy(LazyThreadSafetyMode.PUBLICATION) { PathParser().parsePathString(pathData).toPath() }
+}
 
 object BriseIcons {
     val About = BriseIcon("about", "M2,12A10,10 0 1 0 22,12A10,10 0 1 0 2,12ZM12 16v-4M12 8h.01")

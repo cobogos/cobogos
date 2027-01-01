@@ -1,30 +1,35 @@
 package org.cobogos.brise
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
+import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.FocusInteraction
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +37,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 @Composable
 fun Text(
@@ -68,7 +75,7 @@ fun Icon(
     weight: Float = ICON_WEIGHT,
     color: Color = LocalContentColor.current,
 ) {
-    val path = remember(icon) { PathParser().parsePathString(icon.pathData).toPath() }
+    val path = icon.path
     val named = if (label == null) modifier else modifier.semantics { contentDescription = label }
     Canvas(named.size(size)) {
         scale(this.size.minDimension / ICON_BOX, pivot = Offset.Zero) {
@@ -85,6 +92,7 @@ val BriseTokens.shapeInner: Shape get() = RoundedCornerShape(radiusInner)
  * Tilt: the element leans in under the finger. With a keyboard, it is outlined when it has the focus.
  * There is no other sign of a touch.
  */
+@Composable
 fun Modifier.pressable(
     onClick: () -> Unit,
     label: String? = null,
@@ -94,25 +102,57 @@ fun Modifier.pressable(
     shape: Shape? = null,
     onHoldLabel: String? = null,
     onHold: (() -> Unit)? = null,
-): Modifier = composed {
+): Modifier {
     val tokens = Brise.tokens
-    val interactions = remember { MutableInteractionSource() }
-    val pressed by interactions.collectIsPressedAsState()
-    val focused by interactions.collectIsFocusedAsState()
-    val target = if (tile) tokens.motionPressScaleTile else tokens.motionPressScaleControl
-    val scale by animateFloatAsState(if (pressed) target else 1f, tween(tokens.motionDurationTilt, easing = tokens.motionEasingStandard), label = "tilt")
-    val outline = shape ?: tokens.shapeControl
-    this
-        .graphicsLayer { scaleX = scale; scaleY = scale }
-        .then(if (focused) Modifier.border(tokens.borderWidth, tokens.colorTextPrimary, outline) else Modifier)
-        .combinedClickable(
-            interactionSource = interactions,
-            indication = null,
-            enabled = enabled,
-            onClickLabel = label,
-            role = role,
-            onLongClickLabel = onHoldLabel,
-            onLongClick = onHold,
-            onClick = onClick,
-        )
+    val scale = if (tile) tokens.motionPressScaleTile else tokens.motionPressScaleControl
+    return combinedClickable(
+        // With no source of its own, Compose makes the Tilt only when the element is first touched or focused.
+        interactionSource = null,
+        indication = Tilt(scale, tokens.motionDurationTilt, tokens.motionEasingStandard, tokens.borderWidth, tokens.colorTextPrimary, shape ?: tokens.shapeControl),
+        enabled = enabled,
+        onClickLabel = label,
+        role = role,
+        onLongClickLabel = onHoldLabel,
+        onLongClick = onHold,
+        onClick = onClick,
+    )
+}
+
+private data class Tilt(val scale: Float, val duration: Int, val easing: Easing, val outline: Dp, val color: Color, val shape: Shape) : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = TiltNode(interactionSource, this)
+}
+
+private class TiltNode(private val interactions: InteractionSource, private val tilt: Tilt) : Modifier.Node(), DrawModifierNode {
+    private val scale = Animatable(1f)
+    private var presses by mutableIntStateOf(0)
+    private var focuses by mutableIntStateOf(0)
+
+    override fun onAttach() {
+        coroutineScope.launch {
+            interactions.interactions.collect { interaction ->
+                when (interaction) {
+                    is PressInteraction.Press -> presses++
+                    is PressInteraction.Release, is PressInteraction.Cancel -> presses--
+                    is FocusInteraction.Focus -> focuses++
+                    is FocusInteraction.Unfocus -> focuses--
+                }
+            }
+        }
+        coroutineScope.launch {
+            snapshotFlow { presses > 0 }.collectLatest { scale.animateTo(if (it) tilt.scale else 1f, tween(tilt.duration, easing = tilt.easing)) }
+        }
+    }
+
+    override fun ContentDrawScope.draw() {
+        val by = scale.value
+        if (by == 1f) face() else scale(by) { this@draw.face() }
+    }
+
+    private fun ContentDrawScope.face() {
+        drawContent()
+        if (focuses == 0) return
+        val width = tilt.outline.toPx()
+        // A line is drawn on both sides of its path, so the path is half of it inside.
+        inset(width / 2) { drawOutline(tilt.shape.createOutline(size, layoutDirection, this), tilt.color, style = Stroke(width)) }
+    }
 }

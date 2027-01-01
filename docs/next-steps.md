@@ -75,6 +75,8 @@ Measured on the emulator on 2027-01-01, as the time the main thread worked in ea
 | Clock, swiping between its pages | 156 | 1.8 ms | 7.5 ms | 0 |
 | Clock, a timer running for 10 s | 80 | 0.3 ms | 0.8 ms | 0 |
 | Clock, the stopwatch running for 10 s | 198 | 0.4 ms | 1.3 ms | 0 |
+| The keyboard, opening and closing three times | 15 | 1.3 ms | 6.1 ms | 0 |
+| The keyboard, 20 keys touched | 25 | 1.3 ms | 3.3 ms | 0 |
 
 Opening the Action Center, the heaviest frame has 6 ms of work. With nothing happening, SystemUI worked 3 ms in 15 s. From nothing, Home opens in about 150 ms, Settings in 294 ms, its inner pages in 212 to 334 ms, and Clock in 184 ms.
 
@@ -82,7 +84,9 @@ Starting, the emulator was ready 10.3 s after it was turned on and showed the lo
 
 Seen and not yet right: the inner pages of Settings have their title in another weight and with a capital, and the volume icons of Android; in setup, "Internet" and "Set a PIN" have a capital and the other titles do not.
 
-Still to look at: what the Brise library costs by itself. The Soft and Classic corners were looked at in Home, the Personalization, Settings, Clock, the Action Center, and multitasking, in the dark theme.
+The keyboard had 35 MB in memory after typing. [What each piece of the Brise library costs](../brise/library/README.md#what-it-costs) was measured too, and touch and icons were made cheaper.
+
+The Soft and Classic corners were looked at in Home, the Personalization, Settings, Clock, the Action Center, and multitasking, in the dark theme.
 
 ### Measure the wallpaper inside the Tiles on a phone
 
