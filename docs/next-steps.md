@@ -38,7 +38,7 @@ The website is online at `cobogos.org`. `cobogos.dev`, `www.cobogos.dev`, and `w
 
 See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The first tasks:
 
-- **Walk the system.** Open each System Surface in the image, in the three Corner Styles and both themes, and correct [the Surface Inventory](../surfaces/README.md). In the first setup, walked from a clean install on 2027-01-01 in the dark theme and the default Corner Style, Next, Skip, and Finish are in the typeface of Android, and the titles Internet and Set a PIN start with a capital.
+- **Walk the system.** Open each System Surface in the image, in the three Corner Styles and both themes, and correct [the Surface Inventory](../surfaces/README.md). In the first setup, walked from a clean install on 2027-01-01 in the dark theme and the default Corner Style, the title Internet starts with a capital: Settings uses the same text in a list, so it waits for Settings.
 
 ### 3. The apps
 
@@ -84,7 +84,7 @@ Opening the Action Center, the heaviest frame has 6 ms of work. With nothing hap
 
 Starting, the emulator was ready 10.3 s after it was turned on and showed the lock screen at 16.8 s: the 6.5 s between are the boot animation, which finishes its turn (up to 1.8 s) and then closed in 4.1 s. The closing was made 2 s on that day. On 2027-01-01 it took 3.3 s: the part with the name has 73 frames and took 2.5 s, about 29 a second where 60 are asked. Android reads each picture from the archive as it draws it. Whether a phone keeps up is not known; if it does not, the closing needs fewer or smaller pictures. With nothing opened, 1.2 GB of memory was in use, of which SystemUI had 167 MB, Clock 30 MB, and Home 26 MB. An alarm sounded after a restart with the phone still locked by a PIN.
 
-Seen and not yet right: the inner pages of Settings have their title in another weight and with a capital, and the volume icons of Android; in setup, "Internet" and "Set a PIN" have a capital and the other titles do not.
+Seen and not yet right: the inner pages of Settings have their title in another weight and with a capital, and the volume icons of Android; in setup, "Internet" has a capital and the other titles do not.
 
 The keyboard had 35 MB in memory after typing. [What each piece of the Brise library costs](../brise/library/README.md#what-it-costs) was measured too, and touch and icons were made cheaper.
 
@@ -104,7 +104,21 @@ It is [designed](./brise/status-and-actions.md#a-notification-arriving) and in t
 - A card that made a sound has the bell of Android beside its title.
 - The messaging app of LineageOS shows its old unread messages again each time one arrives.
 
-### 5. Checks in every repository
+### 5. The lock screen, and every way to unlock
+
+Asked for by the maintainer on 2027-01-01: it has to be the same as the prototype, in every case of unlocking. Today the image has the lock screen and the entry of Android, in the typeface and the colors of Brise. What to build is in [lock-screen.md](./brise/lock-screen.md): the screen itself, then the swipe, the PIN, the pattern, the password, the fingerprint, and the face, each with its errors and its wait.
+
+What reading SystemUI showed, and nothing of it is tried:
+
+- `DefaultKeyguardBlueprint` puts the screen together from sections. One section of ours can take the place of the clock, the date, and the notification icons. The lock icon has to stay where the sensor is under the glass.
+- A filter in `KeyguardCoordinator` hides the cards and leaves alone what decides whether a call rings. The counts can come from `NotifPipeline`, which holds every notification.
+- `keyguard_translate_distance_on_swipe_up` is how far the screen follows the finger.
+- SystemUI has no permission to read the calendar, which the next event needs. The event must not show when the user hides what is private.
+- To decide with the maintainer: with the Action Center closed while the phone is locked, as designed, the flashlight needs an unlock.
+
+Until it is built, the website shows the lock screen of the prototype and says so.
+
+### 6. Checks in every repository
 
 Asked for by the maintainer: as many automatic checks as each repository can use, for security, safety, tests, integrity, lint, pull requests, and commit messages. `cobogos` has [most of them](./testing.md). The others lack:
 
@@ -117,7 +131,7 @@ Asked for by the maintainer: as many automatic checks as each repository can use
 
 Each check added is then required in [`tools/github/repositories.json`](./repositories.md#settings-on-github). The checks that are the same everywhere are in [`.github`](https://github.com/cobogos/.github). Every repository also gets what a contributor looks for: README, license, how to contribute, conduct, security, and the templates of issues and pull requests.
 
-### 6. Images other than the emulator's
+### 7. Images other than the emulator's
 
 [building.md](./building.md) and [installing/](./installing/README.md) say what was tried and what was not. A phone, a Generic System Image, and a build from an empty machine come next.
 
