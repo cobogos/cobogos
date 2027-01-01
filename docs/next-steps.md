@@ -90,6 +90,13 @@ The keyboard had 35 MB in memory after typing. [What each piece of the Brise lib
 
 The Soft and Classic corners were looked at in Home, the Personalization, Settings, Clock, the Action Center, and multitasking, in the dark theme.
 
+### Opening an app and coming back, in Home
+
+Seen on 2027-01-01 in a film of the emulator, frame by frame, opening Phone already in memory:
+
+- Between the Tiles leaving and the app turning in, the wallpaper is alone for about 0.3 s: Home asks for the app only when the Tiles have left.
+- Coming back, the Tiles arrive over black, and the wallpaper appears behind them about 0.4 s later. In the light theme it is a flash.
+
 ### Measure the wallpaper inside the Tiles on a phone
 
 Asked for by the maintainer. On the emulator the two [Wallpaper Places](./brise/tile-grid.md#wallpaper-place) [cost the same](../home/README.md#what-it-costs). If on a phone the one inside the Tiles is worse, the setting says so to the user, in a line under it.
