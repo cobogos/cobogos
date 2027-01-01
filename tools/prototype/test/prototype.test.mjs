@@ -343,6 +343,8 @@ test("the status bar is read over whatever is behind it", async () => {
   // The color follows the picture, which takes a moment to load.
   const reads = (condition, what) => until(`(() => { const [r, g, b] = getComputedStyle(document.querySelector("#status-bar")).color.match(/\\d+/g).map(Number); return (r + g + b) / 765 ${condition}; })()`).catch(() => assert.fail(what));
   const choose = (name) => page.evaluate(`document.querySelector('.panel input[name="wallpaper"][value="${name}"]').click()`);
+  // A transparency left by another test would darken the picture.
+  await page.evaluate(`localStorage.clear()`);
   await page.open();
   await page.evaluate(`document.querySelector('.panel input[name="theme"][value="dark"]').click()`);
   await choose("mural");
