@@ -5,6 +5,7 @@ import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -119,5 +120,53 @@ class ClockModelTest {
         assertEquals("1:00:00", spellTimer(3_600_000))
         assertEquals("0:59.9", spellStopwatch(59_999))
         assertEquals("1:01:01.0", spellStopwatch(3_661_000))
+    }
+
+    @Test fun `a timer that has sounded does not wake the phone up again`() {
+        model.startTimer(1_000)
+        time.pass(1_000)
+        assertEquals(Sounding.Timer, model.due(Sounding.Timer, null))
+        assertNull(wakeups.timer)
+        model.startStopwatch()
+        assertNull("nor after another change", wakeups.timer)
+        model.later(Sounding.Timer)
+        assertEquals("one more minute is a new time", time.since + 60_000, wakeups.timer)
+    }
+
+    @Test fun `a timer waits for the alarm that is sounding, and an alarm does not wait`() {
+        model.save(Alarm(1, 9, 0))
+        model.startTimer(1_000)
+        time.pass(1_000)
+        assertEquals(Sounding.Alarm(1), model.due(Sounding.Timer, Sounding.Alarm(1)))
+        assertNull("the alarm is not put off", state.alarm(1)!!.snoozedUntil)
+        assertEquals(time.since + 60_000, wakeups.timer)
+        time.pass(60_000)
+        assertEquals(Sounding.Alarm(1), model.due(Sounding.Alarm(1), Sounding.Timer))
+        assertEquals(time.since + 60_000, wakeups.timer)
+    }
+
+    @Test fun `what was answered in the app no longer sounds`() {
+        model.startTimer(1_000)
+        assertFalse(model.sounds(Sounding.Timer))
+        time.pass(1_000)
+        assertTrue(model.sounds(Sounding.Timer))
+        model.cancelTimer()
+        assertFalse(model.sounds(Sounding.Timer))
+        model.save(Alarm(1, 9, 0))
+        assertTrue(model.sounds(Sounding.Alarm(1)))
+        model.turn(1, false)
+        assertFalse(model.sounds(Sounding.Alarm(1)))
+    }
+
+    @Test fun `the timer and the stopwatch change no more often than what is shown`() {
+        val timer = Countdown.start(300_000, 0)
+        assertEquals("a step of the block", 300L, timer.nextChange(0, 1_000))
+        assertEquals("the second comes first", 50L, timer.nextChange(950, 1_000))
+        assertEquals("with few steps, once a second", 1_000L, timer.nextChange(1_000, 10))
+        assertNull(timer.nextChange(300_000, 1_000))
+        assertNull(timer.paused(500).nextChange(700, 1_000))
+        val watch = Stopwatch().started(0)
+        assertEquals(70L, watch.nextChange(1_230))
+        assertNull(watch.stopped(1_230).nextChange(1_240))
     }
 }

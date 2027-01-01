@@ -35,6 +35,9 @@ class ClockModel(private val storage: Storage, private val wakeups: Wakeups, pri
     private val current = MutableStateFlow(read())
     val state: StateFlow<ClockState> = current
 
+    /** The end of the timer that has already sounded: the phone is not woken up for it again. */
+    private var rang: Long? = null
+
     private fun started() = time.now().toEpochMilli() - time.sinceStart()
 
     private fun read(): ClockState = storage.read()?.let { text -> runCatching { clockState(text, started()) }.getOrNull() } ?: ClockState()
@@ -52,7 +55,28 @@ class ClockModel(private val storage: Storage, private val wakeups: Wakeups, pri
     fun schedule() {
         val next = state.value.alarms.first(time.now(), time.zone())
         wakeups.alarmAt(next?.first, next?.second)
-        wakeups.timerAt(state.value.timer?.endsAt)
+        wakeups.timerAt(state.value.timer?.endsAt?.takeIf { it != rang })
+    }
+
+    /**
+     * Something is due while [sounding] may still be: says which of the two sounds now, and puts the other
+     * off, so that neither is lost. A timer never takes the place of an alarm.
+     */
+    @Synchronized
+    fun due(what: Sounding, sounding: Sounding?): Sounding {
+        if (what == Sounding.Timer) rang = state.value.timer?.endsAt
+        val one = if (what == Sounding.Timer && sounding != null) sounding else what
+        val other = if (one == what) sounding else what
+        if (other != null && other != one) later(other)
+        // The next alarm of the list is the one the phone has to wake up for now.
+        schedule()
+        return one
+    }
+
+    /** Whether there is still a reason for it to sound: it was not turned off, deleted, or started again. */
+    fun sounds(what: Sounding): Boolean = when (what) {
+        is Sounding.Alarm -> state.value.alarm(what.id)?.on == true
+        Sounding.Timer -> state.value.timer?.ended(time.sinceStart()) == true
     }
 
     fun save(alarm: Alarm) = change { it.with(alarm) }

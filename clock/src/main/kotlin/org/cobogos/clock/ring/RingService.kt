@@ -19,8 +19,11 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.util.Log
 import java.time.LocalTime
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import org.cobogos.clock.R
 import org.cobogos.clock.SOUNDS_FOR_MINUTES
 import org.cobogos.clock.Sounding
@@ -28,15 +31,22 @@ import org.cobogos.clock.clock
 import org.cobogos.clock.ui.spell
 
 /**
- * Sounds and shakes until someone answers, or until [SOUNDS_FOR_MINUTES] have passed. If a second thing
- * sounds meanwhile, the first is put off, so that neither is lost.
+ * Sounds and shakes until someone answers, or until [SOUNDS_FOR_MINUTES] have passed. When two things are
+ * due, [org.cobogos.clock.ClockModel.due] says which one sounds.
  */
 class RingService : Service() {
     private val later = Handler(Looper.getMainLooper())
     private var player: MediaPlayer? = null
     private var awake: PowerManager.WakeLock? = null
+    private val scope = MainScope()
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        // What sounds may also be answered in the app: the timer canceled, the alarm turned off.
+        scope.launch { clock.state.collect { if (now.value?.let(clock::sounds) == false) quiet() } }
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val what = intent?.sounding()
@@ -51,15 +61,18 @@ class RingService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun ring(what: Sounding) {
-        now.value?.takeIf { it != what }?.let(clock::later)
+    private fun ring(due: Sounding) {
+        val before = now.value
+        val what = clock.due(due, before)
         val alarm = (what as? Sounding.Alarm)?.let { clock.state.value.alarm(it.id) }
         val title = if (what is Sounding.Timer) getString(R.string.timer) else alarm?.label?.ifEmpty { null } ?: getString(R.string.alarm)
         val line = if (what is Sounding.Timer) getString(R.string.time_is_up) else LocalTime.now().let { spell(alarm?.hour ?: it.hour, alarm?.minute ?: it.minute) }
         // Android gives a service a few seconds to show this, even when there is nothing to sound.
         val notice = Notices.sounding(this, what, title, line)
         if (Build.VERSION.SDK_INT >= 34) startForeground(Notices.SOUNDING, notice, ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED) else startForeground(Notices.SOUNDING, notice)
-        if (what is Sounding.Alarm && alarm?.on != true) return quiet()
+        if (!clock.sounds(what)) return quiet()
+        // It goes on as it was, and its ten minutes are still counted from when it began.
+        if (what == before) return
         now.value = what
         hush()
         awake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "cobogos:ring").apply { acquire(SOUNDS_FOR_MINUTES * 60_000) }
@@ -73,8 +86,6 @@ class RingService : Service() {
             if (alarm != null) Notices.missed(this, alarm)
             quiet()
         }, SOUNDS_FOR_MINUTES * 60_000)
-        // The next alarm of the list is the one the phone has to wake up for now.
-        clock.schedule()
     }
 
     /** The sound of the alarm, then the one of the phone, then any the phone has: silence is never by accident. */
@@ -117,6 +128,7 @@ class RingService : Service() {
     }
 
     override fun onDestroy() {
+        scope.cancel()
         hush()
         now.value = null
         super.onDestroy()

@@ -22,6 +22,8 @@ flowchart LR
 - **On time.** Only the next alarm is given to `AlarmManager`, as an alarm clock, which Android never delays and shows in the status bar.
 - **After a restart.** The state is in storage that can be read before the phone is unlocked, and the app starts then too, so an alarm sounds on a phone that restarted at night.
 - **A timer** counts from when the phone started, and not from the hour, so changing the hour does not change it.
+- **Two at once.** `ClockModel.due` says which of two sounds. An alarm takes the place of a timer or of an earlier alarm, which is put off. A timer never takes the place of an alarm: it comes back each minute until the alarm is answered.
+- **Once.** A timer that has sounded does not wake the phone up again. What sounds follows the state, so canceling the timer or turning the alarm off in the app ends it.
 - **On screen.** Android opens `RingActivity` over the lock screen when the phone is not in use, and shows a notification when it is.
 
 ## Where things are
@@ -37,6 +39,18 @@ Under `src/main/kotlin/org/cobogos/clock/`:
 | `RequestActivity.kt` | What other apps ask for, by the intents of `android.provider.AlarmClock` |
 | `ring/` | What sounds: the receivers, the service, its notifications, and the screen over the lock screen |
 | `ui/` | What is drawn: the four sections, the pages that set an alarm, a length, and a city, and how hours and days are written in each language |
+
+## What it costs
+
+What counts on screen asks how long until it looks different (`nextChange` in `Countdown.kt`), and sleeps until then: a tenth of a second for the stopwatch, a second or one pixel of the block for the timer, a minute for the world clock. Out of sight nothing counts: neither with the app closed, nor in a section beside the one that shows.
+
+Measured on the emulator on 2027-01-01, in 10 s, as the time of all the threads of the app. Nothing was measured on a phone.
+
+| What | Frames before | Frames now | Processor before | Processor now |
+|---|---|---|---|---|
+| A timer of 5 minutes | 589 | 80 | 1572 ms | 150 ms |
+| The stopwatch | 597 | 198 | 465 ms | 324 ms |
+| Both running, with Home on screen | 0 | 0 | 0.3 ms | 0.3 ms |
 
 ## Permissions
 

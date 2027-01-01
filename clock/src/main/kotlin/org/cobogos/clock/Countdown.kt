@@ -9,9 +9,22 @@ package org.cobogos.clock
 data class Countdown(val total: Long, val left: Long, val endsAt: Long? = null) {
     val running: Boolean get() = endsAt != null
 
+    /** It ran to its end, and sounds until someone answers. */
+    fun ended(now: Long): Boolean = running && left(now) == 0L
+
     fun left(now: Long): Long = if (endsAt == null) left else (endsAt - now).coerceIn(0, total)
 
     fun share(now: Long): Float = left(now) / total.toFloat()
+
+    /**
+     * How long until the timer looks different: its text changes each second, and the block that empties
+     * moves through [steps] places. Null when nothing will change.
+     */
+    fun nextChange(now: Long, steps: Int): Long? {
+        val left = left(now)
+        if (!running || left == 0L) return null
+        return minOf((left - 1) % 1000 + 1, (total / steps).coerceAtLeast(1))
+    }
 
     fun paused(now: Long) = Countdown(total, left(now))
 
@@ -27,6 +40,9 @@ data class Stopwatch(val passed: Long = 0, val since: Long? = null, val laps: Li
     val running: Boolean get() = since != null
 
     fun passed(now: Long): Long = passed + if (since == null) 0 else now - since
+
+    /** How long until the next tenth of a second, which is as fine as it is shown. Null while it is stopped. */
+    fun nextChange(now: Long): Long? = if (running) 100 - passed(now) % 100 else null
 
     fun started(now: Long) = copy(since = now)
 

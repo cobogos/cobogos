@@ -17,19 +17,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import java.time.ZoneId
 import kotlinx.coroutines.delay
 import org.cobogos.brise.Brise
@@ -55,12 +59,16 @@ import org.cobogos.clock.Alarm
 import org.cobogos.clock.ClockModel
 import org.cobogos.clock.ClockState
 import org.cobogos.clock.R
+import org.cobogos.clock.Sounding
+import org.cobogos.clock.Stopwatch
 import org.cobogos.clock.Time
 import org.cobogos.clock.spellStopwatch
 import org.cobogos.clock.spellTimer
 
 /** The lengths of a timer that start with one tap, in minutes. */
 private val LENGTHS = listOf(1, 3, 5, 10, 15, 20, 30, 45)
+
+private const val MINUTE = 60_000L
 
 /** The sections, in order. */
 const val ALARMS = 0
@@ -164,7 +172,7 @@ private fun Alarms(state: ClockState, zone: ZoneId, onOpen: (Alarm) -> Unit, onT
 @Composable
 private fun World(cities: List<String>, time: Time, onCity: (City) -> Unit) {
     val context = LocalContext.current
-    val now by ticking(1_000, time::now)
+    val now by ticking(Unit, time::now) { MINUTE - it.toEpochMilli() % MINUTE }
     val here = time.zone()
     @Composable fun Row(city: City, detail: String, onClick: (() -> Unit)?) {
         val there = now.atZone(if (onClick == null) here else ZoneId.of(city.zone))
@@ -193,9 +201,14 @@ private fun TimerPage(state: ClockState, model: ClockModel, time: Time, onStarte
         }
         return
     }
-    val now by ticking(if (timer.running) 0 else null, time::sinceStart)
-    EmptyingBlock({ timer.share(now) }, Modifier.fillMaxWidth().aspectRatio(1f)) { Text(spellTimer(timer.left(now)), style = tokens.typeNumber, maxLines = 1) }
-    Two(stringResource(if (timer.running) R.string.pause else R.string.resume), model::holdTimer, stringResource(R.string.cancel), model::cancelTimer)
+    // The block is about as tall as the screen is wide, and moves one pixel at a time.
+    val steps = LocalWindowInfo.current.containerSize.width.coerceAtLeast(1)
+    val now by ticking(timer, time::sinceStart) { timer.nextChange(it, steps) }
+    val left by remember(timer) { derivedStateOf { spellTimer(timer.left(now)) } }
+    EmptyingBlock({ timer.share(now) }, Modifier.fillMaxWidth().aspectRatio(1f)) { Text(left, style = tokens.typeNumber, maxLines = 1) }
+    val ended by remember(timer) { derivedStateOf { timer.ended(now) } }
+    if (ended) Two(stringResource(R.string.stop), { model.stop(Sounding.Timer) }, stringResource(R.string.one_more_minute)) { model.later(Sounding.Timer) }
+    else Two(stringResource(if (timer.running) R.string.pause else R.string.resume), model::holdTimer, stringResource(R.string.cancel), model::cancelTimer)
 }
 
 /** A Small Tile that starts a timer. */
@@ -216,8 +229,7 @@ private fun RowScope.Length(minutes: Int, onClick: () -> Unit) {
 private fun StopwatchPage(state: ClockState, model: ClockModel, time: Time) {
     val tokens = Brise.tokens
     val watch = state.stopwatch
-    val now by ticking(if (watch.running) 0 else null, time::sinceStart)
-    Text(spellStopwatch(watch.passed(now)), Modifier.padding(top = tokens.space6), tokens.typeNumber, maxLines = 1)
+    Passed(watch, time)
     Two(
         stringResource(if (watch.running) R.string.stop else R.string.start), if (watch.running) model::stopStopwatch else model::startStopwatch,
         if (watch.running) stringResource(R.string.lap) else stringResource(R.string.reset).takeIf { watch.passed > 0 }, if (watch.running) model::lap else model::resetStopwatch,
@@ -231,6 +243,13 @@ private fun StopwatchPage(state: ClockState, model: ClockModel, time: Time) {
     }
 }
 
+/** Apart from the page, so that the laps and the buttons are not composed again ten times a second. */
+@Composable
+private fun Passed(watch: Stopwatch, time: Time) {
+    val now by ticking(watch, time::sinceStart, watch::nextChange)
+    Text(spellStopwatch(watch.passed(now)), Modifier.padding(top = Brise.tokens.space6), Brise.tokens.typeNumber, maxLines = 1)
+}
+
 /** Two buttons side by side. Without the second, the first keeps its place. */
 @Composable
 private fun Two(first: String, onFirst: () -> Unit, second: String?, onSecond: () -> Unit) {
@@ -241,15 +260,20 @@ private fun Two(first: String, onFirst: () -> Unit, second: String?, onSecond: (
     }
 }
 
-/** A value read again each [every] milliseconds, at every frame when it is zero, and only once when it is null. */
+/**
+ * A value read again only when what is shown of it changes: [next] says how long until then, or null for
+ * never. Out of sight, nothing is read and the phone is not woken.
+ */
 @Composable
-private fun <T> ticking(every: Long?, read: () -> T): State<T> {
-    val value = remember { mutableStateOf(read()) }
-    LaunchedEffect(every) {
-        value.value = read()
-        while (every != null) {
-            if (every == 0L) withFrameMillis { } else delay(every)
-            value.value = read()
+private fun <T> ticking(key: Any?, read: () -> T, next: (T) -> Long?): State<T> {
+    val value = remember(key) { mutableStateOf(read()) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(key, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                value.value = read()
+                delay(next(value.value) ?: break)
+            }
         }
     }
     return value

@@ -19,13 +19,14 @@ A Pivot of four sections.
 - A city is found by typing, with or without its accents. Tapping one offers to remove it.
 - Other length, in the command bar of the timer, takes any length up to a day.
 - A running timer is one block of the Accent that empties from the top. How much is left reads from across the room, without the number.
+- A timer that ended shows the same two answers on its page as on the screen that sounds: Stop, and 1 more minute.
 - Numbers are tabular, so nothing moves as they change.
 
 ## An alarm that sounds
 
 The whole screen is the Accent, as in a [call](./phone.md#a-call): what it is, the time, and two buttons, Stop and Snooze. For a timer, the second one is 1 more minute. Back does not leave it.
 
-Snooze lasts 10 minutes. An alarm nobody answers stops after 10 minutes, and a notification says that it was missed. Two alarms of the same time sound as one.
+Snooze lasts 10 minutes. An alarm nobody answers stops after 10 minutes, and a notification says that it was missed. Two alarms of the same time sound as one. A timer that ends while an alarm sounds waits for it to be answered: nothing but the user silences an alarm, except a later alarm, which puts the first one off.
 
 ## Open
 

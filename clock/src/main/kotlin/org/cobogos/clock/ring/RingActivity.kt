@@ -78,7 +78,8 @@ fun RingScreen(what: Sounding, label: String = "", at: LocalTime? = null, onAnsw
     var time by remember { mutableStateOf(at ?: LocalTime.now()) }
     if (at == null) LaunchedEffect(Unit) {
         while (true) {
-            delay(1_000)
+            // Only the minute is shown.
+            delay(60_000 - time.toNanoOfDay() / 1_000_000 % 60_000)
             time = LocalTime.now()
         }
     }

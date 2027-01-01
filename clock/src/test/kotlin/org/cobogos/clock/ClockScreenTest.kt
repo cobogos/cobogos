@@ -3,13 +3,18 @@ package org.cobogos.clock
 import android.content.Intent
 import android.provider.AlarmClock
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.hasSetTextAction
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.time.DayOfWeek
 import java.util.Calendar
 import org.cobogos.brise.BrisePreferences
@@ -17,6 +22,7 @@ import org.cobogos.brise.BriseTheme
 import org.cobogos.brise.MotionLevel
 import org.cobogos.clock.ui.ALARMS
 import org.cobogos.clock.ui.ClockScreen
+import org.cobogos.clock.ui.STOPWATCH
 import org.cobogos.clock.ui.TIMER
 import org.cobogos.clock.ui.WORLD
 import org.junit.Assert.assertEquals
@@ -78,6 +84,40 @@ class ClockScreenTest {
         open(TIMER)
         rule.onNodeWithContentDescription("Start 5 minutes").performClick()
         assertEquals(300_000L, state.timer?.total)
+    }
+
+    @Test fun `a timer that ended is answered on its page`() {
+        model.startTimer(1_000)
+        time.pass(1_000)
+        open(TIMER)
+        rule.onNodeWithText("Pause").assertDoesNotExist()
+        rule.onNodeWithText("1 more minute").performClick()
+        assertEquals(60_000L, state.timer?.total)
+        time.pass(60_000)
+        rule.mainClock.advanceTimeBy(60_000)
+        rule.onNodeWithText("Stop").performClick()
+        assertNull(state.timer)
+    }
+
+    @Test fun `out of sight nothing is counted, and back in sight the time is right`() {
+        var reads = 0
+        val counted = object : Time by time { override fun sinceStart(): Long { reads++; return time.since } }
+        val owner = object : LifecycleOwner {
+            override val lifecycle = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
+        }
+        model.startStopwatch()
+        rule.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) { BriseTheme(BrisePreferences(motion = MotionLevel.Reduced)) { ClockScreen(model, counted, rememberPagerState(STOPWATCH) { 4 }) } }
+        }
+        rule.mainClock.advanceTimeBy(1_000)
+        assertTrue("about ten times a second, and not at each frame: $reads", reads in 5..15)
+        rule.runOnIdle { owner.lifecycle.currentState = Lifecycle.State.CREATED }
+        reads = 0
+        time.pass(5_000)
+        rule.mainClock.advanceTimeBy(5_000)
+        assertEquals(0, reads)
+        rule.runOnIdle { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        rule.onNodeWithText("0:05.0").assertIsDisplayed()
     }
 
     @Test fun `another app sets an alarm by the intent of Android`() {

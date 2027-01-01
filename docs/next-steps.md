@@ -69,10 +69,12 @@ Measured on the emulator on 2027-01-01, as the time the main thread worked in ea
 | Action Center, scrolling 12 notifications | 226 | 0.9 ms | 3.1 ms | 0 |
 | Settings, scrolling the first page | 211 | 0.4 ms | 1.5 ms | 0 |
 | Clock, swiping between its pages | 156 | 1.8 ms | 7.5 ms | 0 |
+| Clock, a timer running for 10 s | 80 | 0.3 ms | 0.8 ms | 0 |
+| Clock, the stopwatch running for 10 s | 198 | 0.4 ms | 1.3 ms | 0 |
 
 Opening the Action Center, the heaviest frame has 6 ms of work. With nothing happening, SystemUI worked 3 ms in 15 s. From nothing, Settings opens in 294 ms and Clock in 184 ms.
 
-Still to look at: in Home, several Tiles changing at once, the App List, and starting; in Settings, the pages inside each category; in Clock, the stopwatch, the timer, and the alarm; and everything from setup on.
+Still to look at: in Home, several Tiles changing at once, the App List, and starting; in Settings, the pages inside each category; in Clock, an alarm after a restart; and everything from setup on.
 
 ### Measure the wallpaper inside the Tiles on a phone
 
