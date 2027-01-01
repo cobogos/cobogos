@@ -19,7 +19,7 @@ BriseTheme(preferences) {
 | `Blocks.kt` | `Wheel`, `EmptyingBlock`, and `TakeOver` with its `Answer`s, the page of what takes over the phone |
 | `Insets.kt` | `pageTop` and `pageBottom`: where a page starts and ends, clear of the bars of the system |
 | `PhoneTheme.kt` | `PhoneTheme`, which is `BriseTheme` with the preferences the whole phone has. Every app but Home uses it. |
-| `Pivot.kt` | `Pivot`, the page with sections side by side |
+| `Pivot.kt` | `Pivot`, the page with sections side by side. A section out of sight is not started: what counts or listens in it follows `LocalLifecycleOwner`, and waits |
 | `BriseTokens.kt`, `BriseIcons.kt` | Generated, from [the tokens](../tokens/README.md) and [the icons](../icons/README.md) |
 
 How each component must look and behave is in [components.md](../../docs/brise/components.md). The page describes the design; this library follows it.

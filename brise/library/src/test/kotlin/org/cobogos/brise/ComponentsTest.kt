@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsOn
@@ -23,6 +24,8 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -97,6 +100,19 @@ class ComponentsTest {
         compose.onNodeWithText("Sounds").performClick()
         compose.waitForIdle()
         assertEquals(3, state.currentPage)
+    }
+
+    @Test
+    fun `a section of a pivot runs only while it is in sight`() {
+        val sections = arrayOfNulls<Lifecycle>(3)
+        val pages = List(3) { n -> PivotSection(BriseIcons.Bell, "$n") { sections[n] = LocalLifecycleOwner.current.lifecycle } }
+        fun runs() = sections.map { it?.currentState?.isAtLeast(Lifecycle.State.STARTED) == true }
+        compose.setContent { BriseTheme { Pivot("sounds", pages) } }
+        compose.runOnIdle { assertEquals(listOf(true, false, false), runs()) }
+        compose.onRoot().performTouchInput { down(center); moveBy(Offset(-width / 3f, 0f)) }
+        compose.runOnIdle { assertEquals("half way, both are in sight", listOf(true, true, false), runs()) }
+        compose.onRoot().performTouchInput { moveBy(Offset(-width / 3f, 0f)); up() }
+        compose.runOnIdle { assertEquals(listOf(false, true, false), runs()) }
     }
 
     @Test

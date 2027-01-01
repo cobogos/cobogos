@@ -21,6 +21,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +44,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.rememberLifecycleOwner
+import kotlin.math.abs
 import kotlin.math.floor
 import kotlinx.coroutines.launch
 
@@ -132,7 +138,13 @@ fun Pivot(title: String, sections: List<PivotSection>, modifier: Modifier = Modi
                     clipRect(top = headHeight - range() * fold()) { this@drawWithContent.drawContent() }
                 },
                 key = { it },
-            ) { page -> Page(sections[page], scrolls[page], headHeight) }
+            ) { page ->
+                // The pager keeps the sections beside this one ready. Until one shows, it is not started,
+                // so what counts or listens there waits, as it does when the whole app is out of sight.
+                val seen by remember(state, page) { derivedStateOf { abs(state.getOffsetDistanceInPages(page)) < 1f } }
+                val owner = rememberLifecycleOwner(if (seen) Lifecycle.State.RESUMED else Lifecycle.State.CREATED)
+                CompositionLocalProvider(LocalLifecycleOwner provides owner) { Page(sections[page], scrolls[page], headHeight) }
+            }
         }.map { it.measure(constraints) }
 
         layout(constraints.maxWidth, constraints.maxHeight) {
