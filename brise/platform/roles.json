@@ -198,6 +198,7 @@
         "config_dialogCornerRadius": "radius.surface",
         "config_bottomDialogCornerRadius": "radius.surface",
         "config_buttonCornerRadius": "radius.control",
+        "notification_action_button_radius": "radius.control",
         "brise_radius_inner": "radius.inner"
       }
     },
