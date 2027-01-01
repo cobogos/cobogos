@@ -11,6 +11,7 @@ import org.cobogos.home.grid.dropped
 import org.cobogos.home.grid.layoutOf
 import org.cobogos.home.grid.mosaicOf
 import org.cobogos.home.grid.nearest
+import org.cobogos.home.grid.resized
 import org.cobogos.home.grid.rows
 import org.cobogos.home.grid.spot
 import org.cobogos.home.grid.withoutEmptyRows
@@ -108,10 +109,15 @@ class PlacementTest {
     }
 
     @Test
-    fun `a tile wider than a small one starts at every other column`() {
-        val layout = layoutOf(grid(tile("a", Medium, 0, 0), tile("b", Small, 2, 0)).tiles, 4)
-        assertEquals(listOf(0, 0, 2, 2), listOf(0.4f, 0.9f, 1.1f, 2.4f).map { layout.nearest(id("a"), it, 0f, 4).column })
-        assertEquals(listOf(0, 1, 1, 2), listOf(0.4f, 0.9f, 1.1f, 2.4f).map { layout.nearest(id("b"), it, 0f, 4).column })
+    fun `at six across, a wide tile goes between two pairs of small ones, and only if aimed there`() {
+        fun at(name: String, size: TileSize, column: Int, row: Int) = PinnedTile(id(name), size, spots = mapOf(6 to Spot(column, row)))
+        val start = layoutOf(listOf(at("a", Small, 0, 0), at("b", Small, 0, 1), at("w", Wide, 2, 0), at("c", Small, 0, 2), at("d", Small, 1, 2)), 6)
+        assertEquals(Spot(1, 0), start.nearest(id("w"), 1.1f, 0f, 6))
+        assertEquals("rather aligned", Spot(2, 0), start.nearest(id("w"), 1.6f, 0f, 6))
+        val done = start.dropped(id("w"), Spot(1, 0), 6).withoutEmptyRows()
+            .dropped(id("c"), Spot(5, 0), 6).withoutEmptyRows().dropped(id("d"), Spot(5, 1), 6).withoutEmptyRows()
+        assertEquals(mapOf(id("a") to Spot(0, 0), id("w") to Spot(1, 0), id("c") to Spot(5, 0), id("b") to Spot(0, 1), id("d") to Spot(5, 1)), done.mapValues { it.value.spot })
+        assertEquals("and grows where it is", Spot(1, 0), done.resized(id("w"), Large, 6).getValue(id("w")).spot)
     }
 
     @Test

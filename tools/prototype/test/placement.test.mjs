@@ -38,3 +38,14 @@ test("the aim keeps its place when the finger is between two", () => {
   assert.deepEqual({ ...nearest(layout, "a", 1.5, 0, 4, { column: 1, row: 0 }) }, { column: 1, row: 0 });
   assert.deepEqual({ ...nearest(layout, "a", 1.5, 0, 4, { column: 2, row: 0 }) }, { column: 2, row: 0 });
 });
+
+test("at six across, a Wide Tile goes between two pairs of Small ones, and is left there only if aimed there", () => {
+  const start = grid(6, ["a", "small", 0, 0], ["b", "small", 0, 1], ["w", "wide", 2, 0], ["c", "small", 0, 2], ["d", "small", 1, 2]);
+  assert.deepEqual({ ...nearest(start, "w", 1.1, 0, 6) }, { column: 1, row: 0 });
+  assert.deepEqual({ ...nearest(start, "w", 1.6, 0, 6) }, { column: 2, row: 0 });
+  const moved = drop(start, "w", 1, 0, 6);
+  assert.deepEqual(at(moved), { a: [0, 0], b: [0, 1], c: [0, 2], d: [1, 2], w: [1, 0] });
+  const done = drop(drop(moved, "c", 5, 0, 6), "d", 5, 1, 6);
+  assert.deepEqual(at(done), { a: [0, 0], b: [0, 1], c: [5, 0], d: [5, 1], w: [1, 0] });
+  assert.deepEqual(at(resized(done, "w", "large", 6)).w, [1, 0], "and grows where it is");
+});

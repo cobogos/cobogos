@@ -16,8 +16,8 @@ val Layout.rows: Int get() = values.maxOfOrNull { it.bottom } ?: 0
 private val readingOrder = compareBy<Map.Entry<TileId, Cell>>({ it.value.row }, { it.value.column })
 private fun Layout.inReadingOrder(): Layout = entries.sortedWith(readingOrder).associate { it.toPair() }
 
-/** A Tile wider than a Small one starts at every other column, so that no strip too narrow for it is left beside it. */
-private fun columnFor(column: Int, size: TileSize, units: Int) = (if (size.across > 1) column / 2 * 2 else column).coerceIn(0, units - size.across)
+/** Whether a Tile there leaves a strip beside it that only Small ones fit in. The user may want one. The grid never makes one by itself. */
+private fun leavesStrip(column: Int, across: Int) = across > 1 && column % 2 == 1
 
 /**
  * The layout of a grid [units] wide. A Tile is where the user left it. A grid nobody has arranged at
@@ -63,6 +63,9 @@ fun Layout.withoutEmptyRows(): Layout {
 /** How much further away, in units, a place may be and still be chosen over one where the others must go down. */
 private const val PUSHING = 0.5f
 
+/** How much further away an aligned place may be and still be chosen over one that leaves a strip. */
+private const val STRIP = 0.25f
+
 /** How much nearer another place must be to take over from the one already aimed at, so a finger between two does not flicker. */
 private const val STAYING = 0.2f
 
@@ -73,19 +76,18 @@ private const val STAYING = 0.2f
 fun Layout.nearest(id: TileId, across: Float, down: Float, units: Int, current: Spot? = null): Spot {
     val from = getValue(id)
     val others = this - id
-    val step = if (from.across > 1) 2 else 1
     val (lastColumn, lastRow) = units - from.across to others.rows
     val x = across.coerceIn(0f, lastColumn.toFloat())
     val y = down.coerceIn(0f, lastRow.toFloat())
-    val column = floor(x / step).toInt() * step
+    val column = floor(x).toInt()
     val row = floor(y).toInt()
-    val near = (row - 1..row + 2).flatMap { listOf(Spot(column, it), Spot(column + step, it)) }
+    val near = (row - 1..row + 2).flatMap { listOf(Spot(column, it), Spot(column + 1, it)) }
     return near.filter { it.column <= lastColumn && it.row in 0..lastRow }.minBy { spot ->
         val to = from.copy(column = spot.column, row = spot.row)
         val under = others.filterValues(to::overlaps)
         // To land across the edge of another Tile disturbs it as much as to push it down.
         val pushes = !trades(from, to, under.values) && (!under.values.all(to::holds) || others.roomFor(under, from, to, units).size < under.size)
-        hypot(spot.column - x, spot.row - y) + (if (pushes) PUSHING else 0f) - (if (spot == current) STAYING else 0f)
+        hypot(spot.column - x, spot.row - y) + (if (pushes) PUSHING else 0f) + (if (leavesStrip(spot.column, from.across)) STRIP else 0f) - (if (spot == current) STAYING else 0f)
     }
 }
 
@@ -105,9 +107,9 @@ private fun Layout.roomFor(under: Layout, from: Cell, to: Cell, units: Int): Lay
     val (lowest, reach) = maxOf(rows, from.bottom) to maxOf(to.down, 2)
     val found = LinkedHashMap<TileId, Cell>()
     for ((id, cell) in under.entries.sortedByDescending { it.value.across * it.value.down }) {
-        val step = if (cell.across > 1) 2 else 1
+        val columns = (0..units - cell.across).filter { it == cell.column || !leavesStrip(it, cell.across) }
         val free = (maxOf(0, cell.row - reach)..minOf(lowest - cell.down, cell.row + reach))
-            .flatMap { row -> (0..units - cell.across step step).map { cell.copy(column = it, row = row) } }
+            .flatMap { row -> columns.map { cell.copy(column = it, row = row) } }
             .filter { place -> taken.none(place::overlaps) }
         val nearest = free.minWithOrNull(compareBy({ !from.holds(it) }, { hypot((it.column - cell.column).toFloat(), (it.row - cell.row).toFloat()) })) ?: continue
         found[id] = nearest
@@ -136,6 +138,7 @@ fun Layout.dropped(id: TileId, spot: Spot, units: Int): Layout {
 /** What the grid becomes with a Tile of another size in the same place. It never leaves the grid, and the others go down if they must. */
 internal fun Layout.resized(id: TileId, size: TileSize, units: Int): Layout {
     val cell = this[id] ?: return this
-    val grown = Cell(columnFor(cell.column, size, units), cell.row, size.across, size.down)
+    val column = if (size.across == cell.across || !leavesStrip(cell.column, size.across)) cell.column else cell.column - 1
+    val grown = Cell(column.coerceIn(0, units - size.across), cell.row, size.across, size.down)
     return (mapOf(id to grown) + (this - id)).settled().withoutEmptyRows().inReadingOrder()
 }

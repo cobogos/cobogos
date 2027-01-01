@@ -143,7 +143,7 @@ Where a Tile goes, decided by the maintainer on 2027-01-01 after using the first
 
 - **It lands where it is dropped, and nobody moves but the Tiles under it.** If they fit in the place it left, and that place is beside the new one or right above or below it, they trade with it. Otherwise each goes into what is free of the place it left, on the other side too, or else to the nearest free place, no more than about the height of the Tile away. Only a Tile that finds none goes down, as far as it must. Nobody is sent far away.
 - **It aims for the place that disturbs least.** Between places about as near, one that is free or trades comes before one that pushes the others down. To go between two Tiles, it is taken right between them. Halfway between two places, it keeps the one it already had.
-- **A Tile wider than a Small one starts at every other column.** Anywhere else it would leave a strip on each side that only Small tiles fit in.
+- **A Tile starts at any column, and rather at an aligned one.** A Tile wider than a Small one at an odd column leaves a strip beside it that only Small tiles fit in. The user may want it, as in a Wide Tile between two pairs of Small ones at six across, and gets it by taking the Tile right there. The grid never makes one by itself: what makes room, grows, or is pinned goes to an aligned column. Until 2027-01-01 the strip was not allowed at all.
 - **The lowest place is the row right below the last Tile.**
 - **Taking it back undoes it.** What the others do is worked out from the grid as it was when the Tile was picked up.
 - **Changing its size keeps its place**, moved back inside if it would leave the grid. Going through the sizes and back to the first puts the others back too.

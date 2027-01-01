@@ -12,7 +12,9 @@ window.brisePlacement = (() => {
   const rows = (layout) => Math.max(0, ...[...layout.values()].map((cell) => cell.row + cell.down));
   const inOrder = (layout) => new Map([...layout].sort(([, a], [, b]) => a.row - b.row || a.column - b.column));
   const without = (layout, ids) => new Map([...layout].filter(([id]) => !ids.includes(id)));
-  const step = (across) => (across > 1 ? 2 : 1);   // a Tile wider than a Small one starts at every other column
+  const ODD = 0.25;      // how much further an aligned place may be and still win over one that leaves a strip only Small Tiles fit in
+  const step = (across) => (across > 1 ? 2 : 1);   // where a Tile goes by itself: the user can also leave a strip, and the grid never does
+  const leavesStrip = (column, across) => across > 1 && column % 2 === 1;
   const away = (a, b) => Math.hypot(a.column - b.column, a.row - b.row);
 
   /** The first free place from a row on, looking at the columns one by one or as the Tile starts. */
@@ -75,7 +77,8 @@ window.brisePlacement = (() => {
     for (const [id, cell] of [...under].sort(([, a], [, b]) => b.across * b.down - a.across * a.down)) {
       let best = null;
       for (let row = Math.max(0, cell.row - reach); row <= Math.min(lowest - cell.down, cell.row + reach); row++) {
-        for (let column = 0; column + cell.across <= units; column += step(cell.across)) {
+        for (let column = 0; column + cell.across <= units; column++) {
+          if (leavesStrip(column, cell.across) && column !== cell.column) continue;
           const place = { ...cell, column, row };
           if (taken.some((other) => overlaps(other, place))) continue;
           const score = (holds(from, place) ? 0 : 1000) + away(place, cell);
@@ -96,16 +99,16 @@ window.brisePlacement = (() => {
     const [lastColumn, lastRow] = [units - from.across, rows(others)];
     const x = Math.min(Math.max(across, 0), lastColumn);
     const y = Math.min(Math.max(down, 0), lastRow);
-    const left = Math.floor(x / step(from.across)) * step(from.across);
+    const left = Math.floor(x);
     let best = null;
     for (let row = Math.floor(y) - 1; row <= Math.floor(y) + 2; row++) {
-      for (const column of [left, left + step(from.across)]) {
+      for (const column of [left, left + 1]) {
         if (column > lastColumn || row < 0 || row > lastRow) continue;
         const to = { ...from, column, row };
         const under = beneath(others, to);
         const cells = [...under.values()];
         const pushes = !trades(from, to, cells) && (!cells.every((cell) => holds(to, cell)) || roomFor(others, under, from, to, units).size < under.size);
-        const score = Math.hypot(column - x, row - y) + (pushes ? PUSHING : 0) - (current?.column === column && current.row === row ? STAYING : 0);
+        const score = Math.hypot(column - x, row - y) + (pushes ? PUSHING : 0) + (leavesStrip(column, from.across) ? ODD : 0) - (current?.column === column && current.row === row ? STAYING : 0);
         if (!best || score < best.score) best = { score, spot: { column, row } };
       }
     }
@@ -130,7 +133,7 @@ window.brisePlacement = (() => {
   function resized(layout, id, size, units) {
     const cell = layout.get(id);
     const [across, down] = SIZES[size];
-    const column = Math.min(across > 1 ? Math.floor(cell.column / 2) * 2 : cell.column, units - across);
+    const column = Math.min(across > 1 && across !== cell.across ? Math.floor(cell.column / 2) * 2 : cell.column, units - across);
     return inOrder(withoutEmptyRows(settled(new Map([[id, { column, row: cell.row, across, down }], ...without(layout, [id])]))));
   }
 
