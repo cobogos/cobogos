@@ -47,6 +47,5 @@ All of this is in the prototype, where nothing is checked for real: any four dig
 - Hiding the line of the pattern, as Android offers.
 - Where the sensor is on each phone, and what a fingerprint that is not recognized shows on the lock screen itself.
 - The PIN of the SIM card, the restart that asks for the password even with a fingerprint, and more than one user.
-- The keyboard, which is not drawn in Brise.
 - Which app supplies the temperature. The vanilla image has no weather app, and without one the line shows only the date.
 - How the media controls are drawn: the prototype does not have them yet.

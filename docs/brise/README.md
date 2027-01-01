@@ -43,6 +43,7 @@ Mock-ups and the Brise prototype are written in English. Layouts must also hold 
 | [Clock](./clock.md) | Built in the prototype and for Android; what is open is listed there |
 | [Camera](./camera.md) | Designed and built in the prototype; what is open is listed there |
 | [Phone](./phone.md) | Designed and built in the prototype; what is open is listed there |
+| [Keyboard](./keyboard.md) | Decided; drawn on the phone only, the prototype has none. What is open is listed there |
 | [Motion](./motion.md) | Decided; values accepted for the first version, to be tuned further on a real device |
 | [Icons](./icons.md) | Decided |
 | [Sound](./sound.md) | Decided, except the sounds themselves |
