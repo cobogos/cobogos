@@ -1,0 +1,6 @@
+{
+  "package": "org.cobogos.clock",
+  "granted": {
+    "android.permission.POST_NOTIFICATIONS": "An alarm shows itself through a notification, and could not without it."
+  }
+}

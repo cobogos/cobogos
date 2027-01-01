@@ -99,7 +99,7 @@ jobs:
       - name: Tests, with every screenshot compared to its reference
         run: ./gradlew verifyRoborazziDebug testDebugUnitTest --continue
       - name: The apps, as they go into the image
-        run: ./gradlew :home:assembleRelease :tiles:sample:assembleDebug
+        run: ./gradlew :home:assembleRelease :clock:assembleRelease :tiles:sample:assembleDebug
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
