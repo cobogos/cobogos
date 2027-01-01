@@ -4,8 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.WindowInsets
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,8 +19,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import org.cobogos.brise.BrisePreferences
@@ -28,6 +34,7 @@ import org.cobogos.home.apps.webSearch
 import org.cobogos.home.apps.byLetter
 import org.cobogos.home.grid.TileGridState
 import org.cobogos.home.grid.TileId
+import org.cobogos.home.ui.AppList
 import org.cobogos.home.ui.HomeActions
 import org.cobogos.home.ui.HomeScreen
 import org.cobogos.home.ui.HomeUi
@@ -92,6 +99,35 @@ class HomeScreenTest {
         compose.runOnUiThread { ui.returned = true }
         compose.waitForIdle()
         assertEquals(TileMotion.Phase.Still, ui.motion.phase)
+    }
+
+    @Test
+    fun `a tile held at the bottom comes up with its controls, above the command bar`() {
+        show()
+        tile("Calendar").performTouchInput { longClick(Offset(centerX, height * 0.3f)) }
+        compose.waitForIdle()
+        val control = tile("Change the size of Calendar").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val bar = compose.onNodeWithText("Static").getUnclippedBoundsInRoot()
+        assertTrue("$control over $bar", control.bottom <= bar.top)
+        compose.runOnIdle { ui.letGo() }
+        tile("Settings").performTouchInput { longClick() }
+        compose.waitForIdle()
+        val edge = compose.onRoot().getUnclippedBoundsInRoot().right
+        assertTrue("beside the edge, whole", tile("Unpin Settings").getUnclippedBoundsInRoot().right <= edge)
+    }
+
+    @Test
+    fun `nothing of the app list passes under the status bar`() {
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.WindowInsets(WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 80, 0, 0)).build())) {
+                BriseTheme(BrisePreferences(motion = MotionLevel.Reduced)) { AppList(state.letters, null, {}, {}) }
+            }
+        }
+        compose.onNodeWithText("apps").assertIsDisplayed()
+        compose.onNodeWithText("Camera").performTouchInput { swipe(center, center - Offset(0f, 380f), 1_000) }
+        compose.waitForIdle()
+        val tops = Samples.apps.flatMap { compose.onAllNodesWithText(it.name).fetchSemanticsNodes() }.map { it.boundsInRoot }.filter { it.height > 0 }.map { it.top }
+        assertTrue("$tops", tops.isNotEmpty() && tops.all { it >= 80f })
     }
 
     @Test

@@ -10,7 +10,11 @@ import androidx.compose.ui.unit.max
 
 /** Where a page starts: below the status bar, and never closer to the top than the design asks. */
 @Composable
-fun pageTop(): Dp = max(Brise.tokens.space8, WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + Brise.tokens.space3)
+fun pageTop(): Dp = max(Brise.tokens.space8, statusTop() + Brise.tokens.space3)
+
+/** The room the status bar takes. What scrolls ends below it, so that nothing passes under its icons. */
+@Composable
+fun statusTop(): Dp = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
 /** The room the navigation bar takes. A page draws behind it and ends its content above it. */
 @Composable

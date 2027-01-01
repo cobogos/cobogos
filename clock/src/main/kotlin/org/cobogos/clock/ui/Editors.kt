@@ -44,6 +44,7 @@ import org.cobogos.brise.Text
 import org.cobogos.brise.Wheel
 import org.cobogos.brise.pageBottom
 import org.cobogos.brise.pageTop
+import org.cobogos.brise.statusTop
 import org.cobogos.clock.Alarm
 import org.cobogos.clock.R
 
@@ -52,7 +53,7 @@ import org.cobogos.clock.R
 private fun Editor(title: String, commands: List<Command>, content: @Composable ColumnScope.() -> Unit) {
     val tokens = Brise.tokens
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = tokens.space5, top = pageTop(), end = tokens.space5, bottom = tokens.space6), Arrangement.spacedBy(tokens.space6)) {
+        Column(Modifier.weight(1f).padding(top = statusTop()).verticalScroll(rememberScrollState()).padding(start = tokens.space5, top = pageTop() - statusTop(), end = tokens.space5, bottom = tokens.space6), Arrangement.spacedBy(tokens.space6)) {
             Text(title, Modifier.semantics { heading() }, tokens.typeDisplay, maxLines = 1)
             content()
         }

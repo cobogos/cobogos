@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -49,7 +50,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlin.math.roundToInt
 import org.cobogos.brise.Brise
@@ -102,6 +105,7 @@ fun TileGrid(
     onResize: (TileId) -> Unit,
     modifier: Modifier = Modifier,
     viewport: Int = 0,
+    above: Dp = 0.dp,
     onPlaced: (Map<TileId, Cell>) -> Unit = {},
 ) = BoxWithConstraints(modifier.fillMaxWidth()) {
     val tokens = Brise.tokens
@@ -132,6 +136,17 @@ fun TileGrid(
         val under = currentPlaces.entries.find { (id, cell) -> id != dragged && rectOf(cell).contains(finger) }?.key
         if (under != null && under != passed) move(dragged, under)
         passed = under
+    }
+
+    // Holding a Tile brings the Command Bar, and the page gets shorter: the Tile and its controls must not end up under it.
+    val resting = arrangement.held.takeIf { arrangement.dragged == null }
+    LaunchedEffect(resting, viewport, mosaic) {
+        val cell = currentPlaces[resting] ?: return@LaunchedEffect
+        if (viewport == 0) return@LaunchedEffect
+        val end = with(density) { (above + tokens.sizeTileControl * CONTROL_OUTSIDE).toPx() } + rectOf(cell).bottom
+        val hidden = end - scroll.value - viewport
+        if (hidden <= 0) return@LaunchedEffect
+        if (tokens.motion == MotionLevel.Reduced) scroll.scrollBy(hidden) else scroll.animateScrollBy(hidden)
     }
 
     // Near the top or the bottom of the screen the grid scrolls along with the Tile.
@@ -241,8 +256,10 @@ fun TileGrid(
                     }
                     if (isHeld && !isDragged) {
                         val outside = tokens.sizeTileControl * CONTROL_OUTSIDE
-                        TileControl(BriseIcons.Unpin, stringResource(R.string.unpin_named, model.app.name), { onUnpin(id) }, Modifier.align(Alignment.TopEnd).offset(outside, -outside))
-                        TileControl(BriseIcons.Resize, stringResource(R.string.resize_named, model.app.name), { onResize(id) }, Modifier.align(Alignment.BottomEnd).offset(outside, outside))
+                        // Beside the edge of the screen there is less room than that.
+                        val aside = if (mosaic.cells[index].right == units) tokens.space1 else outside
+                        TileControl(BriseIcons.Unpin, stringResource(R.string.unpin_named, model.app.name), { onUnpin(id) }, Modifier.align(Alignment.TopEnd).offset(aside, -outside))
+                        TileControl(BriseIcons.Resize, stringResource(R.string.resize_named, model.app.name), { onResize(id) }, Modifier.align(Alignment.BottomEnd).offset(aside, outside))
                     }
                 }
             }

@@ -8,7 +8,7 @@ Discreet, as in Windows Phone. The clock is always visible, at the right, with t
 
 Swiping down from the status bar, or tapping it, opens the action center. Swiping up on the action center, the back action, or the home action closes it.
 
-The status bar has no background of its own: it sits over whatever is on screen, so the wallpaper of Home runs behind it.
+The status bar has no background of its own: it sits over whatever is on screen, so the wallpaper of Home runs behind it. Text never does: what scrolls ends below the status bar. Only the Tiles go up behind it, and then it is read over them.
 
 **It can always be read.** Its icons and its clock are dark over what is light and light over what is dark:
 

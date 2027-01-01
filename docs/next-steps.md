@@ -66,6 +66,7 @@ Measured on the emulator on 2027-01-01, as the time the main thread worked in ea
 |---|---|---|---|---|
 | Home, opening an app and coming back | 95 | 0.5 ms | 8.1 ms | 1 |
 | Home, scrolling the Tile Grid | 120 | 0.9 ms | 4.2 ms | 0 |
+| Home, one Tile counting and three turning over together, in 12 s | 63 | 1.2 ms | 6.8 ms | 0 |
 | Home, scrolling the App List | 153 | 1.3 ms | 5.1 ms | 0 |
 | Action Center, scrolling 12 notifications | 226 | 0.9 ms | 3.1 ms | 0 |
 | Settings, scrolling the first page | 211 | 0.4 ms | 1.5 ms | 0 |
@@ -80,7 +81,7 @@ Starting, the emulator was ready 10.3 s after it was turned on and showed the lo
 
 Seen and not yet right: the inner pages of Settings have their title in another weight and with a capital, and the volume icons of Android; in setup, "Internet" and "Set a PIN" have a capital and the other titles do not.
 
-Still to look at: in Home, several Tiles changing at once; the Soft and Classic corners of everything above; and what the Brise library costs by itself.
+Still to look at: what the Brise library costs by itself. The Soft and Classic corners were looked at in Home, the Personalization, Settings, Clock, the Action Center, and multitasking, in the dark theme.
 
 ### Measure the wallpaper inside the Tiles on a phone
 

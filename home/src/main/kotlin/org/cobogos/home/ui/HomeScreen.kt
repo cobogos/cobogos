@@ -261,6 +261,7 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
                     onUnpin = { actions.unpin(it); ui.letGo() },
                     onResize = actions::resize,
                     viewport = viewport,
+                    above = pageTop(),
                     onPlaced = { places = it },
                 )
             }

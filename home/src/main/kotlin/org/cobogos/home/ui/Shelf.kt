@@ -24,6 +24,7 @@ import org.cobogos.brise.ListItem
 import org.cobogos.brise.Overline
 import org.cobogos.brise.pageBottom
 import org.cobogos.brise.pageTop
+import org.cobogos.brise.statusTop
 import org.cobogos.home.R
 import org.cobogos.home.apps.App
 import org.cobogos.home.apps.Person
@@ -54,10 +55,10 @@ fun Shelf(
     Column(
         modifier
             .fillMaxSize()
-            .padding(bottom = pageBottom())
+            .padding(top = statusTop(), bottom = pageBottom())
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(start = tokens.space5, top = pageTop(), end = tokens.space5, bottom = tokens.space6),
+            .padding(start = tokens.space5, top = pageTop() - statusTop(), end = tokens.space5, bottom = tokens.space6),
         Arrangement.spacedBy(tokens.space3),
     ) {
         Overline(stringResource(R.string.search))
