@@ -62,6 +62,8 @@ Decided by the maintainer on 2027-01-01: every feature and every screen is check
 | Memory | Is a picture kept larger than it is shown, or kept after it left the screen? | `dumpsys meminfo <package>`, before, during, and after |
 | Battery | What goes on with the screen off? Does it ask again and again for what Android could announce? | `dumpsys batterystats`, `dumpsys alarm`, `dumpsys jobscheduler` |
 
+**Count the work of a frame, and not only the late frames.** On the emulator a frame is late for reasons that are not ours: the first one after a window appears waits some 20 ms for its surface. A Perfetto recording with `sched/sched_switch` and the `view` and `gfx` categories tells the time the main thread worked from the time it waited. The work has to stay under 8 ms in every frame, which is a whole frame at 120 Hz.
+
 **It passes** when it is no worse than what it is compared with, or when the cost is known and the maintainer accepts it. A cost the user can avoid, by choosing another option, is said in one line under that option.
 
 Write the numbers, the device they came from, and what was not measured in the pull request. Numbers from the emulator only compare one version with another; how long a battery lasts counts only on a phone. Until there is a phone, say that it was not measured.

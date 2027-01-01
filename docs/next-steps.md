@@ -60,6 +60,20 @@ Asked for by the maintainer: part by part and screen by screen, against the prot
 | 5. Setup, the navigation bar, and the boot | Time to start, and what stays in memory after setup |
 | 6. The Brise library | What every screen above shares: a cost here is paid everywhere |
 
+Measured on the emulator on 2027-01-01, as the time the main thread worked in each frame. Nothing was measured on a phone.
+
+| What | Frames | Average | Longest | Over 8 ms |
+|---|---|---|---|---|
+| Home, opening an app and coming back | 95 | 0.5 ms | 8.1 ms | 1 |
+| Home, scrolling the Tile Grid | 120 | 0.9 ms | 4.2 ms | 0 |
+| Action Center, scrolling 12 notifications | 226 | 0.9 ms | 3.1 ms | 0 |
+| Settings, scrolling the first page | 211 | 0.4 ms | 1.5 ms | 0 |
+| Clock, swiping between its pages | 156 | 1.8 ms | 7.5 ms | 0 |
+
+Opening the Action Center, the heaviest frame has 6 ms of work. With nothing happening, SystemUI worked 3 ms in 15 s. From nothing, Settings opens in 294 ms and Clock in 184 ms.
+
+Still to look at: in Home, several Tiles changing at once, the App List, and starting; in Settings, the pages inside each category; in Clock, the stopwatch, the timer, and the alarm; and everything from setup on.
+
 ### Measure the wallpaper inside the Tiles on a phone
 
 Asked for by the maintainer. On the emulator the two [Wallpaper Places](./brise/tile-grid.md#wallpaper-place) [cost the same](../home/README.md#what-it-costs). If on a phone the one inside the Tiles is worse, the setting says so to the user, in a line under it.
