@@ -242,6 +242,8 @@
         "notification_scrim_corner_radius": "radius.surface",
         "ongoing_activity_chip_corner_radius": "radius.control",
         "ongoing_appops_chip_bg_corner_radius": "radius.control",
+        "ongoing_activity_chip_corner_radius": "radius.control",
+        "ongoing_appops_chip_bg_corner_radius": "radius.control",
         "overlay_action_container_corner_radius": "radius.surface",
         "overlay_button_corner_radius": "radius.control",
         "overlay_qs_layout_brightness_rounded_corner": "radius.control",

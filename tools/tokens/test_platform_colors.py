@@ -33,6 +33,20 @@ class PlatformColors(unittest.TestCase):
         self.assertEqual(sum("accent_" in name for name in folders), 11)
         self.assertEqual(sum("corner_" in name for name in folders), 2 * len(self.roles["shapes"]))
 
+    def test_a_color_of_both_themes_is_written_for_the_dark_one_too(self):
+        files = platform_colors.outputs()
+        for folder in ("framework/res", "framework/overlays/accent_mare/res"):
+            night = files[f"{folder}/values-night/brise_colors.xml"]
+            self.assertIn('name="system_primary_fixed_dim"', night)
+            self.assertIn('name="system_accent1_200"', night)
+            self.assertNotIn("_light", night)
+
+    def test_a_color_that_is_the_same_in_both_themes_covers_the_names_of_each(self):
+        colors = platform_colors.outputs()["framework/res/values/brise_colors.xml"]
+        for name in ("system_primary_fixed_dim", "system_primary_fixed_dim_light", "system_primary_fixed_dim_dark", "system_on_primary_fixed_dark"):
+            self.assertIn(f'name="{name}"', colors)
+        self.assertNotIn("system_notification_accent_color_dark", colors)
+
     def test_every_token_exists(self):
         values = brise.resolve(self.doc, {})
         for name, token, _ in platform_colors.entries(self.roles):

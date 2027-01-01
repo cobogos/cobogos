@@ -26,7 +26,9 @@ def entries(roles):
     for role, token in roles["themed"].items():
         found += [(f"system_{role}_light", token, "light"), (f"system_{role}_dark", token, "dark")]
     for role, token in roles["fixed"].items():
-        found.append((f"system_{role}", token, None))
+        # Android has the color by its name and, for its own screens, once more for each theme. Only this one is single.
+        ends = ("",) if role == "notification_accent_color" else ("", "_light", "_dark")
+        found += [(f"system_{role}{end}", token, None) for end in ends]
     for ramp, steps in roles["ramps"].items():
         for step, token in steps.items():
             found += [(f"system_{ramp}_{step}{end}", token, None) for end in ("", "_light", "_dark")]
@@ -48,6 +50,14 @@ def resources(kind, values):
     return "\n".join(['<?xml version="1.0" encoding="utf-8"?>', f"<!-- {GENERATED} -->", "<resources>", *lines, "</resources>"]) + "\n"
 
 
+def written(folder, kind, values):
+    """The files of one package. Android has a second value, for the dark theme, of every color whose name
+    does not say its theme, and that one wins over ours unless ours is there too."""
+    files = {f"{folder}/values/brise_{kind}s.xml": resources(kind, values)}
+    both = {name: value for name, value in values.items() if kind == "color" and not name.endswith(("_light", "_dark"))}
+    return files | ({f"{folder}/values-night/brise_{kind}s.xml": resources(kind, both)} if both else {})
+
+
 def outputs():
     """Return {path under brise/platform/: content}. An overlay holds only what its choice changes."""
     doc = brise.load(brise.DEFAULT_RESOLVER)
@@ -56,11 +66,11 @@ def outputs():
     work = [("framework", "accent", "color", colors, roles)] + [(app, "corner", "dimen", shapes, group) for app, group in roles["shapes"].items()]
     for app, preference, kind, read, source in work:
         factory = read(doc, source, {})
-        files[f"{app}/res/values/brise_{kind}s.xml"] = resources(kind, factory)
+        files |= written(f"{app}/res", kind, factory)
         for choice in doc.modifiers[preference].contexts:
             if choice != doc.modifiers[preference].default:
                 own = {name: value for name, value in read(doc, source, {preference: choice}).items() if value != factory[name]}
-                files[f"{app}/overlays/{preference}_{choice}/res/values/brise_{kind}s.xml"] = resources(kind, own)
+                files |= written(f"{app}/overlays/{preference}_{choice}/res", kind, own)
     return files
 
 
