@@ -43,12 +43,17 @@ All of this is in the prototype, where nothing is checked for real: any four dig
 
 ## In the image
 
-The lock screen, the swipe, the PIN, the pattern, and the password are built, in the [fork of `frameworks/base`](https://github.com/cobogos/android_frameworks_base): `LockScreen.kt`, `Unlock.kt`, and `UnlockWall.kt`, in `packages/SystemUI/src/org/cobogos/systemui`. They change how the views of Android are drawn, and not how what is typed or drawn is checked. The fingerprint, the face, and the PIN of the SIM card are still the screens of Android.
+The lock screen, the swipe, the PIN, the pattern, the password, the fingerprint, and the face are built, in the [fork of `frameworks/base`](https://github.com/cobogos/android_frameworks_base): `LockScreen.kt`, `Unlock.kt`, `UnlockWall.kt`, and `SensorBlock.kt`, in `packages/SystemUI/src/org/cobogos/systemui`. They change how the views of Android are drawn, and not how what is typed or drawn is checked. The PIN of the SIM card is still the screen of Android.
 
 - Android answers on the last digit only for a PIN of six digits or more, and only when the user turns that on. It shows the number of blocks only for a PIN of six. A PIN of four always needs OK, which the maintainer decided to keep on 2027-01-02: to answer on the last digit, the phone would have to tell whoever holds it how many digits there are.
 - A wrong pattern leaves the wall at once, instead of staying to be read for two seconds as in Android. One of fewer than four blocks is not counted as a try: the wall only shakes.
 - With the option of Android that hides the pattern, no block lights and no line is drawn.
 - During the wait the keyboard leaves, and it comes back with the field.
+- A fingerprint that is not recognized says so in the line at the bottom, and the third one in a row asks for the PIN, the pattern, or the password. A face that is not recognized says so in the same line.
+- Under the finger, a white circle covers the block: it is the light that an optical sensor reads by. The waves of Android around it are gone.
+- The size and the place of the block of the fingerprint are those of the sensor, which the maker of the phone says. The block of the face is 72 dp, over the line at the bottom.
+- With a sensor under the glass and a face enrolled, the block is the one of the fingerprint.
+- Android opens the phone as soon as it knows a face. In CobogOS the lock screen stays until the swipe, and the user can choose the other in Settings.
 - The lock screen stays upright, so Android's layouts for a phone on its side are turned off.
 
 ### What it costs
@@ -60,12 +65,16 @@ Measured on the emulator on 2027-01-02, as the work of the main thread of System
 | A PIN is typed, and the phone opens | 1.3 ms | 12.4 ms, when the screen of the PIN opens |
 | A pattern is drawn, and the phone opens | 1.1 ms | 20.8 ms, when the phone opens: the cards are measured again |
 | A password is typed, and the phone opens | 1.2 ms | 19.2 ms, when the screen wakes |
+| A fingerprint is refused, another is accepted, and the phone opens | 0.7 ms | 19.7 ms, when the phone opens: the navigation buttons are drawn again |
+| A face is recognized, and a swipe opens the phone | 0.7 ms | 17.3 ms, when the screen wakes |
 
-No frame passes the limit of 8 ms while the finger draws or types. Four do in each of the last two, all when one screen gives way to another.
+No frame passes the limit of 8 ms while the finger draws or types. Four do with the pattern, four with the password, one with the fingerprint, and two with the face, all when one screen gives way to another.
+
+The fingerprint and the face were seen with [sensors that do not exist](https://github.com/cobogos/vendor_cobogos#a-fingerprint-or-a-face-in-the-emulator), in the emulator. On a phone they were not.
 
 ## Open
 
-- Where the sensor is on each phone, and what a fingerprint that is not recognized shows on the lock screen itself.
+- How the block looks over the sensor of a real phone.
 - The PIN of the SIM card, the restart that asks for the password even with a fingerprint, and more than one user.
 - Which app supplies the temperature. The vanilla image has no weather app, and without one the line shows only the date.
 - How the media controls are drawn: the prototype does not have them yet.
