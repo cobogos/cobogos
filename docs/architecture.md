@@ -48,7 +48,7 @@ flowchart TB
 | Tile service and tile API | Assembles every Tile's content and exposes the public API | Own code ([ADR-0003](./adr/0003-system-rendered-tiles-with-derived-content.md)) |
 | Clock | Alarms, world clock, timer, and stopwatch | Own code, in place of the app of LineageOS ([ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md)) |
 | SystemUI | Lock screen, status bar, notifications, quick controls, volume, power menu | Fork, modified in the presentation layer |
-| Settings | Root in categories, shared list components restyled | Fork, modified little and overlaid much |
+| Settings | Root in categories, and each setting in Brise | Own code, beside the app of LineageOS until every screen is written ([ADR-0014](./adr/0014-settings-beside-the-one-of-lineageos.md)). That one is overlaid. |
 | Framework theme | Type, color, shape, motion, dialogs, sounds, system-wide | Resource overlays and minimal patches |
 | Core apps | Phone, messages, contacts, calculator, files, camera, gallery, browser | Phone and camera to be rewritten in Brise for 1.0 ([ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md)); the others adapted first, rewritten later ([ADR-0004](./adr/0004-core-apps-adapted-first-rewritten-later.md)) |
 | Base | LineageOS 24 (Android 17) | Tracked by weekly rebase ([ADR-0006](./adr/0006-rebased-patch-series-on-latest-upstream.md)) |

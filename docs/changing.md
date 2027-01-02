@@ -31,6 +31,7 @@ The rules every screen follows are the [directives of the interface](./brise/dir
 |---|---|
 | Tile Grid, App List, Shelf, multitasking, Personalization | `home/`. [Its page](../home/README.md) says which package does what. |
 | Alarms, world clock, timer, stopwatch | `clock/`. [Its page](../clock/README.md) says what each file does. |
+| Settings: its categories, its search, and what each line opens | `settings/`. [Its page](../settings/README.md) says what each file does. |
 | Calls: recent, keypad, people, and the screen of a call | `phone/`. [Its page](../phone/README.md) says what each file does. |
 | What a Tile shows for an app that publishes nothing | `home/src/main/kotlin/org/cobogos/home/tiles/Derivation.kt` |
 | What an app can publish on its Tile | `tiles/api/`. Read [its page](../tiles/README.md) first: other people's apps depend on it. |

@@ -19,5 +19,5 @@ Each is designed in the prototype first, and then built with the Brise library t
 - 1.0 takes longer than under ADR-0004: six more apps are drawn, and changed past their resources where the drawing asks for it, which raises patch counts.
 - Where an Adapted app differs from its drawing is written on its page, and is where its rewrite starts.
 - Being the phone app means answering calls and emergency calls. It is not released before both are tested on a real phone.
-- The screens of Settings are many. Its root and the categories used most come first; a screen not rewritten yet opens the Adapted one of LineageOS and is recorded as Adapted.
+- The screens of Settings are many. Its root and the categories used most come first; a screen not rewritten yet opens the Adapted one of LineageOS and is recorded as Adapted. Superseded by [ADR-0014](./0014-settings-beside-the-one-of-lineageos.md): it is a Leak, and none is left at 1.0.
 - A rewritten app replaces the one of LineageOS in the image, so it has to cover what other apps ask of it through Android's intents.

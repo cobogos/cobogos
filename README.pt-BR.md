@@ -70,6 +70,7 @@ O código é Apache 2.0, sobre o [LineageOS](https://lineageos.org). O design, [
 | [Home](./home/README.md): tiles, lista de apps, busca, multitarefa, Personalização | Escrita. Também roda como um app comum no Android 12 ou mais novo |
 | [Relógio](./clock/README.md): alarmes, cidades, timer, cronômetro | Escrito |
 | [Telefone](./phone/README.md): ligações recentes, teclado, pessoas e a tela da ligação | Escrito |
+| [Configurações](./settings/README.md) | Categorias e busca escritas. As configurações em si ainda abrem as telas do LineageOS |
 | Action Center, barra de status, Configurações, teclado, primeira configuração | No Brise na imagem, com detalhes a corrigir |
 | Configurações e Câmera, reescritos no Brise | Desenhados, e os próximos a escrever |
 | [A imagem do sistema](./docs/building.md) | Inicia no emulador. Ainda não foi testada em um celular |
