@@ -43,6 +43,7 @@ roborazzi {
 dependencies {
     implementation(project(":brise:library"))
     implementation(libs.activity.compose)
+    implementation(libs.coroutines.android)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)

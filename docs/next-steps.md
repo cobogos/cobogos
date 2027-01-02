@@ -44,7 +44,7 @@ See [roadmap.md](./roadmap.md) for what it delivers and when it is done. The fir
 
 [ADR-0012](./adr/0012-four-core-apps-rewritten-for-1-0.md) says which are rewritten, and that every other one is redesigned. In order:
 
-1. [Phone](../phone/README.md) is in the image. [Settings](../settings/README.md) has its categories and its search, and its lines open the screens of LineageOS. Now write those screens, Network, Personalization, and Display first. Then Camera.
+1. [Phone](../phone/README.md) is in the image. [Settings](../settings/README.md) has its categories, its search, and the controls of Display. The other lines open the screens of LineageOS. Now write those, Network and Personalization first. Then Camera.
 2. Draw the others in the prototype, one by one: messages, contacts, calculator, files, gallery, browser, calendar, music, and recorder. Then adapt each to its drawing.
 
 ### Review everything built so far, before the next app

@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -27,21 +28,28 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.delay
 import org.cobogos.brise.Brise
+import org.cobogos.brise.Choice
 import org.cobogos.brise.Field
 import org.cobogos.brise.FittedText
 import org.cobogos.brise.ListItem
 import org.cobogos.brise.Pivot
 import org.cobogos.brise.PivotSection
+import org.cobogos.brise.Slider
+import org.cobogos.brise.SwitchItem
 import org.cobogos.brise.Text
 import org.cobogos.brise.pageBottom
 import org.cobogos.brise.pageTop
 
+/** How long the size of the text rests before the whole phone takes it. */
+private const val SETTLE = 400L
+
 /** The categories with their search, and the category that is open. */
 @Composable
-fun SettingsScreen(onOpen: (Screen) -> Unit, first: Category? = null) {
+fun SettingsScreen(onOpen: (Screen) -> Unit, values: Values, first: Category? = null, at: Int = 0) {
     var open by rememberSaveable { mutableStateOf(first) }
-    var section by rememberSaveable { mutableStateOf(0) }
+    var section by rememberSaveable { mutableStateOf(at) }
     // Kept here, so that going back finds the list as it was left.
     val query = rememberTextFieldState()
     val scroll = rememberScrollState()
@@ -51,7 +59,7 @@ fun SettingsScreen(onOpen: (Screen) -> Unit, first: Category? = null) {
     Box(Modifier.fillMaxSize().background(Brise.tokens.colorBackground)) {
         when (val category = open) {
             null -> Root(query, scroll) { section = it.section ?: 0; open = it.category }
-            else -> key(category) { CategoryScreen(category, section, onOpen) }
+            else -> key(category) { CategoryScreen(category, section, values, onOpen) }
         }
     }
 }
@@ -73,7 +81,7 @@ private fun Root(query: TextFieldState, scroll: ScrollState, onFound: (Found) ->
 }
 
 @Composable
-private fun CategoryScreen(category: Category, section: Int, onOpen: (Screen) -> Unit) {
+private fun CategoryScreen(category: Category, section: Int, values: Values, onOpen: (Screen) -> Unit) {
     Pivot(
         stringResource(category.title).lowercase(),
         modifier = Modifier.padding(top = pageTop()),
@@ -81,8 +89,46 @@ private fun CategoryScreen(category: Category, section: Int, onOpen: (Screen) ->
         state = rememberPagerState(section) { category.sections.size },
         sections = category.sections.map { one ->
             PivotSection(one.icon, stringResource(one.name)) {
-                one.entries.forEach { entry -> ListItem(stringResource(entry.name), detail = entry.detail?.let { stringResource(it) }) { onOpen(entry.screen) } }
+                one.entries.forEach { entry ->
+                    when (entry) {
+                        is Opens -> ListItem(stringResource(entry.name), detail = entry.detail?.let { stringResource(it) }) { onOpen(entry.screen) }
+                        is Control -> if (values.has(entry.key)) ControlOf(entry, values)
+                    }
+                }
             }
         },
     )
+}
+
+@Composable
+private fun ControlOf(control: Control, values: Values) {
+    val tokens = Brise.tokens
+    val name = stringResource(control.name)
+    val value = values[control.key]
+    when (control) {
+        is Switch -> SwitchItem(name, value == control.on, { values[control.key] = if (it) control.on else control.off }, detail = control.detail?.let { stringResource(it) })
+        is Pick -> Column(verticalArrangement = Arrangement.spacedBy(tokens.space2)) {
+            Text(name, style = tokens.typeTitle)
+            Choice(control.options.map { (one, label) -> one to stringResource(label) }, value, { values[control.key] = it })
+        }
+        is Slide -> Column(verticalArrangement = Arrangement.spacedBy(tokens.space2)) {
+            Text(name, style = tokens.typeTitle)
+            if (control.sample == null) {
+                Slider(control.scale.share(value), { values[control.key] = control.scale.value(it) }, name)
+            } else {
+                Sized(control, value, name) { values[control.key] = it }
+            }
+        }
+    }
+}
+
+/** A slider that changes every text of the phone, and so its own place. The sample follows the finger, and the phone follows once it rests. */
+@Composable
+private fun Sized(control: Slide, value: String, name: String, onChange: (String) -> Unit) {
+    val tokens = Brise.tokens
+    var chosen by remember(value) { mutableStateOf(value) }
+    LaunchedEffect(chosen) { if (chosen != value) { delay(SETTLE); onChange(chosen) } }
+    Slider(control.scale.share(chosen), { chosen = control.scale.value(it) }, name)
+    val grown = (chosen.toFloatOrNull() ?: 1f) / (value.toFloatOrNull() ?: 1f)
+    Text(stringResource(control.sample!!), style = tokens.typeBody.copy(fontSize = tokens.typeBody.fontSize * grown))
 }

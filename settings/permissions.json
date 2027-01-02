@@ -1,4 +1,10 @@
 {
   "package": "org.cobogos.settings",
+  "privileged": {
+    "android.permission.WRITE_SECURE_SETTINGS": "Bold text and the night light are kept there."
+  },
+  "signature": {
+    "android.permission.WRITE_SETTINGS": "Brightness, rotation, the timeout, and the size of the text are kept there."
+  },
   "granted": {}
 }

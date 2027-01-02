@@ -7,22 +7,34 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 import org.cobogos.brise.Brise
 import org.cobogos.brise.PhoneTheme
 import org.cobogos.brise.SystemBars
 import org.cobogos.brise.Theme
 
 class SettingsActivity : ComponentActivity() {
+    private val values by lazy { PhoneValues(applicationContext) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         window.isNavigationBarContrastEnforced = false
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { values.follow() } }
         setContent {
             PhoneTheme {
                 SystemBars(dark = Brise.tokens.theme == Theme.Light)
-                SettingsScreen(::open)
+                SettingsScreen(::open, values)
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        values.write()
     }
 
     private fun open(screen: Screen) = try {

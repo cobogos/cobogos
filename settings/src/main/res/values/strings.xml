@@ -69,7 +69,7 @@
     <string name="rotation">Turn with the phone</string>
     <string name="color_mode">Colors of the screen</string>
     <string name="screen_more">More about the screen</string>
-    <string name="text_size">Text size and bold text</string>
+    <string name="text_size">Text size</string>
     <string name="night_light">Night light</string>
     <string name="night_light_detail">Warmer colors, easier on the eyes</string>
     <string name="app_notifications">Notifications of each app</string>
@@ -113,4 +113,19 @@
     <string name="reset_all">Navigation, backup, and reset</string>
     <string name="about_phone">About this phone</string>
     <string name="about_phone_detail">Name, version, and numbers</string>
+    <string name="brightness">Brightness</string>
+    <string name="brightness_auto_detail">Follows the light around</string>
+    <string name="seconds_30">30 s</string>
+    <string name="minute_1">1 min</string>
+    <string name="minutes_2">2 min</string>
+    <string name="minutes_5">5 min</string>
+    <string name="text_sample">The breeze comes in through the wall, and the light with it.</string>
+    <string name="bold">Bold text</string>
+    <string name="text_more">More about text</string>
+    <string name="night_when">When</string>
+    <string name="by_hand">By hand</string>
+    <string name="at_sunset">At sunset</string>
+    <string name="set_hours">Set hours</string>
+    <string name="night_hours">Hours of the night light</string>
+    <string name="warmth">Warmth</string>
 </resources>

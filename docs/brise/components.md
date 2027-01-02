@@ -48,7 +48,7 @@ How much is left of something, as one block of the Accent that empties from the 
 
 ## Toggle
 
-A track 52 × 28 with a 20 thumb. On: the track takes the Accent and the thumb moves to the right, settling with a slight overshoot.
+A track 52 × 28 with a 20 thumb. On: the track takes the Accent and the thumb moves to the right, settling with a slight overshoot. Alone, its name comes after it. In a list, the name comes first, with a second line when it does not say enough, and the track is at the end.
 
 ## Slider
 

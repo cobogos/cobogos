@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+
     <application
         android:allowBackup="false"
         android:icon="@drawable/icon"
@@ -10,7 +13,7 @@
 
         <activity
             android:name=".SettingsActivity"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|fontScale|fontWeightAdjustment|screenLayout|smallestScreenSize|uiMode"
             android:exported="true"
             android:launchMode="singleTask">
             <intent-filter>
@@ -18,8 +21,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Android gives a system app the place before the Settings of LineageOS, which answers to the same. -->
-            <intent-filter android:priority="1">
+            <!-- The Settings of LineageOS answers to the same, with priority 1. Android lets a privileged app ask for more. -->
+            <intent-filter android:priority="2">
                 <action android:name="android.settings.SETTINGS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>

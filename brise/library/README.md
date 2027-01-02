@@ -15,7 +15,7 @@ BriseTheme(preferences) {
 |---|---|
 | `BriseTheme.kt` | `BrisePreferences`, `BriseTheme`, and `Brise.tokens` |
 | `Basics.kt` | `Text`, `FittedText`, `Overline`, `Icon`, and `Modifier.pressable`, the answer to a touch |
-| `Controls.kt` | `Button`, `IconButton`, `Choice`, `Swatches`, `Several`, `Toggle`, `Switch`, `Slider`, `Field`, `ListItem`, `CommandBar`, `Dialog`, `Scrim` |
+| `Controls.kt` | `Button`, `IconButton`, `Choice`, `Swatches`, `Several`, `Toggle`, `SwitchItem`, `Switch`, `Slider`, `Field`, `ListItem`, `CommandBar`, `Dialog`, `Scrim` |
 | `Blocks.kt` | `Wheel`, `EmptyingBlock`, and `TakeOver` with its `Answer`s, the page of what takes over the phone |
 | `Insets.kt` | `pageTop` and `pageBottom`: where a page starts and ends, clear of the bars of the system |
 | `PhoneTheme.kt` | `PhoneTheme`, which is `BriseTheme` with the preferences the whole phone has. Every app but Home uses it. |

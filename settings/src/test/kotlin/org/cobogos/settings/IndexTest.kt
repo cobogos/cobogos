@@ -22,14 +22,14 @@ class IndexTest {
 
     @Test
     fun `a setting is found by its name, and says where it is`() {
-        assertEquals(listOf(Found(Category.Display, 2, "Night light", "Display, Night")), index.find("NIGHT li"))
+        assertEquals(Found(Category.Display, 2, "Night light", "Display, Night"), index.find("NIGHT li").first())
     }
 
     @Test
     fun `a category comes before what is in it`() = assertEquals(listOf("Battery", "Battery saver", "What used the battery"), names("bat"))
 
     @Test
-    fun `words are found in any order`() = assertEquals(listOf("Text size and bold text"), names("bold size"))
+    fun `words are found in any order`() = assertEquals(listOf("Text size"), names("size text") - "Display")
 
     @Test
     fun `what is not there finds nothing`() = assertEquals(emptyList<String>(), names("zebra"))

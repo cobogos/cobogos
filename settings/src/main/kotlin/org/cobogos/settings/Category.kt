@@ -18,8 +18,26 @@ sealed interface Screen {
     data class Brise(val action: String, val app: String) : Screen
 }
 
-/** One line of a section: a setting, and the screen it is changed in. */
-class Entry(@param:StringRes val name: Int, val screen: Screen, @param:StringRes val detail: Int? = null)
+/** One line of a section. */
+sealed interface Entry {
+    @get:StringRes val name: Int
+    @get:StringRes val detail: Int? get() = null
+}
+
+/** A setting changed in a screen of its own. */
+class Opens(override val name: Int, val screen: Screen, override val detail: Int? = null) : Entry
+
+/** A setting changed where it is. Android keeps its value under [key]. */
+sealed interface Control : Entry { val key: Key }
+
+/** Yes or no. */
+class Switch(override val name: Int, override val key: Key, override val detail: Int? = null, val on: String = "1", val off: String = "0") : Control
+
+/** One of a few values, each with its name. */
+class Pick(override val name: Int, override val key: Key, val options: List<Pair<String, Int>>) : Control
+
+/** More or less of something. With a [sample], the text in it grows with the value. */
+class Slide(override val name: Int, override val key: Key, val scale: Scale, @param:StringRes val sample: Int? = null) : Control
 
 class Section(val icon: BriseIcon, @param:StringRes val name: Int, val entries: List<Entry>)
 
@@ -50,20 +68,30 @@ enum class Category(val icon: BriseIcon, @param:StringRes val title: Int, @param
     ),
     Personalization(
         BriseIcons.Personal, R.string.personalization, R.string.personalization_detail,
-        Section(BriseIcons.Theme, R.string.look, listOf(Entry(R.string.look_all, Screen.Brise("org.cobogos.action.PERSONALIZATION", "org.cobogos.home"), R.string.look_all_detail))),
+        Section(BriseIcons.Theme, R.string.look, listOf(Opens(R.string.look_all, Screen.Brise("org.cobogos.action.PERSONALIZATION", "org.cobogos.home"), R.string.look_all_detail))),
         Section(BriseIcons.Sound, R.string.sounds, listOf(lineage(R.string.sounds_all, Settings.ACTION_SOUND_SETTINGS))),
     ),
     Display(
         BriseIcons.Display, R.string.display, R.string.display_detail,
         Section(BriseIcons.Display, R.string.screen, listOf(
-            lineage(R.string.brightness_auto, "android.settings.ADAPTIVE_BRIGHTNESS_SETTINGS"),
-            lineage(R.string.timeout, "android.settings.SCREEN_TIMEOUT_SETTINGS"),
-            lineage(R.string.rotation, Settings.ACTION_AUTO_ROTATE_SETTINGS),
+            Slide(R.string.brightness, Key.Brightness, Scale.Light),
+            Switch(R.string.brightness_auto, Key.BrightnessAuto, R.string.brightness_auto_detail),
+            Switch(R.string.rotation, Key.Rotation),
+            Pick(R.string.timeout, Key.Timeout, listOf("30000" to R.string.seconds_30, "60000" to R.string.minute_1, "120000" to R.string.minutes_2, "300000" to R.string.minutes_5)),
             lineage(R.string.color_mode, "android.settings.COLOR_MODE_SETTINGS"),
             lineage(R.string.screen_more, Settings.ACTION_DISPLAY_SETTINGS),
         )),
-        Section(BriseIcons.Accessibility, R.string.text, listOf(lineage(R.string.text_size, "android.settings.TEXT_READING_SETTINGS"))),
-        Section(BriseIcons.Eyeoff, R.string.night, listOf(lineage(R.string.night_light, Settings.ACTION_NIGHT_DISPLAY_SETTINGS, R.string.night_light_detail))),
+        Section(BriseIcons.Accessibility, R.string.text, listOf(
+            Slide(R.string.text_size, Key.TextSize, Scale.Text, R.string.text_sample),
+            Switch(R.string.bold, Key.Bold, on = "300"),
+            lineage(R.string.text_more, "android.settings.TEXT_READING_SETTINGS"),
+        )),
+        Section(BriseIcons.Eyeoff, R.string.night, listOf(
+            Switch(R.string.night_light, Key.Night, R.string.night_light_detail),
+            Pick(R.string.night_when, Key.NightWhen, listOf("0" to R.string.by_hand, "2" to R.string.at_sunset, "1" to R.string.set_hours)),
+            lineage(R.string.night_hours, Settings.ACTION_NIGHT_DISPLAY_SETTINGS),
+            Slide(R.string.warmth, Key.Warmth, Scale.Warmth),
+        )),
     ),
     Notifications(
         BriseIcons.Bell, R.string.notifications, R.string.notifications_detail,
@@ -135,7 +163,7 @@ enum class Category(val icon: BriseIcon, @param:StringRes val title: Int, @param
         )),
         Section(BriseIcons.Restart, R.string.updates, listOf(lineage(R.string.system_updates, "android.settings.SYSTEM_UPDATE_SETTINGS", app = null))),
         Section(BriseIcons.Storage, R.string.storage, listOf(lineage(R.string.storage_all, Settings.ACTION_INTERNAL_STORAGE_SETTINGS))),
-        Section(BriseIcons.Trash, R.string.reset, listOf(Entry(R.string.reset_all, Screen.LineageClass("com.android.settings.Settings\$SystemDashboardActivity")))),
+        Section(BriseIcons.Trash, R.string.reset, listOf(Opens(R.string.reset_all, Screen.LineageClass("com.android.settings.Settings\$SystemDashboardActivity")))),
     ),
     About(
         BriseIcons.About, R.string.about, R.string.about_detail,
@@ -143,7 +171,7 @@ enum class Category(val icon: BriseIcon, @param:StringRes val title: Int, @param
     ),
 }
 
-private fun lineage(@StringRes name: Int, action: String, @StringRes detail: Int? = null, app: String? = "com.android.settings") = Entry(name, Screen.Lineage(action, app), detail)
+private fun lineage(@StringRes name: Int, action: String, @StringRes detail: Int? = null, app: String? = "com.android.settings") = Opens(name, Screen.Lineage(action, app), detail)
 
 /** What a search finds: a category, or a setting by its own name and where it is. */
 data class Found(val category: Category, val section: Int?, val name: String, val detail: String)

@@ -167,6 +167,27 @@ fun Toggle(text: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Mod
     }
 }
 
+/** A line of a list that is a switch: its name, what it does when the name does not say enough, and the switch at the end. */
+@Composable
+fun SwitchItem(title: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, detail: String? = null) {
+    val tokens = Brise.tokens
+    val interactions = remember { MutableInteractionSource() }
+    Row(
+        modifier
+            .fillMaxWidth()
+            .toggleable(on, interactions, indication = null, role = Role.Switch, onValueChange = onChange)
+            .heightIn(min = tokens.sizeTouchTarget),
+        Arrangement.spacedBy(tokens.space4),
+        Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = tokens.typeTitle)
+            if (detail != null) Text(detail, style = tokens.typeCaption, color = tokens.colorTextSecondary)
+        }
+        Track(on, interactions)
+    }
+}
+
 /** A switch alone, where touching its name does something else. The [label] is what a screen reader says. */
 @Composable
 fun Switch(label: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {

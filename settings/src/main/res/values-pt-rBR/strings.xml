@@ -69,7 +69,7 @@
     <string name="rotation">Girar com o telefone</string>
     <string name="color_mode">Cores da tela</string>
     <string name="screen_more">Mais sobre a tela</string>
-    <string name="text_size">Tamanho do texto e negrito</string>
+    <string name="text_size">Tamanho do texto</string>
     <string name="night_light">Luz noturna</string>
     <string name="night_light_detail">Cores mais quentes, que cansam menos os olhos</string>
     <string name="app_notifications">Notificações de cada app</string>
@@ -113,4 +113,19 @@
     <string name="reset_all">Navegação, backup e redefinição</string>
     <string name="about_phone">Sobre este telefone</string>
     <string name="about_phone_detail">Nome, versão e números</string>
+    <string name="brightness">Brilho</string>
+    <string name="brightness_auto_detail">Acompanha a luz do ambiente</string>
+    <string name="seconds_30">30 s</string>
+    <string name="minute_1">1 min</string>
+    <string name="minutes_2">2 min</string>
+    <string name="minutes_5">5 min</string>
+    <string name="text_sample">A brisa entra pela parede, e a luz vem junto.</string>
+    <string name="bold">Texto em negrito</string>
+    <string name="text_more">Mais sobre o texto</string>
+    <string name="night_when">Quando</string>
+    <string name="by_hand">Manual</string>
+    <string name="at_sunset">No pôr do sol</string>
+    <string name="set_hours">Hora marcada</string>
+    <string name="night_hours">Horário da luz noturna</string>
+    <string name="warmth">Calor</string>
 </resources>
