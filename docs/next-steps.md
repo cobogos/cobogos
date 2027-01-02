@@ -113,11 +113,10 @@ It is [designed](./brise/status-and-actions.md#a-notification-arriving) and in t
 
 ### 5. The lock screen, and every way to unlock
 
-Asked for by the maintainer on 2027-01-01: it has to be the same as the prototype, in every case of unlocking. What is built, and how it differs, is in [lock-screen.md](./brise/lock-screen.md#in-the-image): the screen, the swipe, the PIN, the pattern, the password, the fingerprint, and the face, each with its errors. What is left:
+Asked for by the maintainer on 2027-01-01: it has to be the same as the prototype, in every case of unlocking. What is built, and how it differs, is in [lock-screen.md](./brise/lock-screen.md#in-the-image): the screen, the swipe, the PIN, the pattern, the password, the fingerprint, the face, and the PIN and PUK of the SIM card, each with its errors. What is left:
 
-- What Emergency opens: the red keypad of Android, in its telephony service, and the page with the information of the owner. Both are Leaks. Android reads from `config_emergency_dialer_package` which app has that keypad, so it may be Phone, without a new fork. To decide with the maintainer.
-- The PIN and the PUK of the SIM card, which have the new keys in the old layout.
-- To see, in the next image, that the lock screen stays after a face by default. It was seen with the option changed by hand.
+- The page that About the owner opens, in [Emergency](./brise/phone.md#emergency), is still Android's, which makes it a Leak. Emergency itself is a screen of Phone, as the maintainer decided on 2027-01-02.
+- The PIN of the SIM card with two cards, and with an eSIM. It was seen with one card.
 - The frames over 8 ms when the phone wakes and opens, in [what it costs](./brise/lock-screen.md#what-it-costs).
 - On a phone that can blur a window, whether the picture behind the PIN is blurred. The emulator cannot.
 - To decide with the maintainer: with the Action Center closed while the phone is locked, as designed, the flashlight needs an unlock.

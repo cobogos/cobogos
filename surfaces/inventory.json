@@ -97,8 +97,8 @@
         "input keyevent KEYCODE_WAKEUP",
         "input swipe 540 1800 540 600 200"
       ],
-      "state": "Leak",
-      "icons": "Upstream",
+      "state": "Adapted",
+      "icons": "Base",
       "note": "Needs a SIM card locked with a PIN."
     },
     {
