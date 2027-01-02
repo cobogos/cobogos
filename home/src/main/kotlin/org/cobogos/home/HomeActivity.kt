@@ -29,7 +29,6 @@ import org.cobogos.home.ui.HomeActions
 import org.cobogos.home.ui.HomeScreen
 import org.cobogos.home.ui.HomeTheme
 import org.cobogos.home.ui.HomeUi
-import org.cobogos.home.ui.TileMotion
 import org.cobogos.home.ui.darkBars
 import org.cobogos.home.ui.rememberHomeUi
 import org.cobogos.home.ui.wallpaperScrim
@@ -71,7 +70,13 @@ class HomeActivity : ComponentActivity(), HomeActions {
     override fun onStart() {
         super.onStart()
         isOnScreen = true
-        ui?.let { if (it.motion.phase == TileMotion.Phase.Gone) it.returned = true }
+        ui?.comeBack()
+    }
+
+    /** An app that closes as soon as it opens never covers Home, which is then only paused. */
+    override fun onResume() {
+        super.onResume()
+        ui?.comeBack()
     }
 
     /** Home was asked for while it is already on screen: it goes back to the Tile Grid. */

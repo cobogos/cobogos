@@ -106,7 +106,17 @@ class HomeScreenTest {
         tile("Phone").performClick()
         compose.waitForIdle()
         assertEquals(TileMotion.Phase.Gone, ui.motion.phase)
-        compose.runOnUiThread { ui.returned = true }
+        compose.runOnUiThread { ui.comeBack() }
+        compose.waitForIdle()
+        assertEquals(TileMotion.Phase.Still, ui.motion.phase)
+    }
+
+    @Test
+    fun `an app that never came leaves no empty Home when Home is asked for`() {
+        show(MotionLevel.Full)
+        tile("Phone").performClick()
+        compose.waitForIdle()
+        compose.runOnUiThread { ui.comeHome() }
         compose.waitForIdle()
         assertEquals(TileMotion.Phase.Still, ui.motion.phase)
     }

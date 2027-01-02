@@ -123,7 +123,7 @@ class HomeUi(val pages: PagerState, val query: TextFieldState = TextFieldState()
     var strip by mutableStateOf<Strip?>(null)
 
     /** Set when Home is on screen again after an app was opened from a Tile. */
-    var returned by mutableStateOf(false)
+    internal var returned by mutableStateOf(false)
 
     /** How often Home was asked for while it was already on screen. */
     internal var asked by mutableIntStateOf(0)
@@ -132,7 +132,13 @@ class HomeUi(val pages: PagerState, val query: TextFieldState = TextFieldState()
     /** Back to the Tile Grid, with nothing held. It can be called from outside the composition. */
     fun comeHome() {
         letGo()
+        comeBack()
         asked++
+    }
+
+    /** Home is in front again: Tiles that had left for an app arrive. */
+    fun comeBack() {
+        if (motion.phase == TileMotion.Phase.Gone) returned = true
     }
 
     fun letGo() {
