@@ -2,11 +2,8 @@ package org.cobogos.phone
 
 import android.app.role.RoleManager
 import android.content.Intent
-import android.media.AudioManager
-import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
@@ -39,8 +36,6 @@ import org.cobogos.phone.ui.RECENT
 
 /** A code an app of the system listens to, such as the one that opens the tests of the phone. */
 private val SECRET = Regex("""\*#\*#(\d+)#\*#\*""")
-private const val KEY_LENGTH = 120
-private const val KEY_VOLUME = 80
 private const val DIALED = "dialed"
 
 /** The id of someone Android has not given one to yet. */
@@ -55,7 +50,7 @@ class PhoneActivity : ComponentActivity(), Asks {
 
     /** The section another app asked for, until it is shown. */
     private var asked by mutableStateOf<Int?>(null)
-    private var tones: ToneGenerator? = null
+    private val tones by lazy { Tones(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,8 +89,7 @@ class PhoneActivity : ComponentActivity(), Asks {
 
     override fun onStop() {
         super.onStop()
-        tones?.release()
-        tones = null
+        tones.release()
     }
 
     private fun look() { isPhoneApp = packageName == telecom.defaultDialerPackage }
@@ -145,13 +139,7 @@ class PhoneActivity : ComponentActivity(), Asks {
         phone.scope.launch { phone.book.keep(seen(phone.book.people.value.orEmpty()), work) }
     }
 
-    override fun key(key: Char) {
-        if (Settings.System.getInt(contentResolver, Settings.System.DTMF_TONE_WHEN_DIALING, 1) == 0) return
-        if (getSystemService(AudioManager::class.java).ringerMode != AudioManager.RINGER_MODE_NORMAL) return
-        // A phone with too many sounds playing has none left for it, and says so with an exception.
-        val player = tones ?: runCatching { ToneGenerator(AudioManager.STREAM_DTMF, KEY_VOLUME) }.getOrNull()?.also { tones = it } ?: return
-        player.startTone(when (key) { '*' -> ToneGenerator.TONE_DTMF_S; '#' -> ToneGenerator.TONE_DTMF_P; else -> ToneGenerator.TONE_DTMF_0 + key.digitToInt() }, KEY_LENGTH)
-    }
+    override fun key(key: Char) = tones.play(key)
 
     override fun spell(number: String): String = speller(number)
 

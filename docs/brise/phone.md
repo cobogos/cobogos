@@ -37,6 +37,16 @@ The whole screen is the Accent, up to its edges and behind the system's bars, an
 - With two SIM cards and none chosen in Settings, the screen asks which one calls.
 - Back and home leave the screen, and the call goes on. A label in the Accent at the top of the screen shows the name and the time, and leads back to it. A call put away before it was answered has the same label, with the name alone. A long name is cut, and the time never is.
 
+## Emergency
+
+What Emergency opens on the lock screen, in the menu of the power button, and in the setup. The maintainer decided on 2027-01-02 that it is a screen of Phone.
+
+- A block for each number that helps, side by side: the number, and who comes. The numbers are those of the country the phone is in, which Android knows: 190, 192, and 193 in Brazil, and only 911 in the United States, for all three. They follow the phone when it travels.
+- A block calls at the second touch. After the first it takes the Accent and says so, and it forgets in four seconds. The keys stay in their place meanwhile, and when a number is refused. A pocket cannot call for help by accident.
+- The keys are those of Phone. They call a number of emergency at once. Any other is refused, in words, and not in a dialog: the phone is still locked.
+- It does not use red: as in a call, a color alone says nothing to whoever does not tell it apart.
+- About the owner opens what the owner wrote for whoever helps. That page is still Android's.
+
 ## A missed call
 
 One notification for each person: who it was, how many times, and when, with Call and Message. The Tile of the app shows the same, and how many there are in all. Opening Recent, or dismissing the notification, takes them from both.

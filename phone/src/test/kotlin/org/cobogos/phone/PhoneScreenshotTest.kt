@@ -13,6 +13,7 @@ import org.cobogos.brise.CornerStyle
 import org.cobogos.brise.MotionLevel
 import org.cobogos.brise.Theme
 import org.cobogos.phone.ui.CallScreen
+import org.cobogos.phone.ui.EmergencyScreen
 import org.cobogos.phone.ui.KEYPAD
 import org.cobogos.phone.ui.PEOPLE
 import org.cobogos.phone.ui.PersonEditor
@@ -55,6 +56,7 @@ class PhoneScreenshotTest(private val theme: Theme, private val corner: CornerSt
     @Test fun people() = section("people", PEOPLE)
     @Test fun person() = page("person") { PersonPage(SAMPLE.people!![0], "", FakeAsks()) {} }
     @Test fun editor() = page("editor") { PersonEditor(SAMPLE.people!![0], "", {}) {} }
+    @Test fun emergency() = capture("emergency") { EmergencyScreen(HELP, FakeEmergencyAsks(), "112") }
     @Test fun incoming() = call("incoming", Call(1, "81 5550 0142", "Ana", Stage.Incoming))
     @Test fun active() = call("active", Call(1, "81 5550 0142", "Ana", Stage.Active, NOW.minusSeconds(127)), Call(2, "81 5550 0177", "Bruno", Stage.Held))
 }

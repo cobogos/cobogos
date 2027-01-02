@@ -4,6 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import org.cobogos.phone.ui.Asks
+import org.cobogos.phone.ui.EmergencyAsks
 import org.cobogos.phone.ui.Known
 
 /** Every person and number here is made up. */
@@ -35,4 +36,13 @@ internal class FakeAsks(private val asked: MutableList<String> = mutableListOf()
     override fun key(key: Char) { asked += "key $key" }
     override fun spell(number: String) = number.filter { it != ' ' }.let { if (it.length == 10) "${it.take(2)} ${it.substring(2, 6)} ${it.drop(6)}" else it }
     override fun becomePhoneApp() { asked += "become" }
+}
+
+internal val HELP = listOf(EmergencyNumber("190", setOf(Help.Police)), EmergencyNumber("192", setOf(Help.Ambulance)), EmergencyNumber("193", setOf(Help.Fire)))
+
+internal class FakeEmergencyAsks(private val asked: MutableList<String> = mutableListOf()) : EmergencyAsks {
+    override fun isEmergency(number: String) = number in setOf("112", "190", "192", "193")
+    override fun call(number: String, offered: Boolean) { asked += "call $number $offered" }
+    override fun key(key: Char) { asked += "key $key" }
+    override val information = {}
 }

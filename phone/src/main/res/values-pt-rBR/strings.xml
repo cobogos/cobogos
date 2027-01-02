@@ -57,6 +57,14 @@
     <string name="incoming_calls">Ligações recebidas</string>
     <string name="calls_under_way">Ligações em andamento</string>
     <string name="missed_channel">Ligações perdidas</string>
+    <string name="emergency">Emergência</string>
+    <string name="emergency_title">emergência</string>
+    <string name="police">Polícia</string>
+    <string name="ambulance">Ambulância</string>
+    <string name="fire">Bombeiros</string>
+    <string name="touch_again">Toque de novo</string>
+    <string name="only_emergency">Aqui só dá para ligar para números de emergência</string>
+    <string name="owner_information">Sobre quem usa este telefone</string>
     <plurals name="missed_calls">
         <item quantity="one">Ligação perdida, %2$s</item>
         <item quantity="many">%1$d ligações perdidas, %2$s</item>

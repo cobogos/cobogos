@@ -57,6 +57,14 @@
     <string name="incoming_calls">Incoming calls</string>
     <string name="calls_under_way">Calls under way</string>
     <string name="missed_channel">Missed calls</string>
+    <string name="emergency">Emergency</string>
+    <string name="emergency_title">emergency</string>
+    <string name="police">Police</string>
+    <string name="ambulance">Ambulance</string>
+    <string name="fire">Fire</string>
+    <string name="touch_again">Touch again</string>
+    <string name="only_emergency">Only emergency numbers can be called here</string>
+    <string name="owner_information">About the owner</string>
     <plurals name="missed_calls">
         <item quantity="one">Missed call, %2$s</item>
         <item quantity="other">%1$d missed calls, %2$s</item>

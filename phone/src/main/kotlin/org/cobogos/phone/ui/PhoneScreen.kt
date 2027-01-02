@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.PagerState
@@ -41,7 +40,6 @@ import org.cobogos.brise.Button
 import org.cobogos.brise.Command
 import org.cobogos.brise.Dialog
 import org.cobogos.brise.FittedText
-import org.cobogos.brise.Icon
 import org.cobogos.brise.IconButton
 import org.cobogos.brise.Overline
 import org.cobogos.brise.Pivot
@@ -250,11 +248,7 @@ private fun Dialer(dialed: String, onDialed: (String) -> Unit, people: List<Pers
         Keypad({ asks.key(it); onDialed(dialed + it) }) { if (it == '0') onDialed("$dialed+") else asks.voicemail() }
         Row(horizontalArrangement = Arrangement.spacedBy(tokens.tileGap)) {
             Button(stringResource(R.string.call), { if (dialed.isNotEmpty()) asks.call(dialed) else if (last != null) onDialed(last) }, Modifier.weight(1f))
-            if (dialed.isNotEmpty()) {
-                Box(Modifier.pressable({ onDialed(dialed.dropLast(1)) }, onHoldLabel = stringResource(R.string.erase_all), onHold = { onDialed("") }).size(tokens.sizeTouchTarget), Alignment.Center) {
-                    Icon(BriseIcons.Erase, label = stringResource(R.string.erase))
-                }
-            }
+            Erase(dialed, onDialed)
         }
     }
 }

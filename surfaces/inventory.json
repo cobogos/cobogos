@@ -103,14 +103,25 @@
     },
     {
       "id": "telephony.emergency",
-      "name": "Emergency keypad and information",
-      "owner": "TeleService",
+      "name": "Emergency",
+      "owner": "Phone",
       "open": [
-        "am start -a com.android.phone.EmergencyDialer.DIAL"
+        "am start -a android.intent.action.DIAL_EMERGENCY"
+      ],
+      "state": "Native",
+      "icons": "Base",
+      "note": "Opened by Emergency, on the screens that unlock the phone. Do not press call."
+    },
+    {
+      "id": "settings.emergency-information",
+      "name": "What the owner wrote for whoever helps",
+      "owner": "EmergencyInfo",
+      "open": [
+        "am start -a android.telephony.action.EMERGENCY_ASSISTANCE"
       ],
       "state": "Leak",
       "icons": "Upstream",
-      "note": "Opened by Emergency, on the screens that unlock the phone. Do not press call."
+      "note": "Opened by About the owner, in Emergency."
     },
     {
       "id": "systemui.status-bar",

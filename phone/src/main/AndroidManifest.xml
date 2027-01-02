@@ -15,6 +15,16 @@
     <!-- Turns the screen off while the phone is at the ear. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Nothing of another app is drawn over the screen that calls for help. -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+
+    <queries>
+        <!-- The app with what the owner wrote for whoever helps. -->
+        <intent>
+            <action android:name="android.telephony.action.EMERGENCY_ASSISTANCE" />
+        </intent>
+    </queries>
+
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <application
@@ -61,6 +71,7 @@
         <activity
             android:name=".call.CallActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:directBootAware="true"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleInstance"
@@ -68,9 +79,35 @@
             android:taskAffinity=""
             android:turnScreenOn="true" />
 
+        <!-- Exported because Emergency is in the lock screen, in the menu of the power button, and in the setup. It only
+             calls numbers that Android knows as of emergency. -->
+        <activity
+            android:name=".call.EmergencyActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/emergency"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL_EMERGENCY" />
+                <action android:name="com.android.phone.EmergencyDialer.DIAL" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL_EMERGENCY" />
+                <action android:name="com.android.phone.EmergencyDialer.DIAL" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="tel" />
+            </intent-filter>
+        </activity>
+
         <!-- Only Android can bind to it, and only to the app the user makes calls with. -->
         <service
             android:name=".call.CallService"
+            android:directBootAware="true"
             android:exported="true"
             android:foregroundServiceType="phoneCall"
             android:permission="android.permission.BIND_INCALL_SERVICE">
@@ -84,6 +121,7 @@
 
         <receiver
             android:name=".call.EndReceiver"
+            android:directBootAware="true"
             android:exported="false" />
 
         <receiver
