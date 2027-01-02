@@ -16,7 +16,9 @@ Motion is one of the four things that carry Brise's identity, and it weighs heav
 
 Going to the Tile Grid plays the classic arrival: every Tile turns in from the left edge of the screen, like the Turnstile, one just after another, like the Feather. Tiles nearest the top and the left come first.
 
-Opening an app from a Tile is the same in reverse, and the Tile that was tapped lingers: it is the last to leave.
+Opening an app from a Tile is the same in reverse, and the Tile that was tapped lingers: it is the last to leave. Home asks for the app when that Tile starts to go, because Android takes about as long to bring an app as the Tile takes to turn: one enters as the other leaves.
+
+Coming back, the wallpaper is behind the Tiles from the first frame.
 
 In the system image the app then turns in by the Turnstile, and so does every screen that opens or closes over another, in any app. Android can stretch the window of an app but not turn it in depth, so there the door is drawn as seen from the front: hinged on the left edge, and as wide as its angle leaves it.
 

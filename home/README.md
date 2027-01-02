@@ -103,6 +103,8 @@ The two places of the wallpaper cost the same within what one round differs from
 
 To measure: no build running, the versions compared installed in the same way, and `cmd package compile -m speed -f org.cobogos.home` first. Without that, the same Home gave from 3 to 38% of late frames.
 
+Since 2027-01-02 the app is asked for while the last Tile leaves. Opening Phone and coming back, three or four times over, the main thread worked 0.8 ms a frame on average before, and from 0.5 to 0.9 ms in three rounds after. The slowest frame, one in which Home draws every Tile again, took 14.8 ms before, and 6.7, 9.3, and 19.7 ms after: it varies more between rounds than between versions, and can pass the 8 ms of the [performance check](../docs/testing.md#the-performance-check). In SystemUI, putting the wallpaper behind Home costs nothing each frame: its slowest was 0.5 ms.
+
 What keeps it so, and has to stay:
 
 - The list of apps is put in order when an app comes or goes, and not at each notification or key pressed (`HomeModel`).

@@ -111,6 +111,43 @@ class HomeScreenTest {
         assertEquals(TileMotion.Phase.Still, ui.motion.phase)
     }
 
+    /** Until the app was asked for, with Tiles still on the screen. */
+    private fun openAndStop() {
+        show(MotionLevel.Full)
+        compose.mainClock.autoAdvance = false
+        tile("Phone").performClick()
+        repeat(60) { if (recorded.log.isEmpty()) compose.mainClock.advanceTimeByFrame() }
+        assertEquals(listOf("open sample.phone"), recorded.log)
+        assertEquals(TileMotion.Phase.Leaving, ui.motion.phase)
+    }
+
+    @Test
+    fun `the app is asked for while the last tile leaves, and only once`() {
+        openAndStop()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(TileMotion.Phase.Gone, ui.motion.phase)
+        assertEquals(listOf("open sample.phone"), recorded.log)
+    }
+
+    @Test
+    fun `an app that closes before the tiles are gone brings them back`() {
+        openAndStop()
+        compose.runOnUiThread { ui.comeBack() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(TileMotion.Phase.Still, ui.motion.phase)
+    }
+
+    @Test
+    fun `tiles stay when nothing opens`() {
+        openAndStop()
+        compose.runOnUiThread { ui.motion.settle() }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        assertEquals(TileMotion.Phase.Still, ui.motion.phase)
+    }
+
     @Test
     fun `an app that never came leaves no empty Home when Home is asked for`() {
         show(MotionLevel.Full)

@@ -92,10 +92,12 @@ The Soft and Classic corners were looked at in Home, the Personalization, Settin
 
 ### Opening an app and coming back, in Home
 
-Seen on 2027-01-01 in a film of the emulator, frame by frame, opening Phone already in memory:
+How it goes is in [motion](./brise/motion.md#arriving-at-the-tile-grid). Seen on 2027-01-02 in films of the emulator, frame by frame, with Phone, in the Soft corners and both themes: nothing is black on the way back, by Home or by Back. The wallpaper is alone for a frame or two when the app is in memory, and for three or four, about 0.1 s, when it has to start.
 
-- Between the Tiles leaving and the app turning in, the wallpaper is alone for about 0.3 s: Home asks for the app only when the Tiles have left.
-- Coming back, the Tiles arrive over black, and the wallpaper appears behind them about 0.4 s later. In the light theme it is a flash.
+Left to do:
+
+- An app that has to start shows an empty window first. In the light theme it is beige, which is Android's color and not the background of Brise.
+- After the lock screen leaves, the Tiles appear at once, without their arrival.
 
 ### Measure the wallpaper inside the Tiles on a phone
 

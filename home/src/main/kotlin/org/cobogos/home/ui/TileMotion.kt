@@ -30,21 +30,29 @@ class TileMotion {
     /** Every Tile turns in from the left edge, those nearest the top and the left first. */
     suspend fun arrive(onScreen: Map<TileId, Cell>, tokens: BriseTokens) = run(Phase.Arriving, Phase.Still, onScreen, null, tokens)
 
-    /** The same in reverse. The Tile that was tapped is the last to go. */
-    suspend fun leave(onScreen: Map<TileId, Cell>, tapped: TileId?, tokens: BriseTokens) = run(Phase.Leaving, Phase.Gone, onScreen, tapped, tokens)
+    /**
+     * The same in reverse. The Tile that was tapped is the last to go. [onLast] is called when it starts to: Android
+     * takes about as long to bring an app as a Tile to turn, and nothing is left alone on the screen in between.
+     */
+    suspend fun leave(onScreen: Map<TileId, Cell>, tapped: TileId?, tokens: BriseTokens, onLast: () -> Unit) =
+        run(Phase.Leaving, Phase.Gone, onScreen, tapped, tokens, onLast)
 
     fun settle() {
         phase = Phase.Still
     }
 
-    private suspend fun run(during: Phase, after: Phase, onScreen: Map<TileId, Cell>, last: TileId?, tokens: BriseTokens) {
+    private suspend fun run(during: Phase, after: Phase, onScreen: Map<TileId, Cell>, last: TileId?, tokens: BriseTokens, onLast: (() -> Unit)? = null) {
         tapped = last
         delays = delaysOf(onScreen, last, tokens)
         val length = (delays.values.maxOrNull() ?: 0f) + tokens.motionDurationTurnstile
         clock.snapTo(0f)
         phase = during
-        clock.animateTo(length, tween(length.roundToInt(), easing = LinearEasing))
-        phase = after
+        var waiting = onLast
+        clock.animateTo(length, tween(length.roundToInt(), easing = LinearEasing)) {
+            if (value >= length - tokens.motionDurationTurnstile) waiting?.also { waiting = null }?.invoke()
+        }
+        // It may have been settled on the way.
+        if (phase == during) phase = after
     }
 
     /** 0 when the Tile is in its place, 1 when it is out of sight. */

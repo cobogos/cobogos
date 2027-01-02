@@ -136,9 +136,9 @@ class HomeUi(val pages: PagerState, val query: TextFieldState = TextFieldState()
         asked++
     }
 
-    /** Home is in front again: Tiles that had left for an app arrive. */
+    /** Home is in front again: Tiles that left for an app arrive, once the last is gone. */
     fun comeBack() {
-        if (motion.phase == TileMotion.Phase.Gone) returned = true
+        if (motion.phase == TileMotion.Phase.Gone || motion.phase == TileMotion.Phase.Leaving) returned = true
     }
 
     fun letGo() {
@@ -263,8 +263,8 @@ private fun GridPage(state: HomeState, actions: HomeActions, ui: HomeUi, scrim: 
                     scroll,
                     onOpen = { id, rect ->
                         scope.launch {
-                            ui.motion.leave(visible(places, scroll.value, page.height, page.width), id, tokens)
-                            actions.open(id, rect)
+                            ui.returned = false
+                            ui.motion.leave(visible(places, scroll.value, page.height, page.width), id, tokens) { actions.open(id, rect) }
                         }
                     },
                     onPlace = actions::place,

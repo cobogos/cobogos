@@ -86,7 +86,7 @@ Write the numbers, the device they came from, and what was not measured in the p
 - **Android tests** (`home/`, `tiles/`, `brise/library/`). Logic and touch run on the JVM with Robolectric, and Roborazzi compares each screen and component with its approved image. A check finds values written by hand in Kotlin (`tools/rules/check_kotlin.py`).
 - **Surface Inventory** (`tools/surfaces/surfaces.py check`). Every entry is complete and uses the words of the glossary.
 
-- **What is added to SystemUI** (`packages/SystemUI/testsCobogos/` in the fork of `frameworks/base`): the Action Center coming down in one piece, the cards of each app under its heading, swiping a heading, and a notification at the top of the screen appearing alone. They run on the emulator, by hand:
+- **What is added to SystemUI** (`packages/SystemUI/testsCobogos/` in the fork of `frameworks/base`): the Action Center coming down in one piece, the cards of each app under its heading, swiping a heading, and a notification at the top of the screen appearing alone. Also the unlocking, the SIM card, and the wallpaper being behind Home while it comes back. They run on the emulator, by hand:
 
   ```sh
   vendor/cobogos/tools/build/build.sh lineage_sdk_cobogos_x86_64-cp2a-userdebug CobogosSystemUITests
