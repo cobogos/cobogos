@@ -113,17 +113,17 @@ It is [designed](./brise/status-and-actions.md#a-notification-arriving) and in t
 
 ### 5. The lock screen, and every way to unlock
 
-Asked for by the maintainer on 2027-01-01: it has to be the same as the prototype, in every case of unlocking. Today the image has the lock screen and the entry of Android, in the typeface and the colors of Brise. What to build is in [lock-screen.md](./brise/lock-screen.md): the screen itself, then the swipe, the PIN, the pattern, the password, the fingerprint, and the face, each with its errors and its wait.
+Asked for by the maintainer on 2027-01-01: it has to be the same as the prototype, in every case of unlocking. What is built, and how it differs, is in [lock-screen.md](./brise/lock-screen.md#in-the-image): the screen, the swipe, the PIN, the pattern, and the password, each with its errors and its wait. What is left:
 
-What reading SystemUI showed, and nothing of it is tried:
-
-- `DefaultKeyguardBlueprint` puts the screen together from sections. One section of ours can take the place of the clock, the date, and the notification icons. The lock icon has to stay where the sensor is under the glass.
-- A filter in `KeyguardCoordinator` hides the cards and leaves alone what decides whether a call rings. The counts can come from `NotifPipeline`, which holds every notification.
-- `keyguard_translate_distance_on_swipe_up` is how far the screen follows the finger.
-- SystemUI has no permission to read the calendar, which the next event needs. The event must not show when the user hides what is private.
+- The fingerprint and the face. The lock icon of Android has to stay where the sensor is under the glass.
+- What Emergency opens: the red keypad of Android, in its telephony service, and the page with the information of the owner. Both are Leaks.
+- The PIN and the PUK of the SIM card, which have the new keys in the old layout.
+- To see the next event in an image. `vendor_cobogos` gives SystemUI the permission to read the calendar, and no image was built with it.
+- The frames over 8 ms when the phone wakes and opens, in [what it costs](./brise/lock-screen.md#what-it-costs).
+- On a phone that can blur a window, whether the picture behind the PIN is blurred. The emulator cannot.
 - To decide with the maintainer: with the Action Center closed while the phone is locked, as designed, the flashlight needs an unlock.
 
-Until it is built, the website shows the lock screen of the prototype and says so.
+The website still shows the lock screen of the prototype, and says so.
 
 ### 6. Checks in every repository
 

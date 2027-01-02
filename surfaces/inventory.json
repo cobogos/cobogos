@@ -84,9 +84,33 @@
         "input keyevent KEYCODE_WAKEUP",
         "input swipe 540 1800 540 600 200"
       ],
+      "state": "Adapted",
+      "icons": "Base",
+      "note": "Needs a PIN, a pattern, or a password set on the device."
+    },
+    {
+      "id": "systemui.sim-entry",
+      "name": "PIN and PUK of the SIM card",
+      "owner": "SystemUI",
+      "open": [
+        "input keyevent KEYCODE_SLEEP",
+        "input keyevent KEYCODE_WAKEUP",
+        "input swipe 540 1800 540 600 200"
+      ],
       "state": "Leak",
       "icons": "Upstream",
-      "note": "Needs a PIN set on the device."
+      "note": "Needs a SIM card locked with a PIN."
+    },
+    {
+      "id": "telephony.emergency",
+      "name": "Emergency keypad and information",
+      "owner": "TeleService",
+      "open": [
+        "am start -a com.android.phone.EmergencyDialer.DIAL"
+      ],
+      "state": "Leak",
+      "icons": "Upstream",
+      "note": "Opened by Emergency, on the screens that unlock the phone. Do not press call."
     },
     {
       "id": "systemui.status-bar",

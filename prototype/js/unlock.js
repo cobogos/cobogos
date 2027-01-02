@@ -32,7 +32,7 @@ window.briseUnlock = (() => {
   function draw(message = "") {
     clearInterval(ticking);
     const waiting = until > Date.now();
-    const page = el('<div class="unlock__page"><header><h1 class="type-display"></h1><p class="type-title" role="status"></p></header><div class="unlock__entry"></div><button class="unlock__emergency" type="button">Emergency call</button></div>');
+    const page = el('<div class="unlock__page"><header><h1 class="type-display"></h1><p class="type-title" role="status"></p></header><div class="unlock__entry"></div><button class="unlock__emergency" type="button">Emergency</button></div>');
     page.querySelector("h1").textContent = waiting ? "wait" : TITLES[method()];
     page.querySelector("p").textContent = message;
     page.querySelector(".unlock__emergency").addEventListener("click", () => { page.querySelector("p").textContent = "The prototype does not call."; });
